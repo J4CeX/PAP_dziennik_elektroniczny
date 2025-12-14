@@ -16,12 +16,9 @@ public class Student {
 
     private String name;
     private String surname;
-    @Column(columnDefinition = "gender_type")
     private String gender;
     @Column(name = "birth_date")
     private LocalDate birthDate;
     @Column(name = "admission_date")
     private LocalDate admissionDate;
-
-    // Getters and setters (or use Lombok's @Data)
 }
