@@ -38,7 +38,7 @@ const AttendanceView = () => {
   if (isLoading) {
     return (
       <div style={{ padding: '20px' }}>
-        <h2>📝 Obecność</h2>
+        <h2>Obecność</h2>
         <p>Ładowanie danych obecności...</p>
       </div>
     );
