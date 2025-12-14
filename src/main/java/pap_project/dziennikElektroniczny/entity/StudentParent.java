@@ -11,7 +11,7 @@ public class StudentParent {
     @Column(name = "sp_id")
     private Long id;
     @Column(name = "parent_id")
-    private Long parentID;
+    private Long parentId;
     @Column(name = "student_id")
-    private Long studentID;
+    private Long studentId;
 }
