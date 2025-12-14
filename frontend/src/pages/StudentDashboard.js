@@ -7,6 +7,7 @@ import CalendarView from './CalendarView';
 import NotesView from './NotesView';
 import AttendanceView from './AttendanceView';
 import ScheduleView from './ScheduleView';
+import StudentInfoView from './StudentInfoView';
 
 // Definicja wszystkich zakładek
 const TABS = [
@@ -15,11 +16,12 @@ const TABS = [
   { id: 'attendance', label: 'Obecność', component: AttendanceView },
   { id: 'notes', label: 'Uwagi', component: NotesView },
   { id: 'calendar', label: 'Kalendarz', component: CalendarView },
+  { id: 'info', label: 'Dane Studenta', component: StudentInfoView},
 ];
 
 const StudentDashboard = () => {
   // 1. Definicja stanu: Domyślnie aktywną zakładką są Oceny
-  const [activeTabId, setActiveTabId] = useState();
+  const [activeTabId, setActiveTabId] = useState('grades');
 
   // Funkcja do pobierania komponentu na podstawie aktywnego ID
   const getActiveComponent = () => {
