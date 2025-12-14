@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { fetchStudentSchedule } from '../services/mockScheduleApi';
 import WeeklyScheduleTable from '../components/WeeklyScheduleTable';
+import { useAuth } from '../context/AuthContext'
 
-// Stałe ID studenta (tymczasowo)
-const CURRENT_STUDENT_ID = 1; 
 
 const ScheduleView = () => {
+  const { studentId } = useAuth();
   const [scheduleData, setScheduleData] = useState([]); 
   const [isLoading, setIsLoading] = useState(true); 
   const [error, setError] = useState(null); 
@@ -14,7 +14,7 @@ const ScheduleView = () => {
     setIsLoading(true);
     setError(null);
 
-    fetchStudentSchedule(CURRENT_STUDENT_ID)
+    fetchStudentSchedule(studentId)
       .then(data => {
         // W przeciwieństwie do GradesView, API zwraca tu tablicę, a nie obiekt.
         setScheduleData(data);
@@ -27,7 +27,7 @@ const ScheduleView = () => {
       .finally(() => {
         setIsLoading(false);
       });
-  }, []); 
+  }, [studentId]); 
 
   // --- Logika Warunkowego Renderowania ---
 

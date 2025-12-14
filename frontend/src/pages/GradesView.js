@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { fetchStudentGrades } from '../services/mockGradesApi';
 import AllSubjectsGrades from './AllSubjectsGrades';
+import { useAuth } from '../context/AuthContext';
 
 // Stałe ID studenta, na razie 'zaszyte' w komponencie (tymczasowo)
-const CURRENT_STUDENT_ID = 1; 
+// const CURRENT_STUDENT_ID = 1; 
 
 const GradesView = () => {
+  const { studentId } = useAuth();
   // 1. Stan do przechowywania załadowanych danych
   const [gradesData, setGradesData] = useState(null); 
   // 2. Stan do śledzenia statusu ładowania (aby pokazać spinner)
@@ -20,7 +22,7 @@ const GradesView = () => {
     setError(null);
 
     // Wywołanie asynchronicznej funkcji pobierania danych
-    fetchStudentGrades(CURRENT_STUDENT_ID)
+    fetchStudentGrades(studentId)
       .then(data => {
         // Jeśli mock API zwróci błąd, ustawiamy stan błędu
         if (data.error) {
@@ -40,7 +42,7 @@ const GradesView = () => {
         // Zawsze ustawiamy stan ładowania na false, niezależnie od wyniku
         setIsLoading(false);
       });
-  }, []); // Pusta tablica zależności: efekt uruchomi się tylko raz po montażu
+  }, [studentId]); 
 
   // --- Logika Warunkowego Renderowania ---
 

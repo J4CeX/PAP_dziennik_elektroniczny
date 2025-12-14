@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { fetchStudentInfo } from '../services/mockStudentInfoApi';
-
-const CURRENT_STUDENT_ID = 1; 
+import { useAuth } from '../context/AuthContext';
 
 // Prosty komponent do wyświetlania pojedynczego pola
 const InfoItem = ({ label, value }) => (
@@ -12,6 +11,7 @@ const InfoItem = ({ label, value }) => (
 );
 
 const StudentInfoView = () => {
+  const { studentId } = useAuth();
   const [infoData, setInfoData] = useState(null); 
   const [isLoading, setIsLoading] = useState(true); 
   const [error, setError] = useState(null); 
@@ -20,7 +20,7 @@ const StudentInfoView = () => {
     setIsLoading(true);
     setError(null);
 
-    fetchStudentInfo(CURRENT_STUDENT_ID)
+    fetchStudentInfo(studentId)
       .then(data => {
         if (data) {
           setInfoData(data);
@@ -35,7 +35,7 @@ const StudentInfoView = () => {
       .finally(() => {
         setIsLoading(false);
       });
-  }, []); 
+  }, [studentId]); 
 
   // --- Logika Warunkowego Renderowania ---
 
@@ -53,7 +53,7 @@ const StudentInfoView = () => {
   // Jeśli dane są załadowane, używamy komponentu InfoItem do ich prezentacji
   return (
     <div style={{ padding: '20px', maxWidth: '600px', margin: 'auto' }}>
-      <h1>👤 Dane Personalne</h1>
+      <h1>Dane Personalne</h1>
       <p>Podstawowe informacje identyfikujące studenta w systemie.</p>
       
       <div style={{ border: '1px solid #ccc', padding: '20px', borderRadius: '8px', backgroundColor: '#f9f9f9' }}>

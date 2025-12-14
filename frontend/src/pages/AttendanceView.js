@@ -2,11 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { fetchStudentAttendance } from '../services/mockAttendanceApi';
 import AttendanceStats from '../components/AttendanceStats';
 import AttendanceHistory from '../components/AttendanceHistory';
-
-// Stałe ID studenta (tymczasowo)
-const CURRENT_STUDENT_ID = 1; 
+import { useAuth } from '../context/AuthContext'
 
 const AttendanceView = () => {
+  const { studentId } = useAuth();
   // Stan przechowuje cały obiekt danych z API
   const [attendanceData, setAttendanceData] = useState(null); 
   const [isLoading, setIsLoading] = useState(true); 
@@ -16,7 +15,7 @@ const AttendanceView = () => {
     setIsLoading(true);
     setError(null);
 
-    fetchStudentAttendance(CURRENT_STUDENT_ID)
+    fetchStudentAttendance(studentId)
       .then(data => {
         if (data.stats && data.history) {
             setAttendanceData(data);
@@ -32,7 +31,7 @@ const AttendanceView = () => {
       .finally(() => {
         setIsLoading(false);
       });
-  }, []); 
+  }, [studentId]); 
 
   // --- Logika Warunkowego Renderowania ---
 

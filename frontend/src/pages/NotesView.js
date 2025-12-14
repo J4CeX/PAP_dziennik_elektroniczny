@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { fetchStudentNotes } from '../services/mockNotesApi';
 import StudentNotesList from '../components/StudentNotesList';
-
-// Stałe ID studenta (tymczasowo)
-const CURRENT_STUDENT_ID = 1; 
+import { useAuth } from '../context/AuthContext'
 
 const NotesView = () => {
+  const { studentId } = useAuth();
   const [notesData, setNotesData] = useState([]); 
   const [isLoading, setIsLoading] = useState(true); 
   const [error, setError] = useState(null); 
@@ -14,7 +13,7 @@ const NotesView = () => {
     setIsLoading(true);
     setError(null);
 
-    fetchStudentNotes(CURRENT_STUDENT_ID)
+    fetchStudentNotes(studentId)
       .then(data => {
         setNotesData(data);
       })
@@ -26,7 +25,7 @@ const NotesView = () => {
       .finally(() => {
         setIsLoading(false);
       });
-  }, []); 
+  }, [studentId]); 
 
   // --- Logika Warunkowego Renderowania ---
 

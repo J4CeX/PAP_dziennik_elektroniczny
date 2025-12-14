@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { fetchStudentEvents } from '../services/mockCalendarApi';
 import EventsGroup from '../components/EventsGroup';
-
-const CURRENT_STUDENT_ID = 1; 
+import { useAuth } from '../context/AuthContext'
 
 // --- FUNKCJE POMOCNICZE DO OBLICZEŃ CZASOWYCH ---
 
@@ -58,6 +57,7 @@ const groupEventsByTime = (events) => {
 // --- GŁÓWNY KOMPONENT WIDOKU ---
 
 const CalendarView = () => {
+  const { studentId } = useAuth();
   const [eventsData, setEventsData] = useState([]); 
   const [isLoading, setIsLoading] = useState(true); 
   const [error, setError] = useState(null); 
@@ -69,7 +69,7 @@ const CalendarView = () => {
     setIsLoading(true);
     setError(null);
 
-    fetchStudentEvents(CURRENT_STUDENT_ID)
+    fetchStudentEvents(studentId)
       .then(data => {
         setEventsData(data);
       })
@@ -81,7 +81,7 @@ const CalendarView = () => {
       .finally(() => {
         setIsLoading(false);
       });
-  }, []); 
+  }, [studentId]); 
 
   // --- Logika Warunkowego Renderowania ---
 
