@@ -14,9 +14,9 @@ public class Group {
     @Column(name = "group_sign")
     private String groupSign;
     @Column(name = "group_number")
-    private Integer groupNumber;
+    private Long groupNumber;
     @Column(name = "class_tutor_id")
-    private Integer classTutorId;
+    private Long classTutorId;
     @Column(name = "establishment_date")
     private LocalDate establishmentDate;
     @Column(name = "graduation_date")
