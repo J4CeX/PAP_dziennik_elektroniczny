@@ -6,19 +6,23 @@ import java.time.LocalDate;
 
 @Entity
 @Data
+@Table(name = "groups")
 public class Group {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "group_id")
     private Long id;
-    @Column(name = "group_sign")
+    @Column(name = "group_sign", nullable = false)
     private String groupSign;
-    @Column(name = "group_number")
+    @Column(name = "group_number", nullable = false)
     private Long groupNumber;
-    @Column(name = "class_tutor_id")
-    private Long classTutorId;
-    @Column(name = "establishment_date")
+
+    @OneToOne(optional = false)
+    @JoinColumn(name = "class_tutor_id", nullable = false)
+    private Teacher classTutor;
+
+    @Column(name = "establishment_date", nullable = false)
     private LocalDate establishmentDate;
-    @Column(name = "graduation_date")
+    @Column(name = "graduation_date", nullable = false)
     private LocalDate graduationDate;
 }

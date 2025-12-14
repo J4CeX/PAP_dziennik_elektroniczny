@@ -36,8 +36,8 @@ public class StudentParentController {
         public ResponseEntity<StudentParent> updateStudentParent(@PathVariable Long id, @RequestBody StudentParent studentParentDetails) {
             return studentParentRepository.findById(id)
             .map(existingStudentParent -> {
-                existingStudentParent.setParentId(studentParentDetails.getParentId());
-                existingStudentParent.setStudentId(studentParentDetails.getStudentId());
+                existingStudentParent.setParent(studentParentDetails.getParent());
+                existingStudentParent.setStudent(studentParentDetails.getStudent());
                 return ResponseEntity.ok(studentParentRepository.save(existingStudentParent));
             })
             .orElse(ResponseEntity.notFound().build());

@@ -36,9 +36,9 @@ public class GradeController {
         public ResponseEntity<Grade> updateGrade(@PathVariable Long id, @RequestBody Grade gradeDetails) {
             return gradeRepository.findById(id)
             .map(existingGrade -> {
-                existingGrade.setStudentId(gradeDetails.getStudentId());
-                existingGrade.setTeacherId(gradeDetails.getTeacherId());
-                existingGrade.setSubjectId(gradeDetails.getSubjectId());
+                existingGrade.setStudent(gradeDetails.getStudent());
+                existingGrade.setTeacher(gradeDetails.getTeacher());
+                existingGrade.setSubject(gradeDetails.getSubject());
                 return ResponseEntity.ok(gradeRepository.save(existingGrade));
             })
             .orElse(ResponseEntity.notFound().build());

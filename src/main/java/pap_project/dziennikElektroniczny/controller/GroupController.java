@@ -38,7 +38,7 @@ public class GroupController {
             .map(existingGroup -> {
                 existingGroup.setGroupSign(groupDetails.getGroupSign());
                 existingGroup.setGroupNumber(groupDetails.getGroupNumber());
-                existingGroup.setClassTutorId(groupDetails.getClassTutorId());
+                existingGroup.setClassTutor(groupDetails.getClassTutor());
                 existingGroup.setEstablishmentDate(groupDetails.getEstablishmentDate());
                 existingGroup.setGraduationDate(groupDetails.getGraduationDate());
                 return ResponseEntity.ok(groupRepository.save(existingGroup));

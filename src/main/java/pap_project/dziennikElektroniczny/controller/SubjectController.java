@@ -36,9 +36,9 @@ public class SubjectController {
         public ResponseEntity<Subject> updateSubject(@PathVariable Long id, @RequestBody Subject subjectDetails) {
             return subjectRepository.findById(id)
             .map(existingSubject -> {
-                existingSubject.setLessonId(subjectDetails.getLessonId());
-                existingSubject.setTeacherId(subjectDetails.getTeacherId());
-                existingSubject.setGroupId(subjectDetails.getGroupId());
+                existingSubject.setLesson(subjectDetails.getLesson());
+                existingSubject.setTeacher(subjectDetails.getTeacher());
+                existingSubject.setGroup(subjectDetails.getGroup());
                 return ResponseEntity.ok(subjectRepository.save(existingSubject));
             })
             .orElse(ResponseEntity.notFound().build());

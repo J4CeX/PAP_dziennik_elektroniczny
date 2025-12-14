@@ -36,8 +36,8 @@ public class RemarkController {
         public ResponseEntity<Remark> updateRemark(@PathVariable Long id, @RequestBody Remark remarkDetails) {
             return remarkRepository.findById(id)
             .map(existingRemark -> {
-                existingRemark.setStudentId(remarkDetails.getStudentId());
-                existingRemark.setTeacherId(remarkDetails.getTeacherId());
+                existingRemark.setStudent(remarkDetails.getStudent());
+                existingRemark.setTeacher(remarkDetails.getTeacher());
                 return ResponseEntity.ok(remarkRepository.save(existingRemark));
             })
             .orElse(ResponseEntity.notFound().build());

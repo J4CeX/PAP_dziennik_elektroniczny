@@ -5,14 +5,21 @@ import lombok.Data;
 
 @Entity
 @Data
+@Table(name = "remarks")
 public class Remark {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "remark_id")
     private Long id;
-    @Column(name = "student_id")
-    private Long studentId;
-    @Column(name = "teacher_id")
-    private Long teacherId;
+
+    @ManyToOne
+    @JoinColumn(name = "student_id", nullable = false)
+    private Student student;
+
+    @ManyToOne
+    @JoinColumn(name = "teacher_id", nullable = false)
+    private Teacher teacher;
+
+    @Column(nullable = false)
     private String description;
 }

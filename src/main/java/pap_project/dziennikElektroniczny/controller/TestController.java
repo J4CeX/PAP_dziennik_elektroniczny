@@ -37,8 +37,8 @@ public class TestController {
             return testRepository.findById(id)
             .map(existingTest -> {
                 existingTest.setName(testDetails.getName());
-                existingTest.setSubjectId(testDetails.getSubjectId());
-                existingTest.setGroupId(testDetails.getGroupId());
+                existingTest.setSubject(testDetails.getSubject());
+                existingTest.setGroup(testDetails.getGroup());
                 existingTest.setTestDate(testDetails.getTestDate());
                 return ResponseEntity.ok(testRepository.save(existingTest));
             })

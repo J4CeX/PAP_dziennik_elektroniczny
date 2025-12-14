@@ -5,17 +5,25 @@ import lombok.Data;
 
 @Entity
 @Data
+@Table(name = "grades")
 public class Grade {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "grade_id")
     private Long id;
-    @Column(name = "student_id")
-    private Long studentId;
-    @Column(name = "teacher_id")
-    private Long teacherId;
-    @Column(name = "subject_id")
-    private Long SubjectId;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "student_id", nullable = false)
+    private Student student;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "teacher_id", nullable = false)
+    private Teacher teacher;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "subject_id", nullable = false)
+    private Subject subject;
+
     private Double grade;
     private Long weight;
 }
