@@ -1,5 +1,3 @@
-CREATE TYPE gender_type AS ENUM ('M', 'K');
-
 CREATE TABLE IF NOT EXISTS teachers (
     teacher_id SERIAL NOT NULL CONSTRAINT pk_teachers PRIMARY KEY,
     name TEXT NOT NULL,
@@ -23,7 +21,7 @@ CREATE TABLE IF NOT EXISTS students (
     student_id SERIAL NOT NULL CONSTRAINT pk_students PRIMARY KEY,
     name TEXT NOT NULL,
     surname TEXT NOT NULL,
-    gender gender_type NOT NULL,
+    gender TEXT NOT NULL,
     group_id INTEGER NOT NULL,
     birth_date DATE NOT NULL,
     admission_date DATE NOT NULL,

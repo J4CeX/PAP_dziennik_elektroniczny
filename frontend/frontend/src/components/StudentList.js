@@ -2,15 +2,17 @@
 import React, { useState, useEffect } from 'react';
 import { studentService } from '../services/api';
 import { Link } from 'react-router-dom';
+
 const StudentList = () => {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
   useEffect(() => {
     const fetchStudents = async () => {
       try {
         const response = await studentService.getAll();
-        setProducts(response.data);
+        setStudents(response.data);
         setLoading(false);
       } catch (err) {
         setError('Failed to fetch students');
@@ -20,8 +22,10 @@ const StudentList = () => {
     };
     fetchStudents();
   }, []);
+
   if (loading) return <div>Loading...</div>;
   if (error) return <div className="alert alert-danger">{error}</div>;
+
   return (
     <div className="container mt-4">
       <h2>Students</h2>
@@ -39,10 +43,10 @@ const StudentList = () => {
                   <h5 className="card-title">{student.surname}</h5>
                   <h5 className="card-subtitle">{student.name}</h5>
                   <p className="card-text">{student.gender}</p>
-                  <p className="card-text">{student.birth_date}</p>
-                  <p className="card-text">{student.admission_date}</p>
+                  <p className="card-text">{student.birthDate}</p>
+                  <p className="card-text">{student.admissionDate}</p>
                   <p className="card-text">
-                    <strong>Group: ${student.group_id}</strong>
+                    <strong>Group: ${student.groupId}</strong>
                   </p>
                   <Link to={`/students/${student.id}`} className="btn btn-info mr-2">
                     View Details

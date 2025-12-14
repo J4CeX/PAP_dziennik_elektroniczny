@@ -16,7 +16,7 @@ const StudentDetail = () => {
         setLoading(false);
       })
       .catch((err) => {
-        console.error(err); // Ważne, aby zobaczyć szczegóły błędu
+        console.error(err); // szczegóły błędu w konsoli
         setError("Error fetching student data: " + (err.message || "Unknown error"));
         setLoading(false);
       });

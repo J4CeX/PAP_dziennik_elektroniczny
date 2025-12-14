@@ -6,6 +6,7 @@ import java.time.LocalDate;
 
 @Entity
 @Data
+@Table(name = "students")
 public class Student {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -16,12 +17,9 @@ public class Student {
     
     private String name;
     private String surname;
-    @Column(columnDefinition = "gender_type")
-    private Gender gender;
+    private String gender;
     @Column(name = "birth_date")
     private LocalDate birthDate;
     @Column(name = "admission_date")
     private LocalDate admissionDate;
-    
-    // Getters and setters (or use Lombok's @Data)
 }
