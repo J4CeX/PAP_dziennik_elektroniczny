@@ -2,9 +2,10 @@ CREATE TABLE IF NOT EXISTS teachers (
     teacher_id SERIAL NOT NULL CONSTRAINT pk_teachers PRIMARY KEY,
     name TEXT NOT NULL,
     surname TEXT NOT NULL,
-    gender gender_type NOT NULL,
+    gender TEXT NOT NULL,
     birth_date DATE NOT NULL,
-    degree TEXT NOT NULL
+    degree TEXT NOT NULL,
+    CONSTRAINT chk_gender_teachers CHECK (gender = 'M' OR gender = 'K')
 );
 
 CREATE TABLE IF NOT EXISTS groups (
@@ -25,15 +26,17 @@ CREATE TABLE IF NOT EXISTS students (
     group_id INTEGER NOT NULL,
     birth_date DATE NOT NULL,
     admission_date DATE NOT NULL,
-    CONSTRAINT fk_students_group FOREIGN KEY ( group_id ) REFERENCES groups ( group_id )
+    CONSTRAINT fk_students_group FOREIGN KEY ( group_id ) REFERENCES groups ( group_id ),
+    CONSTRAINT chk_gender_students CHECK (gender = 'M' OR gender = 'K')
 );
 
 CREATE TABLE IF NOT EXISTS parents (
     parent_id SERIAL NOT NULL CONSTRAINT pk_parents PRIMARY KEY,
     name TEXT NOT NULL,
     surname TEXT NOT NULL,
-    gender gender_type NOT NULL,
+    gender TEXT NOT NULL,
     birth_date DATE NOT NULL,
+    CONSTRAINT chk_gender_parents CHECK (gender = 'M' OR gender = 'K')
 );
 
 CREATE TABLE students_parents (
