@@ -5,21 +5,22 @@ import StudentList from './components/StudentList';
 
 function App() {
   return (
-    <Router>
-      <div className="container mt-3">
+    <div className="App">
+      <header className="App-header">
+        <img src={logo} className="App-logo" alt="logo" />
+        <p>
+          Dziennik Elektroniczny !!!
+        </p>
+      </header>
+      <Router>
+        <div className="container mt-3">
           <Routes>
             <Route path="/students" element={<StudentList />} />
             <Route path="/students/:id" element={<StudentDetail />} />
           </Routes>
         </div>
-      <div className="App">
-        <header className="App-header">
-          <p>
-            Dziennik Elektroniczny
-          </p>
-        </header>
-      </div>
     </Router>
+  </div>
   );
 }
 
