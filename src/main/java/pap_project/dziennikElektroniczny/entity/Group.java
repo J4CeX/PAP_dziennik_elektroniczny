@@ -17,7 +17,7 @@ public class Group {
     @Column(name = "group_number", nullable = false)
     private Long groupNumber;
 
-    @OneToOne(optional = false)
+    @OneToOne(optional = true)
     @JoinColumn(name = "class_tutor_id", nullable = false)
     private Teacher classTutor;
 
