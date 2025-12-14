@@ -7,7 +7,7 @@ import pap_project.dziennikElektroniczny.entity.Group;
 import pap_project.dziennikElektroniczny.repository.GroupRepository;
 
 @RestController
-@RequestMapping("/api/grades")
+@RequestMapping("/api/groups")
 public class GroupController {
     private final GroupRepository groupRepository;
 
