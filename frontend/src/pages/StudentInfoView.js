@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { fetchStudentInfo } from '../services/mockStudentInfoApi';
 import { useAuth } from '../context/AuthContext';
+import { studentService } from '../services/api';
 
 // Prosty komponent do wyświetlania pojedynczego pola
 const InfoItem = ({ label, value }) => (
@@ -20,13 +21,11 @@ const StudentInfoView = () => {
     setIsLoading(true);
     setError(null);
 
-    fetchStudentInfo(studentId)
-      .then(data => {
-        if (data) {
-          setInfoData(data);
-        } else {
-          setError("Nie znaleziono danych personalnych dla tego studenta.");
-        }
+    studentService
+      .getById(studentId) // studentService już wie, że ma się odwołać do /api/students/{id}
+      .then((response) => {
+        setInfoData(response.data);
+        setIsLoading(false);
       })
       .catch(err => {
         console.error("Błąd ładowania danych personalnych:", err);
@@ -57,11 +56,11 @@ const StudentInfoView = () => {
       <p>Podstawowe informacje identyfikujące studenta w systemie.</p>
       
       <div style={{ border: '1px solid #ccc', padding: '20px', borderRadius: '8px', backgroundColor: '#f9f9f9' }}>
-        <InfoItem label="ID Studenta" value={infoData.studentId} />
-        <InfoItem label="Imię" value={infoData.firstName} />
-        <InfoItem label="Nazwisko" value={infoData.lastName} />
+        <InfoItem label="ID Studenta" value={infoData.id} />
+        <InfoItem label="Imię" value={infoData.name} />
+        <InfoItem label="Nazwisko" value={infoData.surname} />
         <InfoItem label="Płeć" value={infoData.gender} />
-        <InfoItem label="Data Urodzenia" value={infoData.dateOfBirth} />
+        <InfoItem label="Data Urodzenia" value={infoData.birthDate} />
         <InfoItem label="Rozpoczęcie Nauki" value={infoData.admissionDate} />
         <InfoItem label="ID Grupy/Klasy" value={infoData.groupId} />
       </div>
