@@ -1,8 +1,7 @@
-import logo from './logo.svg';
 import './App.css';
-import React from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import StudentDetail from './components/StudentDetails';
+import StudentList from './components/StudentList';
 
 function App() {
   return (
@@ -16,11 +15,12 @@ function App() {
       <Router>
         <div className="container mt-3">
           <Routes>
+            <Route path="/students" element={<StudentList />} />
             <Route path="/students/:id" element={<StudentDetail />} />
           </Routes>
         </div>
-      </Router>
-    </div>
+    </Router>
+  </div>
   );
 }
 
