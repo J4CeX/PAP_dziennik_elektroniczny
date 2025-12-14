@@ -82,6 +82,7 @@ CREATE TABLE IF NOT EXISTS tests (
     name TEXT NOT NULL,
     subject_id INTEGER NOT NULL,
     group_id INTEGER NOT NULL,
+    test_date DATE NOT NULL,
     CONSTRAINT fk_tests_subject FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ),
     CONSTRAINT fk_tests_group FOREIGN KEY ( group_id ) REFERENCES groups ( group_id )
 );
