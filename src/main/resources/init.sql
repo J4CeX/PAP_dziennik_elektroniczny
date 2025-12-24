@@ -101,3 +101,20 @@ CREATE TABLE IF NOT EXISTS remarks (
     CONSTRAINT fk_remarks_student FOREIGN KEY ( student_id ) REFERENCES students ( student_id ),
     CONSTRAINT fk_remarks_teacher FOREIGN KEY ( teacher_id ) REFERENCES teachers ( teacher_id )
 );
+
+CREATE TABLE IF NOT EXISTS addresses (
+    address_id SERIAL NOT NULL CONSTRAINT pk_addresses PRIMARY KEY,
+    city TEXT NOT NULL,
+    city_code TEXT NOT NULL,
+    street TEXT NOT NULL,
+    department_number INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS schools (
+    school_id SERIAL NOT NULL CONSTRAINT pk_schools PRIMARY KEY,
+    name TEXT NOT NULL,
+    principal_id NOT NULL,
+    address_id INTEGER NOT NULL,
+    CONSTRAINT fk_schools_teachers FOREIGN KEY ( principal_id ) REFERENCES teachers ( teacher_id ),
+    CONSTRAINT fk_schools_addresses FOREIGN KEY ( address_id ) REFERENCES addresses ( address_id )
+);
