@@ -1,3 +1,9 @@
+CREATE TABLE IF NOT EXISTS admins (
+    admin_id SERIAL NOT NULL CONSTRAINT pk_admins PRIMARY KEY,
+    name TEXT NOT NULL,
+    surname TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS teachers (
     teacher_id SERIAL NOT NULL CONSTRAINT pk_teachers PRIMARY KEY,
     name TEXT NOT NULL,
