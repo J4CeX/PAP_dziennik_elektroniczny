@@ -1,5 +1,5 @@
 import React from 'react';
-import StudentDashboard from './pages/StudentDashboard';
+import StudentDashboard from './pages/Student/StudentDashboard';
 import TeacherDashboard from './pages/Teacher/TeacherDashboard'; // Zaraz utworzymy
 import LoginPage from './pages/LoginPage';
 import { AuthProvider, useAuth } from './context/AuthContext';
