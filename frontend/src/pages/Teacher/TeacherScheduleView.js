@@ -14,6 +14,7 @@ const TeacherScheduleView = () => {
   // Stan wybranej komórki/lekcji do wyświetlenia panelu pod spodem
   const [selectedLesson, setSelectedLesson] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [topics, setTopics] = useState({});
 
   // Pobieranie danych z API po zamontowaniu komponentu lub zmianie użytkownika
   useEffect(() => {
@@ -101,31 +102,34 @@ const TeacherScheduleView = () => {
       />
 
       {/* Panel dolny: Szczegóły wybranej lekcji */}
-      {selectedLesson && (
+    {selectedLesson && (
+      <div style={styles.detailsPanel}>
+        <div style={styles.detailsHeader}>
+          <h3 style={{ margin: 0 }}>
+            Dziennik zajęć: {selectedLesson.day}, godz. {selectedLesson.hour}
+          </h3>
+          <button onClick={() => setSelectedLesson(null)} style={styles.closeBtn}>&times;</button>
+        </div>
+        
         <div style={styles.detailsBody}>
-        {selectedLesson.isEmpty ? (
-          <p style={{ color: '#666', fontStyle: 'italic' }}>Brak zaplanowanych zajęć w tym terminie.</p>
-        ) : (
-          <div style={styles.contentWrapper}>
-            <div style={styles.infoSection}>
-              <p>Przedmiot: <strong>{selectedLesson.subjectName}</strong></p>
-              <p>Klasa: <strong>{selectedLesson.className}</strong></p>
-              <p>Sala: <strong>{selectedLesson.room}</strong></p>
-            </div>
-            
-            <hr style={{ border: '0', borderTop: '1px solid #eee', margin: '20px 0' }} />
-
-            {/* Wywołanie panelu dziennika */}
+          {selectedLesson.isEmpty ? (
+            <p style={{ color: '#666', fontStyle: 'italic' }}>Brak zajęć.</p>
+          ) : (
             <LessonJournalPanel 
-              classId={1} // Tu w przyszłości użyjemy selectedLesson.classId z API
+              classId={1} 
               lessonId={selectedLesson.id}
               subjectName={selectedLesson.subjectName}
-              onSaveSuccess={() => setSelectedLesson(null)} 
+              // KLUCZOWE: Przekazujemy aktualnie zapisany temat z mapy tematów
+              initialTopic={topics[selectedLesson.id]} 
+              onSaveSuccess={(newTopic, id) => {
+                setTopics(prev => ({ ...prev, [id]: newTopic }));
+                // Nie zamykamy panelu automatycznie, by nauczyciel widział zmiany
+              }} 
             />
-          </div>
-        )}
+          )}
+        </div>
       </div>
-      )}
+    )}
     </div>
   );
 };
