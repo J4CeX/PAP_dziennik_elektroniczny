@@ -12,7 +12,8 @@ const InfoItem = ({ label, value }) => (
 );
 
 const StudentInfoView = () => {
-  const { studentId } = useAuth();
+  const { user } = useAuth(); // Pobieramy cały obiekt użytkownika
+  const studentId = user?.id;  // Wyciągamy samo ID
   const [infoData, setInfoData] = useState(null); 
   const [isLoading, setIsLoading] = useState(true); 
   const [error, setError] = useState(null); 

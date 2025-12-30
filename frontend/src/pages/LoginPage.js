@@ -2,94 +2,65 @@ import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 
 const LoginPage = () => {
-  const [inputStudentId, setInputStudentId] = useState('');
-  const { login } = useAuth(); // Pobieramy funkcję logowania z Contextu
+  const [studentId, setStudentId] = useState('');
+  const [teacherId, setTeacherId] = useState('');
+  const { login } = useAuth();
 
-  const handleLogin = (e) => {
+  const handleStudentLogin = (e) => {
     e.preventDefault();
-    
-    const id = parseInt(inputStudentId, 10);
-    
-    if (isNaN(id) || id <= 0) {
-        alert("Proszę wpisać prawidłowy ID studenta (liczbę).");
-        return;
-    }
+    const id = parseInt(studentId, 10);
+    if (!isNaN(id) && id > 0) login(id, 'student');
+  };
 
-    // Wywołujemy funkcję login z AuthContext, przekazując ID.
-    // To spowoduje zmianę studentId w Context, co automatycznie przełączy widok w App.js!
-    login(id);
+  const handleTeacherLogin = (e) => {
+    e.preventDefault();
+    const id = parseInt(teacherId, 10);
+    if (!isNaN(id) && id > 0) login(id, 'teacher');
   };
 
   return (
     <div style={styles.container}>
+      {/* Sekcja Studenta */}
       <div style={styles.card}>
-        <h1 style={styles.header}>Panel Studenta - Logowanie</h1>
-        <p style={styles.info}>Wprowadź ID studenta, aby uzyskać dostęp do panelu.</p>
-        
-        <form onSubmit={handleLogin} style={styles.form}>
-            <input
-                type="text"
-                value={inputStudentId}
-                onChange={(e) => setInputStudentId(e.target.value)}
-                placeholder="Wpisz ID Studenta (np. 1)"
-                required
-                style={styles.input}
-            />
-            <button type="submit" style={styles.button}>
-                Zaloguj
-            </button>
+        <h2 style={styles.header}>Uczeń</h2>
+        <form onSubmit={handleStudentLogin} style={styles.form}>
+          <input
+            type="text"
+            placeholder="ID Ucznia"
+            value={studentId}
+            onChange={(e) => setStudentId(e.target.value)}
+            style={styles.input}
+          />
+          <button type="submit" style={{...styles.button, backgroundColor: '#28a745'}}>Zaloguj jako Uczeń</button>
+        </form>
+      </div>
+
+      {/* Sekcja Nauczyciela */}
+      <div style={{...styles.card, borderTop: '5px solid #007bff'}}>
+        <h2 style={styles.header}>Nauczyciel</h2>
+        <form onSubmit={handleTeacherLogin} style={styles.form}>
+          <input
+            type="text"
+            placeholder="ID Nauczyciela"
+            value={teacherId}
+            onChange={(e) => setTeacherId(e.target.value)}
+            style={styles.input}
+          />
+          <button type="submit" style={{...styles.button, backgroundColor: '#007bff'}}>Zaloguj jako Nauczyciel</button>
         </form>
       </div>
     </div>
   );
 };
 
+// Style (uproszczone dla czytelności)
 const styles = {
-    container: {
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        minHeight: '100vh',
-        backgroundColor: '#f0f2f5',
-    },
-    card: {
-        backgroundColor: 'white',
-        padding: '40px',
-        borderRadius: '10px',
-        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
-        width: '100%',
-        maxWidth: '400px',
-        textAlign: 'center',
-    },
-    header: {
-        color: '#007bff',
-        marginBottom: '10px',
-    },
-    info: {
-        color: '#6c757d',
-        marginBottom: '25px',
-    },
-    form: {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '15px',
-    },
-    input: {
-        padding: '12px',
-        borderRadius: '5px',
-        border: '1px solid #ced4da',
-        fontSize: '1em',
-    },
-    button: {
-        padding: '12px',
-        borderRadius: '5px',
-        border: 'none',
-        backgroundColor: '#28a745',
-        color: 'white',
-        fontSize: '1.1em',
-        cursor: 'pointer',
-        transition: 'background-color 0.3s',
-    }
+  container: { display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', gap: '20px', backgroundColor: '#f0f2f5' },
+  card: { backgroundColor: 'white', padding: '30px', borderRadius: '10px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', width: '300px', textAlign: 'center' },
+  header: { marginBottom: '20px' },
+  form: { display: 'flex', flexDirection: 'column', gap: '15px' },
+  input: { padding: '10px', borderRadius: '5px', border: '1px solid #ddd' },
+  button: { padding: '10px', borderRadius: '5px', border: 'none', color: 'white', cursor: 'pointer' }
 };
 
 export default LoginPage;

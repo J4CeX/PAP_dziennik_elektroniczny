@@ -5,7 +5,8 @@ import AttendanceHistory from '../components/AttendanceHistory';
 import { useAuth } from '../context/AuthContext'
 
 const AttendanceView = () => {
-  const { studentId } = useAuth();
+  const { user } = useAuth(); // Pobieramy cały obiekt użytkownika
+  const studentId = user?.id;  // Wyciągamy samo ID
   // Stan przechowuje cały obiekt danych z API
   const [attendanceData, setAttendanceData] = useState(null); 
   const [isLoading, setIsLoading] = useState(true); 

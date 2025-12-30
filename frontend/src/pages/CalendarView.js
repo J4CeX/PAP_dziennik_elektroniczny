@@ -57,7 +57,8 @@ const groupEventsByTime = (events) => {
 // --- GŁÓWNY KOMPONENT WIDOKU ---
 
 const CalendarView = () => {
-  const { studentId } = useAuth();
+  const { user } = useAuth(); // Pobieramy cały obiekt użytkownika
+  const studentId = user?.id;  // Wyciągamy samo ID
   const [eventsData, setEventsData] = useState([]); 
   const [isLoading, setIsLoading] = useState(true); 
   const [error, setError] = useState(null); 

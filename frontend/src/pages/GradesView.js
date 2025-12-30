@@ -7,7 +7,8 @@ import { useAuth } from '../context/AuthContext';
 // const CURRENT_STUDENT_ID = 1; 
 
 const GradesView = () => {
-  const { studentId } = useAuth();
+  const { user } = useAuth(); // Pobieramy cały obiekt użytkownika
+  const studentId = user?.id;  // Wyciągamy samo ID
   // 1. Stan do przechowywania załadowanych danych
   const [gradesData, setGradesData] = useState(null); 
   // 2. Stan do śledzenia statusu ładowania (aby pokazać spinner)

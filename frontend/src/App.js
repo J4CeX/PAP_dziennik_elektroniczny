@@ -1,27 +1,21 @@
 import React from 'react';
 import StudentDashboard from './pages/StudentDashboard';
-import LoginPage from './pages/LoginPage'; // Będziemy go zaraz tworzyć
-import { AuthProvider, useAuth } from './context/AuthContext'; // <-- NOWY IMPORT
+import TeacherDashboard from './pages/TeacherDashboard'; // Zaraz utworzymy
+import LoginPage from './pages/LoginPage';
+import { AuthProvider, useAuth } from './context/AuthContext';
 
-// NOWY Komponent: Kontener, który decyduje co wyświetlić
 const AppContent = () => {
-  const { studentId } = useAuth(); // Pobieramy stan studentId z Contextu
+  const { user } = useAuth();
 
-  return (
-    <div className="App" style={{ fontFamily: 'Arial, sans-serif' }}>
-      {/* LOGIKA WARUNKOWEGO RENDEROWANIA: 
-        Jeśli studentId JEST ustawione, wyświetlamy Dashboard.
-        W przeciwnym razie wyświetlamy Stronę Logowania.
-      */}
-      {studentId ? <StudentDashboard /> : <LoginPage />}
-    </div>
-  );
+  if (!user) {
+    return <LoginPage />;
+  }
+
+  return user.role === 'teacher' ? <TeacherDashboard /> : <StudentDashboard />;
 };
 
-// GŁÓWNY Komponent: Zawiera Providera
 function App() {
   return (
-    // Całą aplikację opakowujemy w AuthProvider
     <AuthProvider>
       <AppContent />
     </AuthProvider>

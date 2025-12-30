@@ -5,7 +5,8 @@ import { useAuth } from '../context/AuthContext'
 
 
 const ScheduleView = () => {
-  const { studentId } = useAuth();
+  const { user } = useAuth(); // Pobieramy cały obiekt użytkownika
+  const studentId = user?.id;  // Wyciągamy samo ID
   const [scheduleData, setScheduleData] = useState([]); 
   const [isLoading, setIsLoading] = useState(true); 
   const [error, setError] = useState(null); 

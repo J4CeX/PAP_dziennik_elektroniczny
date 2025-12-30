@@ -4,7 +4,8 @@ import StudentNotesList from '../components/StudentNotesList';
 import { useAuth } from '../context/AuthContext'
 
 const NotesView = () => {
-  const { studentId } = useAuth();
+  const { user } = useAuth(); // Pobieramy cały obiekt użytkownika
+  const studentId = user?.id;  // Wyciągamy samo ID
   const [notesData, setNotesData] = useState([]); 
   const [isLoading, setIsLoading] = useState(true); 
   const [error, setError] = useState(null); 
