@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext';
-import { studentService } from '../services/api';
+import { useAuth } from '../../context/AuthContext';
+import { studentService } from '../../services/api';
 
 // Prosty komponent do wyświetlania pojedynczego pola
 const InfoItem = ({ label, value }) => (

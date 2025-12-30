@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import Sidebar from '../../components/Sidebar';
+import Sidebar from '../../components/Student/Sidebar';
 import TeacherScheduleView from './TeacherScheduleView';
 import TeacherStudentsView from './TeacherStudentsView';
 

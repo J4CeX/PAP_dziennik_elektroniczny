@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { fetchStudentSchedule } from '../services/mockScheduleApi';
-import WeeklyScheduleTable from '../components/WeeklyScheduleTable';
-import { useAuth } from '../context/AuthContext'
+import { fetchStudentSchedule } from '../../services/mockScheduleApi';
+import WeeklyScheduleTable from '../../components/Student/WeeklyScheduleTable';
+import { useAuth } from '../../context/AuthContext'
 
 
 const ScheduleView = () => {

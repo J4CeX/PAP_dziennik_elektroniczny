@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { fetchStudentGrades } from '../services/mockGradesApi';
+import { fetchStudentGrades } from '../../services/mockGradesApi';
 import AllSubjectsGrades from './AllSubjectsGrades';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 
 // Stałe ID studenta, na razie 'zaszyte' w komponencie (tymczasowo)
 // const CURRENT_STUDENT_ID = 1; 

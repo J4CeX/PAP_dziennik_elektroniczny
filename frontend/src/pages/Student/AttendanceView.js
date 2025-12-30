@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { fetchStudentAttendance } from '../services/mockAttendanceApi';
-import AttendanceStats from '../components/AttendanceStats';
-import AttendanceHistory from '../components/AttendanceHistory';
-import { useAuth } from '../context/AuthContext'
+import { fetchStudentAttendance } from '../../services/mockAttendanceApi';
+import AttendanceStats from '../../components/Student/AttendanceStats';
+import AttendanceHistory from '../../components/Student/AttendanceHistory';
+import { useAuth } from '../../context/AuthContext'
 
 const AttendanceView = () => {
   const { user } = useAuth(); // Pobieramy cały obiekt użytkownika

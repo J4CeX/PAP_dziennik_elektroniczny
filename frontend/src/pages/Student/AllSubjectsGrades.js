@@ -1,5 +1,5 @@
 import React from 'react';
-import SubjectTable from '../components/SubjectTable';
+import SubjectTable from '../../components/Student/SubjectTable';
 
 // Komponent wyświetlający wszystkie oceny, iteruje po przedmiotach
 const AllSubjectsGrades = ({ subjects }) => {

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { fetchStudentNotes } from '../services/mockNotesApi';
-import StudentNotesList from '../components/StudentNotesList';
-import { useAuth } from '../context/AuthContext'
+import { fetchStudentNotes } from '../../services/mockNotesApi';
+import StudentNotesList from '../../components/Student/StudentNotesList';
+import { useAuth } from '../../context/AuthContext'
 
 const NotesView = () => {
   const { user } = useAuth(); // Pobieramy cały obiekt użytkownika

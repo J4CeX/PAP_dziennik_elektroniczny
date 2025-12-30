@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import {studentService} from "../services/api";
+import {studentService} from "../../services/api";
 
 const StudentDetail = () => {
   const { id } = useParams();

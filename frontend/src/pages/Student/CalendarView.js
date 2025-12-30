@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { fetchStudentEvents } from '../services/mockCalendarApi';
-import EventsGroup from '../components/EventsGroup';
-import { useAuth } from '../context/AuthContext'
+import { fetchStudentEvents } from '../../services/mockCalendarApi';
+import EventsGroup from '../../components/Student/EventsGroup';
+import { useAuth } from '../../context/AuthContext'
 
 // --- FUNKCJE POMOCNICZE DO OBLICZEŃ CZASOWYCH ---
 
