@@ -89,11 +89,52 @@ export const fetchClassStudents = (classId) => {
         }, 500);
     });
 };
-export const saveMultipleGrades = (gradesArray) => {
+export const saveMultipleGrades = (gradesToSave) => {
     return new Promise((resolve) => {
         setTimeout(() => {
-            console.log("Zapisano oceny w bazie:", gradesArray);
+            gradesToSave.forEach(newGrade => {
+                // Szukamy ucznia we wszystkich klasach w naszej mapie
+                for (let classId in MOCK_CLASS_STUDENTS_MAP) {
+                    const student = MOCK_CLASS_STUDENTS_MAP[classId].find(
+                        s => String(s.id) === String(newGrade.studentId)
+                    );
+                    
+                    if (student) {
+                        // Dodajemy nową ocenę do tablicy ocen ucznia
+                        student.grades.push({
+                            id: Math.random(), // Generujemy tymczasowe ID
+                            value: newGrade.value,
+                            weight: newGrade.weight,
+                            category: newGrade.category,
+                            date: newGrade.date
+                        });
+                    }
+                }
+            });
+            
+            console.log("Dane w pamięci zostały zaktualizowane!");
             resolve({ success: true });
         }, 800);
+    });
+};
+
+export const addStudentRemark = (studentId, remarkText) => {
+    return new Promise((resolve) => {
+        setTimeout(() => {
+            for (let classId in MOCK_CLASS_STUDENTS_MAP) {
+                const student = MOCK_CLASS_STUDENTS_MAP[classId].find(
+                    s => String(s.id) === String(studentId)
+                );
+                if (student) {
+                    if (!student.remarks) student.remarks = [];
+                    student.remarks.push({
+                        id: Math.random(),
+                        text: remarkText,
+                        date: new Date().toLocaleDateString()
+                    });
+                }
+            }
+            resolve({ success: true });
+        }, 500);
     });
 };

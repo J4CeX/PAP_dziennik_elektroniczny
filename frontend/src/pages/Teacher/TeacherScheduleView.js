@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import ScheduleGrid from '../components/ScheduleGrid';
+import ScheduleGrid from '../../components/ScheduleGrid';
 
 const TeacherScheduleView = () => {
   // weekOffset: 0 to obecny tydzień, -1 to poprzedni, 1 to następny
