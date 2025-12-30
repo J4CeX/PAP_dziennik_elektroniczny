@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { fetchStudentInfo } from '../services/mockStudentInfoApi';
 import { useAuth } from '../context/AuthContext';
 import { studentService } from '../services/api';
 
