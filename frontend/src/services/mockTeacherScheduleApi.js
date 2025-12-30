@@ -50,3 +50,19 @@ export const fetchTeacherSchedule = (teacherId) => {
         }, 300);
     });
 };
+
+// Przechowujemy zrealizowane lekcje (frekwencja + temat)
+let MOCK_CONDUCTED_LESSONS = [];
+
+export const saveLessonJournal = (lessonData) => {
+    return new Promise((resolve) => {
+        setTimeout(() => {
+            MOCK_CONDUCTED_LESSONS.push({
+                ...lessonData,
+                timestamp: new Date().toISOString()
+            });
+            console.log("Zapisano w dzienniku:", lessonData);
+            resolve({ success: true });
+        }, 600);
+    });
+};

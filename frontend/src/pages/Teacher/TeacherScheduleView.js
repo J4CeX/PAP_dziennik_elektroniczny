@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import ScheduleGrid from '../../components/Teacher/ScheduleGrid';
 import { fetchTeacherSchedule } from '../../services/mockTeacherScheduleApi';
 import { useAuth } from '../../context/AuthContext';
+import LessonJournalPanel from '../../components/Teacher/LessonJournalPanel';
 
 const TeacherScheduleView = () => {
   const { user } = useAuth();
@@ -101,29 +102,29 @@ const TeacherScheduleView = () => {
 
       {/* Panel dolny: Szczegóły wybranej lekcji */}
       {selectedLesson && (
-        <div style={styles.detailsPanel}>
-          <div style={styles.detailsHeader}>
-            <h3 style={{ margin: 0 }}>
-              Szczegóły: {selectedLesson.day}, godz. {selectedLesson.hour}
-            </h3>
-            <button onClick={() => setSelectedLesson(null)} style={styles.closeBtn}>&times;</button>
+        <div style={styles.detailsBody}>
+        {selectedLesson.isEmpty ? (
+          <p style={{ color: '#666', fontStyle: 'italic' }}>Brak zaplanowanych zajęć w tym terminie.</p>
+        ) : (
+          <div style={styles.contentWrapper}>
+            <div style={styles.infoSection}>
+              <p>Przedmiot: <strong>{selectedLesson.subjectName}</strong></p>
+              <p>Klasa: <strong>{selectedLesson.className}</strong></p>
+              <p>Sala: <strong>{selectedLesson.room}</strong></p>
+            </div>
+            
+            <hr style={{ border: '0', borderTop: '1px solid #eee', margin: '20px 0' }} />
+
+            {/* Wywołanie panelu dziennika */}
+            <LessonJournalPanel 
+              classId={1} // Tu w przyszłości użyjemy selectedLesson.classId z API
+              lessonId={selectedLesson.id}
+              subjectName={selectedLesson.subjectName}
+              onSaveSuccess={() => setSelectedLesson(null)} 
+            />
           </div>
-          
-          <div style={styles.detailsBody}>
-            {selectedLesson.isEmpty ? (
-              <p style={{ color: '#666', fontStyle: 'italic' }}>Brak zaplanowanych zajęć w tym terminie.</p>
-            ) : (
-              <div>
-                <p>Przedmiot: <strong>{selectedLesson.subjectName}</strong></p>
-                <p>Klasa: <strong>{selectedLesson.className}</strong></p>
-                <p>Sala: <strong>{selectedLesson.room}</strong></p>
-                <div style={styles.placeholderAction}>
-                   <p>🚀 <em>Tu wkrótce pojawi się lista obecności i temat lekcji dla klasy {selectedLesson.className}.</em></p>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+        )}
+      </div>
       )}
     </div>
   );
