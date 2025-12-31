@@ -2,6 +2,7 @@ package pap_project.dziennikElektroniczny.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import java.time.LocalDate;
 
 @Entity
 @Data
@@ -20,6 +21,16 @@ public class Remark {
     @JoinColumn(name = "teacher_id", nullable = false)
     private Teacher teacher;
 
+    @ManyToOne
+    @JoinColumn(name = "subject_id") // Powiązanie z przedmiotem
+    private Subject subject;
+
+    @Column(nullable = false)
+    private String type; // "Pozytywna" lub "Negatywna"
+
     @Column(nullable = false)
     private String description;
+
+    @Column(nullable = false)
+    private LocalDate date = LocalDate.now();
 }

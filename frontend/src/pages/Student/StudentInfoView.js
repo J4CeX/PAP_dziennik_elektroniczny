@@ -11,8 +11,8 @@ const InfoItem = ({ label, value }) => (
 );
 
 const StudentInfoView = () => {
-  const { user } = useAuth(); // Pobieramy cały obiekt użytkownika
-  const studentId = user?.id;  // Wyciągamy samo ID
+  const { user } = useAuth();
+  const studentId = user?.id; 
   const [infoData, setInfoData] = useState(null); 
   const [isLoading, setIsLoading] = useState(true); 
   const [error, setError] = useState(null); 
@@ -62,7 +62,7 @@ const StudentInfoView = () => {
         <InfoItem label="Płeć" value={infoData.gender} />
         <InfoItem label="Data Urodzenia" value={infoData.birthDate} />
         <InfoItem label="Rozpoczęcie Nauki" value={infoData.admissionDate} />
-        <InfoItem label="ID Grupy/Klasy" value={infoData.groupId} />
+        <InfoItem label="ID Grupy/Klasy" value={infoData.group?.groupNumber + infoData.group?.groupSign} />
       </div>
     </div>
   );
