@@ -3,7 +3,6 @@ package pap_project.dziennikElektroniczny.controller;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pap_project.dziennikElektroniczny.entity.Remark;
-import pap_project.dziennikElektroniczny.entity.Teacher;
 import pap_project.dziennikElektroniczny.repository.RemarkRepository;
 import pap_project.dziennikElektroniczny.repository.StudentRepository;
 import pap_project.dziennikElektroniczny.repository.TeacherRepository;

@@ -6,7 +6,7 @@ import {
   saveMultipleGrades, 
   addStudentRemark 
 } from '../../services/mockTeacherClassesApi';
-import { teacherService, studentService, remarkService } from '../../services/api';
+import { teacherService, studentService, remarkService, gradeService } from '../../services/api';
 
 // Importy z nowego podkatalogu komponentów
 import SubjectsSidebar from '../../components/Teacher/SubjectsSidebar';
@@ -51,19 +51,46 @@ const TeacherStudentsView = () => {
         });
     }
     };
-
-  const handleSaveGrades = async () => {
-    const toSave = Object.entries(newGrades)
-      .filter(([_, val]) => val.trim() !== '')
-      .map(([sId, val]) => ({ studentId: sId, value: val, ...gradeDetails, date: new Date().toLocaleDateString() }));
-
-    if (toSave.length === 0) return alert("Brak ocen do zapisu.");
     
-    await saveMultipleGrades(toSave);
-    setIsEditMode(false);
-    setNewGrades({});
-    fetchClassStudents(selectedClass.id).then(setStudents);
-  };
+    const handleSaveGrades = async () => {
+        // Pobieramy ID aktualnego przedmiotu
+        const currentSubject = subjects.find(s => s.name === selectedClass.subjectName);
+        const subjectId = currentSubject?.id;
+
+        // Przygotowujemy dane do wysłania
+        const toSave = Object.entries(newGrades)
+            .filter(([_, val]) => val.trim() !== '')
+            .map(([sId, val]) => ({
+            studentId: parseInt(sId),
+            teacherId: user.id,
+            subjectId: subjectId,
+            value: val.replace(',', '.'), // zamiana przecinka na kropkę dla BigDecimal
+            weight: gradeDetails.weight,
+            description: gradeDetails.description,
+            category: gradeDetails.category
+            }));
+
+        if (toSave.length === 0) return alert("Brak ocen do zapisu.");
+
+        try {
+            // WYSYŁKA DO BAZY
+            await gradeService.saveBatch(toSave);
+            
+            alert("Oceny zostały zapisane!");
+            
+            // Resetowanie stanów
+            setIsEditMode(false);
+            setNewGrades({});
+            
+            // Odświeżenie listy studentów, żeby nowe oceny się pojawiły w tabeli
+            const response = await studentService.getWithGrades(selectedClass.id, subjectId);
+            setStudents(response.data);
+            
+        } catch (err) {
+            console.error("Błąd zapisu ocen:", err);
+            alert("Wystąpił błąd podczas zapisywania ocen.");
+        }
+    };
 
   // TeacherStudentsView.js
 

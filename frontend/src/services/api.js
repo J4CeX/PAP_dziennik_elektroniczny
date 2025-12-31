@@ -30,4 +30,8 @@ export const teacherService = {
   getClassStudents: (classId) => api.get(`/students/group/${classId}`) 
 };
 
+export const gradeService = {
+  saveBatch: (gradesList) => api.post('/grades/batch', gradesList)
+};
+
 export default api;
