@@ -12,14 +12,19 @@ public class Student {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "student_id")
     private Long id;
-    @Column(name = "group_id")
-    private Long groupId;
-    
+
+    @ManyToOne
+    @JoinColumn(name = "group_id", nullable = false)
+    private Group group;
+
+    @Column(nullable = false)
     private String name;
+    @Column(nullable = false)
     private String surname;
+    @Column(nullable = false)
     private String gender;
-    @Column(name = "birth_date")
+    @Column(name = "birth_date", nullable = false)
     private LocalDate birthDate;
-    @Column(name = "admission_date")
+    @Column(name = "admission_date", nullable = false)
     private LocalDate admissionDate;
 }
