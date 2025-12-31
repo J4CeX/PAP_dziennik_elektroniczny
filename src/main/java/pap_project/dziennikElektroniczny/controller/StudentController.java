@@ -20,6 +20,12 @@ public class StudentController {
             return studentRepository.findAll();
         }
 
+        @GetMapping("/group/{groupId}")
+        public ResponseEntity<List<Student>> getStudentsByGroup(@PathVariable Long groupId) {
+            List<Student> students = studentRepository.findByGroupId(groupId);
+            return ResponseEntity.ok(students);
+        }
+
         @GetMapping("/{id}")
         public ResponseEntity<Student> getStudentById(@PathVariable Long id) {
             return studentRepository.findById(id)
