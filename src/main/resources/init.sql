@@ -113,7 +113,7 @@ CREATE TABLE IF NOT EXISTS addresses (
 CREATE TABLE IF NOT EXISTS schools (
     school_id SERIAL NOT NULL CONSTRAINT pk_schools PRIMARY KEY,
     name TEXT NOT NULL,
-    principal_id NOT NULL,
+    principal_id INTEGER NOT NULL,
     address_id INTEGER NOT NULL,
     CONSTRAINT fk_schools_teachers FOREIGN KEY ( principal_id ) REFERENCES teachers ( teacher_id ),
     CONSTRAINT fk_schools_addresses FOREIGN KEY ( address_id ) REFERENCES addresses ( address_id )
