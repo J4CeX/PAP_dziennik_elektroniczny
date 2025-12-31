@@ -17,4 +17,8 @@ export const studentService = {
   delete: (id) => api.delete(`/students/${id}`) 
 }; 
 
+export const remarkService = {
+    getStudentRemarks: (studentId) => api.get(`/remarks/student/${studentId}`)
+};
+
 export default api;
