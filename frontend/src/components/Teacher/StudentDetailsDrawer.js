@@ -11,20 +11,30 @@ const StudentDetailsDrawer = ({ student, onClose, remarkInput, onRemarkChange, o
       </div>
       <div style={styles.drawerBody}>
         <div style={styles.card}>
-          <p><strong>{student.firstName} {student.lastName}</strong></p>
-          <p>Data urodzenia: {student.birthDate}</p>
-          <p>Frekwencja: <span style={{color: '#28a745'}}>{student.attendance}</span></p>
-        </div>
-        
-        <h4 style={{borderBottom: '1px solid #eee', paddingBottom: '5px'}}>Uwagi</h4>
-        <div style={styles.remarksList}>
-          {student.remarks?.map(r => (
-            <div key={r.id} style={styles.remarkItem}>
-              <small style={{color: '#888'}}>{r.date}</small>
-              <div>{r.text}</div>
+            <p><strong>{student.firstName} {student.lastName}</strong></p>
+            <p>Data urodzenia: {student.birthDate || 'Brak danych'}</p>
+            {/* Usuwamy lub komentujemy frekwencję, jeśli nie masz jej jeszcze w bazie */}
+            {student.attendance && (
+                <p>Frekwencja: <span style={{color: '#28a745'}}>{student.attendance}</span></p>
+            )}
             </div>
-          ))}
-        </div>
+
+            <h4 style={{borderBottom: '1px solid #eee', paddingBottom: '5px'}}>Uwagi</h4>
+            <div style={styles.remarksList}>
+            {/* ZMIANA: Twoja baza/kontroler używa 'description' zamiast 'text' */}
+            {(student.remarks || []).length > 0 ? (
+                student.remarks.map(r => (
+                <div key={r.id} style={styles.remarkItem}>
+                    <small style={{color: '#888'}}>{r.date}</small>
+                    {/* r.type może informować czy uwaga jest pozytywna/negatywna */}
+                    <div style={{fontWeight: '500'}}>[{r.type}]</div> 
+                    <div>{r.description}</div> 
+                </div>
+                ))
+            ) : (
+                <p style={{fontSize: '0.9em', color: '#999'}}>Brak uwag dla tego ucznia.</p>
+            )}
+            </div>
 
         <textarea 
           style={styles.textarea} 

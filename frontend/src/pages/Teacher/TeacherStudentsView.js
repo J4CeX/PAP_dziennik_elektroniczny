@@ -6,7 +6,7 @@ import {
   saveMultipleGrades, 
   addStudentRemark 
 } from '../../services/mockTeacherClassesApi';
-import { teacherService } from '../../services/api';
+import { teacherService, studentService } from '../../services/api';
 
 // Importy z nowego podkatalogu komponentów
 import SubjectsSidebar from '../../components/Teacher/SubjectsSidebar';
@@ -36,11 +36,24 @@ const TeacherStudentsView = () => {
   const handleClassClick = (cls, subjectName) => {
     setSelectedClass({ ...cls, subjectName });
     setIsEditMode(false);
-    
-    teacherService.getClassStudents(cls.id)
-      .then(response => setStudents(response.data))
-      .catch(err => console.error("Błąd pobierania uczniów:", err));
-  };
+
+    // Znajdujemy subjectId na podstawie wybranego przedmiotu z listy 'subjects'
+    // Zakładamy, że Twoje obiekty w 'subjects' mają strukturę: { id, name, classes: [...] }
+    const currentSubject = subjects.find(s => s.name === subjectName);
+    const subjectId = currentSubject?.id;
+
+    if (subjectId) {
+        // Wywołanie Twojego nowego endpointu w StudentController
+        studentService.getWithGrades(cls.id, subjectId)
+        .then(response => {
+            setStudents(response.data);
+        })
+        .catch(err => {
+            console.error("Błąd pobierania uczniów z ocenami:", err);
+            setStudents([]);
+        });
+    }
+    };
 
   const handleSaveGrades = async () => {
     const toSave = Object.entries(newGrades)

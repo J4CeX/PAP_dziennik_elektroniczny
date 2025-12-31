@@ -14,7 +14,9 @@ export const studentService = {
   getById: (id) => api.get(`/students/${id}`), 
   create: (data) => api.post('/students', data), 
   update: (id, data) => api.put(`/students/${id}`, data), 
-  delete: (id) => api.delete(`/students/${id}`) 
+  delete: (id) => api.delete(`/students/${id}`),
+  getWithGrades: (groupId, subjectId) => 
+    api.get(`/students/group/${groupId}/subject/${subjectId}`),
 }; 
 
 export const remarkService = {

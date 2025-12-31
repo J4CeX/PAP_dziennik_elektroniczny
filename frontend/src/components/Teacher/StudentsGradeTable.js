@@ -35,14 +35,14 @@ const StudentsGradeTable = ({
         <tbody>
           {students.map(s => (
             <tr key={s.id} style={styles.tr}>
-              <td onClick={() => onStudentClick(s)} style={styles.studentLink}>👤 {s.name} {s.surname}</td>
+              <td onClick={() => onStudentClick(s)} style={styles.studentLink}>👤 {s.firstName} {s.lastName}</td>
               <td style={styles.td}>
                 <div style={styles.gradesContainer}>
-                  {(s.grades || []).map(g => (
-                    <span key={g.id} style={styles.gradeBadge}>
-                        {g.grade} {/* Upewnij się, czy w bazie pole to 'grade' czy 'value' */}
+                  {(s.grades || []).map((gradeValue, index) => (
+                    <span key={index} style={styles.gradeBadge}>
+                      {gradeValue}
                     </span>
-                ))}
+                  ))}
                 </div>
               </td>
               {isEditMode && (

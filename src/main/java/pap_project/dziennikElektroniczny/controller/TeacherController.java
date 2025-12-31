@@ -7,7 +7,6 @@ import pap_project.dziennikElektroniczny.entity.Teacher;
 import pap_project.dziennikElektroniczny.repository.TeacherRepository;
 import pap_project.dziennikElektroniczny.repository.SubjectRepository;
 import java.util.*;
-import java.util.stream.Collectors;
 import pap_project.dziennikElektroniczny.entity.Subject;
 
 @RestController
