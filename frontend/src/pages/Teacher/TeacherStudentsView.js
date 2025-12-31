@@ -6,7 +6,7 @@ import {
   saveMultipleGrades, 
   addStudentRemark 
 } from '../../services/mockTeacherClassesApi';
-import { teacherService, studentService } from '../../services/api';
+import { teacherService, studentService, remarkService } from '../../services/api';
 
 // Importy z nowego podkatalogu komponentów
 import SubjectsSidebar from '../../components/Teacher/SubjectsSidebar';
@@ -37,13 +37,10 @@ const TeacherStudentsView = () => {
     setSelectedClass({ ...cls, subjectName });
     setIsEditMode(false);
 
-    // Znajdujemy subjectId na podstawie wybranego przedmiotu z listy 'subjects'
-    // Zakładamy, że Twoje obiekty w 'subjects' mają strukturę: { id, name, classes: [...] }
     const currentSubject = subjects.find(s => s.name === subjectName);
     const subjectId = currentSubject?.id;
 
     if (subjectId) {
-        // Wywołanie Twojego nowego endpointu w StudentController
         studentService.getWithGrades(cls.id, subjectId)
         .then(response => {
             setStudents(response.data);
@@ -68,14 +65,35 @@ const TeacherStudentsView = () => {
     fetchClassStudents(selectedClass.id).then(setStudents);
   };
 
-  const handleAddRemark = async () => {
-    if (!remarkInput.trim()) return;
-    await addStudentRemark(activeStudent.id, remarkInput);
-    setRemarkInput('');
-    const updated = await fetchClassStudents(selectedClass.id);
-    setStudents(updated);
-    setActiveStudent(updated.find(s => s.id === activeStudent.id));
-  };
+  // TeacherStudentsView.js
+
+    const handleAddRemark = async (selectedType) => { // Dodaj argument selectedType
+        if (!remarkInput.trim()) return;
+
+        const currentSubject = subjects.find(s => s.name === selectedClass.subjectName);
+        const subjectId = currentSubject?.id;
+
+        const remarkData = {
+            studentId: activeStudent.id,
+            teacherId: user.id,
+            subjectId: subjectId,
+            type: selectedType, // Używamy typu wybranego w Drawerze
+            description: remarkInput
+        };
+
+        try {
+            await remarkService.create(remarkData);
+            setRemarkInput('');
+            
+            // Odświeżanie danych...
+            const response = await studentService.getWithGrades(selectedClass.id, subjectId);
+            setStudents(response.data);
+            const updatedStudent = response.data.find(s => s.id === activeStudent.id);
+            setActiveStudent(updatedStudent);
+        } catch (err) {
+            console.error("Błąd:", err);
+        }
+    };
 
   return (
     <div style={{ display: 'flex', minHeight: '90vh' }}>

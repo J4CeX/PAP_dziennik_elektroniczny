@@ -3,8 +3,13 @@ package pap_project.dziennikElektroniczny.controller;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pap_project.dziennikElektroniczny.entity.Remark;
+import pap_project.dziennikElektroniczny.entity.Teacher;
 import pap_project.dziennikElektroniczny.repository.RemarkRepository;
+import pap_project.dziennikElektroniczny.repository.StudentRepository;
+import pap_project.dziennikElektroniczny.repository.TeacherRepository;
+import pap_project.dziennikElektroniczny.repository.SubjectRepository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -15,15 +20,17 @@ import java.util.stream.Collectors;
 public class RemarkController {
 
     private final RemarkRepository remarkRepository;
+    private final StudentRepository studentRepository;
+    private final TeacherRepository teacherRepository;
+    private final SubjectRepository subjectRepository;
 
-    public RemarkController(RemarkRepository remarkRepository) {
+    public RemarkController(RemarkRepository remarkRepository, StudentRepository studentRepository, TeacherRepository teacherRepository, SubjectRepository subjectRepository) {
         this.remarkRepository = remarkRepository;
+        this.studentRepository = studentRepository;
+        this.teacherRepository = teacherRepository;
+        this.subjectRepository = subjectRepository;
     }
-
     
-    /**
-     * Pobiera wszystkie uwagi dla konkretnego studenta w formacie oczekiwanym przez frontend.
-     */
     @GetMapping("/student/{studentId}")
     public ResponseEntity<List<Map<String, Object>>> getRemarksByStudent(@PathVariable Long studentId) {
         List<Remark> remarks = remarkRepository.findByStudentId(studentId);
@@ -66,14 +73,30 @@ public class RemarkController {
     /**
      * Dodaje nową uwagę do bazy.
      */
-    @PostMapping
-    public Remark createRemark(@RequestBody Remark remark) {
-        return remarkRepository.save(remark);
-    }
+    @PostMapping("/add")
+    public ResponseEntity<?> addRemark(@RequestBody Map<String, Object> payload) {
+        try {
+            Remark remark = new Remark();
+            
+            // Pobieramy obiekty z bazy na podstawie przesłanych ID
+            remark.setStudent(studentRepository.findById(((Number) payload.get("studentId")).longValue()).orElseThrow());
+            remark.setTeacher(teacherRepository.findById(((Number) payload.get("teacherId")).longValue()).orElseThrow());
+            
+            // Subject_id jest opcjonalne, ale warto je mieć
+            if (payload.get("subjectId") != null) {
+                remark.setSubject(subjectRepository.findById(((Number) payload.get("subjectId")).longValue()).orElseThrow());
+            }
 
-    /**
-     * Aktualizuje istniejącą uwagę.
-     */
+            remark.setType((String) payload.get("type")); // np. "Negatywna"
+            remark.setDescription((String) payload.get("description"));
+            remark.setDate(LocalDate.now());
+
+            remarkRepository.save(remark);
+            return ResponseEntity.ok(Map.of("success", true));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Błąd zapisu uwagi: " + e.getMessage());
+        }
+    }
     @PutMapping("/{id}")
     public ResponseEntity<Remark> updateRemark(@PathVariable Long id, @RequestBody Remark remarkDetails) {
         return remarkRepository.findById(id)

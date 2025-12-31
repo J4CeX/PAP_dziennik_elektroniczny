@@ -20,7 +20,8 @@ export const studentService = {
 }; 
 
 export const remarkService = {
-    getStudentRemarks: (studentId) => api.get(`/remarks/student/${studentId}`)
+    getStudentRemarks: (studentId) => api.get(`/remarks/student/${studentId}`),
+    create: (remarkData) => api.post('/remarks/add', remarkData)
 };
 
 export const teacherService = {
