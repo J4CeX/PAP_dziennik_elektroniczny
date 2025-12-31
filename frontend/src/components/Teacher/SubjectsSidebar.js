@@ -23,7 +23,7 @@ const SubjectsSidebar = ({ subjects, expandedSubject, onToggleSubject, onClassCl
                     color: selectedClassId === cls.id ? 'white' : 'black'
                 }}
               >
-                Klasa {cls.sign}
+                Klasa {cls.number + cls.sign}
               </div>
             ))}
           </div>

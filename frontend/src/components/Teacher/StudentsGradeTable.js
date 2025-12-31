@@ -17,7 +17,7 @@ const StudentsGradeTable = ({
       <div style={styles.contentHeader}>
         <div>
           <h1 style={{margin: 0}}>{selectedClass.subjectName}</h1>
-          <p style={{color: '#666'}}>Zarządzanie ocenami: Klasa {selectedClass.sign}</p>
+          <p style={{color: '#666'}}>Zarządzanie ocenami: Klasa {selectedClass.number + selectedClass.sign}</p>
         </div>
         <button onClick={() => setIsEditMode(!isEditMode)} style={isEditMode ? styles.cancelBtn : styles.addBtn}>
           {isEditMode ? 'Anuluj' : '➕ Dodaj ocenę wszystkim'}

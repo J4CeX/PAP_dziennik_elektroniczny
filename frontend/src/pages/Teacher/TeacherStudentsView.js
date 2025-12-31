@@ -6,6 +6,7 @@ import {
   saveMultipleGrades, 
   addStudentRemark 
 } from '../../services/mockTeacherClassesApi';
+import { teacherService } from '../../services/api';
 
 // Importy z nowego podkatalogu komponentów
 import SubjectsSidebar from '../../components/Teacher/SubjectsSidebar';
@@ -15,13 +16,11 @@ import StudentDetailsDrawer from '../../components/Teacher/StudentDetailsDrawer'
 const TeacherStudentsView = () => {
   const { user } = useAuth();
   
-  // Stany logiki
   const [subjects, setSubjects] = useState([]);
   const [expandedSubject, setExpandedSubject] = useState(null);
   const [selectedClass, setSelectedClass] = useState(null);
   const [students, setStudents] = useState([]);
   
-  // Stany edycji i panelu
   const [isEditMode, setIsEditMode] = useState(false);
   const [newGrades, setNewGrades] = useState({});
   const [gradeDetails, setGradeDetails] = useState({ description: '', weight: 1, category: '' });
@@ -29,13 +28,18 @@ const TeacherStudentsView = () => {
   const [remarkInput, setRemarkInput] = useState('');
 
   useEffect(() => {
-    fetchTeacherSubjects(user.id).then(setSubjects);
+    teacherService.getSubjects(user.id)
+      .then(response => setSubjects(response.data))
+      .catch(err => console.error("Błąd pobierania przedmiotów:", err));
   }, [user.id]);
 
   const handleClassClick = (cls, subjectName) => {
     setSelectedClass({ ...cls, subjectName });
     setIsEditMode(false);
-    fetchClassStudents(cls.id).then(setStudents);
+    
+    teacherService.getClassStudents(cls.id)
+      .then(response => setStudents(response.data))
+      .catch(err => console.error("Błąd pobierania uczniów:", err));
   };
 
   const handleSaveGrades = async () => {
