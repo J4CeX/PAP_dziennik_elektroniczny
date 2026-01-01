@@ -1,5 +1,7 @@
 package pap_project.dziennikElektroniczny.entity;
 
+import java.time.LocalTime;
+
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -23,4 +25,10 @@ public class Subject {
     @ManyToOne
     @JoinColumn(name = "group_id", nullable = false)
     private Group group;
+
+    @Column(name = "start_time")
+    private LocalTime startTime;
+
+    @Column(name = "end_time")
+    private LocalTime endTime;
 }

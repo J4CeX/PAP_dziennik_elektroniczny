@@ -39,6 +39,8 @@ public class SubjectController {
                 existingSubject.setLesson(subjectDetails.getLesson());
                 existingSubject.setTeacher(subjectDetails.getTeacher());
                 existingSubject.setGroup(subjectDetails.getGroup());
+                existingSubject.setStartTime(subjectDetails.getStartTime());
+                existingSubject.setEndTime(subjectDetails.getEndTime());
                 return ResponseEntity.ok(subjectRepository.save(existingSubject));
             })
             .orElse(ResponseEntity.notFound().build());
