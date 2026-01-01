@@ -64,6 +64,8 @@ CREATE TABLE IF NOT EXISTS subjects (
     lesson_id INTEGER NOT NULL,
     teacher_id INTEGER NOT NULL,
     group_id INTEGER NOT NULL,
+    start_time TIME NOT NULL,
+    end_time TIME NOT NULL,
     CONSTRAINT fk_subjects_lesson FOREIGN KEY ( lesson_id ) REFERENCES lessons ( lesson_id ),
     CONSTRAINT fk_subjects_teacher FOREIGN KEY ( teacher_id ) REFERENCES teachers ( teacher_id ),
     CONSTRAINT fk_subjects_group FOREIGN KEY ( group_id ) REFERENCES groups ( group_id )
