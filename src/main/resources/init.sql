@@ -124,3 +124,13 @@ CREATE TABLE IF NOT EXISTS schools (
     CONSTRAINT fk_schools_teachers FOREIGN KEY ( principal_id ) REFERENCES teachers ( teacher_id ),
     CONSTRAINT fk_schools_addresses FOREIGN KEY ( address_id ) REFERENCES addresses ( address_id )
 );
+
+CREATE TABLE IF NOT EXISTS presence (
+    presence_id SERIAL NOT NULL CONSTRAINT pk_presence PRIMARY KEY,
+    subject_id INTEGER NOT NULL,
+    student_id INTEGER NOT NULL,
+    type TEXT NOT NULL,
+    CONSTRAINT fk_presence_subjects FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ),
+    CONSTRAINT fk_presence_students FOREIGN KEY ( student_id ) REFERENCES students ( student_id ),
+    CONSTRAINT chk_type_presence CHECK (type = 'Absence' OR type = 'Lateness' OR type = 'Presence')
+);
