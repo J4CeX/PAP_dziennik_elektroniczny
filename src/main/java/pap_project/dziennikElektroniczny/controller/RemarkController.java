@@ -38,6 +38,9 @@ public class RemarkController {
             .map(existingRemark -> {
                 existingRemark.setStudent(remarkDetails.getStudent());
                 existingRemark.setTeacher(remarkDetails.getTeacher());
+                existingRemark.setSubject(remarkDetails.getSubject());
+                existingRemark.setType(remarkDetails.getType());
+                existingRemark.setDescription(remarkDetails.getDescription());
                 return ResponseEntity.ok(remarkRepository.save(existingRemark));
             })
             .orElse(ResponseEntity.notFound().build());

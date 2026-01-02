@@ -20,6 +20,13 @@ public class Remark {
     @JoinColumn(name = "teacher_id", nullable = false)
     private Teacher teacher;
 
+    @ManyToOne
+    @JoinColumn(name = "subject_id", nullable = false)
+    private Subject subject;
+
+    @Column(nullable = false)
+    private String type;
+
     @Column(nullable = false)
     private String description;
 }

@@ -99,10 +99,14 @@ CREATE TABLE IF NOT EXISTS remarks (
     remark_id SERIAL NOT NULL CONSTRAINT pk_remarks PRIMARY KEY,
     student_id INTEGER NOT NULL,
     teacher_id INTEGER NOT NULL,
+    subject_id INTEGER NOT NULL,
+    type TEXT NOT NULL,
     description TEXT NOT NULL,
     CONSTRAINT fk_remarks_student FOREIGN KEY ( student_id ) REFERENCES students ( student_id ),
-    CONSTRAINT fk_remarks_teacher FOREIGN KEY ( teacher_id ) REFERENCES teachers ( teacher_id )
-);
+    CONSTRAINT fk_remarks_teacher FOREIGN KEY ( teacher_id ) REFERENCES teachers ( teacher_id ),
+    CONSTRAINT fk_remarks_subject FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ),
+    CONSTRAINT chk_type_remarks CHECK (type = 'Positive' OR type = 'Negative')
+)
 
 CREATE TABLE IF NOT EXISTS addresses (
     address_id SERIAL NOT NULL CONSTRAINT pk_addresses PRIMARY KEY,
