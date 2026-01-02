@@ -1,7 +1,6 @@
 import React from 'react';
-import SubjectTable from '../../components/Student/SubjectTable';
+import SubjectTable from '../../components/Student/SubjectTable'; // Upewnij się, że ścieżka jest poprawna
 
-// Komponent wyświetlający wszystkie oceny, iteruje po przedmiotach
 const AllSubjectsGrades = ({ subjects }) => {
   if (!subjects || subjects.length === 0) {
     return <p>Brak przedmiotów lub ocen do wyświetlenia.</p>;
@@ -9,13 +8,10 @@ const AllSubjectsGrades = ({ subjects }) => {
 
   return (
     <div>
-      {/* Mapowanie: Iterujemy przez każdy przedmiot w tablicy 'subjects'
-        Dla każdego przedmiotu renderujemy komponent SubjectTable, 
-        przekazując cały obiekt przedmiotu jako prop.
-      */}
       {subjects.map((subject) => (
         <SubjectTable 
-          key={subject.id} 
+          // Używamy nazwy przedmiotu jako klucza, jeśli id nie jest dostępne wprost w mapie
+          key={subject.name} 
           subject={subject} 
         />
       ))}

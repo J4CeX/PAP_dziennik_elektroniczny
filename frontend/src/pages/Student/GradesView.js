@@ -1,78 +1,47 @@
 import React, { useState, useEffect } from 'react';
-import { fetchStudentGrades } from '../../services/mockGradesApi';
+import { studentService } from '../../services/api'; // ZMIANA: Prawdziwe API
 import AllSubjectsGrades from './AllSubjectsGrades';
 import { useAuth } from '../../context/AuthContext';
 
-// Stałe ID studenta, na razie 'zaszyte' w komponencie (tymczasowo)
-// const CURRENT_STUDENT_ID = 1; 
-
 const GradesView = () => {
-  const { user } = useAuth(); // Pobieramy cały obiekt użytkownika
-  const studentId = user?.id;  // Wyciągamy samo ID
-  // 1. Stan do przechowywania załadowanych danych
+  const { user } = useAuth();
+  const studentId = user?.id;
   const [gradesData, setGradesData] = useState(null); 
-  // 2. Stan do śledzenia statusu ładowania (aby pokazać spinner)
   const [isLoading, setIsLoading] = useState(true); 
-  // 3. Stan do śledzenia błędów
   const [error, setError] = useState(null); 
 
-  // Używamy haka useEffect, aby pobrać dane po załadowaniu komponentu
   useEffect(() => {
-    // Ustawienie stanu ładowania na true przed rozpoczęciem
+    if (!studentId) return;
+
     setIsLoading(true);
     setError(null);
 
-    // Wywołanie asynchronicznej funkcji pobierania danych
-    fetchStudentGrades(studentId)
-      .then(data => {
-        // Jeśli mock API zwróci błąd, ustawiamy stan błędu
-        if (data.error) {
-          setError(data.error);
-          setGradesData(null);
-        } else {
-          // Jeśli sukces, ustawiamy dane
-          setGradesData(data);
-        }
+    // ZMIANA: Wywołanie prawdziwego serwisu
+    studentService.getGrades(studentId)
+      .then(response => {
+        // Axios przechowuje dane w polu .data
+        setGradesData(response.data);
       })
       .catch(err => {
-        // Obsługa błędów sieciowych lub nieoczekiwanych
-        setError("Wystąpił błąd podczas ładowania danych.");
-        setGradesData(null);
+        console.error("Błąd ładowania ocen:", err);
+        setError("Brak ocen lub problem z połączeniem z serwerem.");
       })
       .finally(() => {
-        // Zawsze ustawiamy stan ładowania na false, niezależnie od wyniku
         setIsLoading(false);
       });
   }, [studentId]); 
 
-  // --- Logika Warunkowego Renderowania ---
+  if (isLoading) return <div style={{ padding: '20px' }}><h2>Ładowanie ocen...</h2></div>;
+  if (error) return <div style={{ padding: '20px', color: 'red' }}><h2>Błąd: {error}</h2></div>;
 
-  if (isLoading) {
-    return (
-      <div style={{ padding: '20px' }}>
-        <h2>Oceny</h2>
-        <p>Ładowanie danych ocen... Proszę czekać.</p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div style={{ padding: '20px', color: 'red' }}>
-        <h2>Błąd</h2>
-        <p>Nie udało się załadować danych: {error}</p>
-      </div>
-    );
-  }
-
-  // Jeśli dane są załadowane i nie ma błędu
   return (
     <div style={{ padding: '20px' }}>
-      <h1>Oceny Studenta</h1>
-      <p>Poniżej znajdują się Twoje oceny dla wszystkich przypisanych przedmiotów.</p>
-      
-      {/* Renderowanie komponentu, który zajmie się wyświetleniem tabel */}
-      <AllSubjectsGrades subjects={gradesData.subjects} />
+      <h1>Twoje Oceny</h1>
+      {gradesData && gradesData.subjects && gradesData.subjects.length > 0 ? (
+        <AllSubjectsGrades subjects={gradesData.subjects} />
+      ) : (
+        <p>Nie masz jeszcze żadnych wystawionych ocen.</p>
+      )}
     </div>
   );
 };

@@ -17,6 +17,7 @@ export const studentService = {
   delete: (id) => api.delete(`/students/${id}`),
   getWithGrades: (groupId, subjectId) => 
     api.get(`/students/group/${groupId}/subject/${subjectId}`),
+  getGrades: (studentId) => api.get(`/students/${studentId}/grades`),
 }; 
 
 export const remarkService = {

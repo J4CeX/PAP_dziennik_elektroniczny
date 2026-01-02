@@ -2,6 +2,8 @@ package pap_project.dziennikElektroniczny.controller;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
+
+import pap_project.dziennikElektroniczny.entity.Grade;
 import pap_project.dziennikElektroniczny.entity.Student;
 import pap_project.dziennikElektroniczny.repository.StudentRepository;
 import pap_project.dziennikElektroniczny.repository.GradeRepository;
@@ -22,6 +24,34 @@ public class StudentController {
             this.studentRepository = studentRepository;
             this.gradeRepository = gradeRepository;   
             this.remarkRepository = remarkRepository;
+        }
+
+        @GetMapping("/{studentId}/grades")
+        public ResponseEntity<Map<String, Object>> getStudentGrades(@PathVariable Long studentId) {
+            // 1. Pobieramy wszystkie oceny studenta
+            List<Grade> grades = gradeRepository.findByStudentId(studentId);
+
+            // 2. Grupowanie ocen według nazw przedmiotów
+            Map<String, List<Map<String, Object>>> groupedBySubject = grades.stream().collect(Collectors.groupingBy(
+                g -> g.getSubject().getLesson().getName(),
+                Collectors.mapping(g -> Map.of(
+                    "id", g.getId(),
+                    "grade", g.getGrade(),
+                    "weight", g.getWeight(),
+                    "teacher", g.getTeacher().getName() + " " + g.getTeacher().getSurname()
+                ), Collectors.toList())
+            ));
+
+            // 3. Formatowanie do struktury, którą rozumie AllSubjectsGrades
+            List<Map<String, Object>> subjectsList = groupedBySubject.entrySet().stream().map(entry -> Map.of(
+                "name", entry.getKey(),
+                "grades", entry.getValue(),
+                "average", entry.getValue().stream()
+                                .mapToDouble(g -> ((Number) g.get("grade")).doubleValue())
+                                .average().orElse(0.0)
+            )).collect(Collectors.toList());
+
+            return ResponseEntity.ok(Map.of("subjects", subjectsList));
         }
 
         @GetMapping("/group/{groupId}/subject/{subjectId}")
