@@ -6,6 +6,12 @@ const LoginPage = () => {
   const [teacherId, setTeacherId] = useState('');
   const { login } = useAuth();
 
+  const handleAdminLogin = (e) => {
+    e.preventDefault();
+    // Single administrator account — no numeric ID required
+    login(null, 'admin');
+  };
+
   const handleStudentLogin = (e) => {
     e.preventDefault();
     const id = parseInt(studentId, 10);
@@ -20,6 +26,9 @@ const LoginPage = () => {
 
   return (
     <div style={styles.container}>
+      <div style={styles.adminCorner}>
+        <button onClick={handleAdminLogin} style={styles.adminButton}>Zaloguj jako Administrator</button>
+      </div>
       {/* Sekcja Studenta */}
       <div style={styles.card}>
         <h2 style={styles.header}>Uczeń</h2>
@@ -55,12 +64,15 @@ const LoginPage = () => {
 
 // Style (uproszczone dla czytelności)
 const styles = {
-  container: { display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', gap: '20px', backgroundColor: '#f0f2f5' },
+  container: { position: 'relative', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', gap: '20px', backgroundColor: '#f0f2f5' },
   card: { backgroundColor: 'white', padding: '30px', borderRadius: '10px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', width: '300px', textAlign: 'center' },
   header: { marginBottom: '20px' },
   form: { display: 'flex', flexDirection: 'column', gap: '15px' },
   input: { padding: '10px', borderRadius: '5px', border: '1px solid #ddd' },
   button: { padding: '10px', borderRadius: '5px', border: 'none', color: 'white', cursor: 'pointer' }
+  ,
+  adminCorner: { position: 'absolute', top: '18px', right: '18px' },
+  adminButton: { padding: '8px 12px', borderRadius: '6px', border: 'none', backgroundColor: '#6c757d', color: 'white', cursor: 'pointer', fontSize: '0.9em' }
 };
 
 export default LoginPage;

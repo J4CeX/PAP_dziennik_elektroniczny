@@ -1,6 +1,7 @@
 import React from 'react';
 import StudentDashboard from './pages/Student/StudentDashboard';
 import TeacherDashboard from './pages/Teacher/TeacherDashboard'; // Zaraz utworzymy
+import AdministratorView from './pages/Administrator/AdministratorView';
 import LoginPage from './pages/LoginPage';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
@@ -11,7 +12,10 @@ const AppContent = () => {
     return <LoginPage />;
   }
 
-  return user.role === 'teacher' ? <TeacherDashboard /> : <StudentDashboard />;
+  if (user.role === 'teacher') return <TeacherDashboard />;
+  if (user.role === 'admin') return <AdministratorView />;
+
+  return <StudentDashboard />;
 };
 
 function App() {

@@ -3,11 +3,13 @@ import { useAuth } from '../../context/AuthContext';
 import Sidebar from '../../components/Student/Sidebar';
 import TeacherScheduleView from './TeacherScheduleView';
 import TeacherStudentsView from './TeacherStudentsView';
+import TeacherProfileView from './TeacherProfileView';
 
 // Definicja zakładek dostępnych dla nauczyciela
 const TEACHER_TABS = [
   { id: 'schedule', label: 'Plan zajęć', component: TeacherScheduleView },
   { id: 'manage_students', label: 'Zarządzaj uczniami', component: TeacherStudentsView }, // <-- NOWOŚĆ
+  { id: 'profile', label: 'Mój profil', component: TeacherProfileView },
   // Tutaj w przyszłości dodasz:
   // { id: 'classes', label: 'Moje klasy', component: TeacherClassesView },
 ];

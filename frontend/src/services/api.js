@@ -27,7 +27,7 @@ export const remarkService = {
 
 export const teacherService = {
   getSubjects: (teacherId) => api.get(`/teachers/${teacherId}/subjects`),
-  
+  getProfile: (id) => api.get(`/teachers/${id}`),
   getClassStudents: (classId) => api.get(`/students/group/${classId}`) 
 };
 
