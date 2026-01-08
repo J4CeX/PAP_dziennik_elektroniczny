@@ -4,31 +4,20 @@ import StudentsList from '../../components/Administrator/StudentsList';
 
 const StudentsPanel = () => {
   const [groups, setGroups] = useState([]);
-  const [allGroupsFromDb, setAllGroupsFromDb] = useState([]); // Do listy rozwijanej w modalu ucznia
+  const [allGroupsFromDb, setAllGroupsFromDb] = useState([]);
+  const [teachers, setTeachers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Stany dla Modali
-  const [isGroupModalOpen, setIsGroupModalOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isStudentModalOpen, setIsStudentModalOpen] = useState(false);
 
-  // Formularz nowej klasy
   const [groupFormData, setGroupFormData] = useState({
-    groupNumber: '',
-    groupSign: '',
-    tutorId: '',
-    establishmentDate: '',
-    graduationDate: ''
+    groupNumber: '', groupSign: '', tutorId: '', establishmentDate: '', graduationDate: ''
   });
-
-  // Formularz nowego ucznia
   const [studentFormData, setStudentFormData] = useState({
-    name: '',
-    surname: '',
-    gender: 'Male',
-    birthDate: '',
-    admissionDate: new Date().toISOString().split('T')[0],
-    groupId: ''
+    name: '', surname: '', gender: 'Male', birthDate: '',
+    admissionDate: new Date().toISOString().split('T')[0], groupId: ''
   });
 
   useEffect(() => {
@@ -37,38 +26,47 @@ const StudentsPanel = () => {
 
   const loadData = () => {
     setLoading(true);
-    // Pobieramy uczniów i grupy równolegle
     Promise.all([
       studentService.getAll(),
-      groupService.getAll()
+      groupService.getAll(),
+      teacherService.getAll()
     ])
-      .then(([resStudents, resGroups]) => {
+      .then(([resStudents, resGroups, resTeachers]) => {
         const students = Array.isArray(resStudents.data) ? resStudents.data : [];
         const groupsDb = Array.isArray(resGroups.data) ? resGroups.data : [];
+        
         setAllGroupsFromDb(groupsDb);
+        setTeachers(Array.isArray(resTeachers.data) ? resTeachers.data : []);
 
-        // 1. Inicjalizujemy mapę na podstawie wszystkich grup z bazy (puste klasy)
         const map = {};
         groupsDb.forEach(g => {
           const mapKey = `${g.groupNumber}|${g.groupSign || ''}`;
-          map[mapKey] = { number: g.groupNumber, sign: g.groupSign, students: [] };
+          
+          const tutor = g.classTutor 
+            ? `${g.classTutor.degree} ${g.classTutor.name} ${g.classTutor.surname}`
+            : 'Brak wychowawcy';
+
+          map[mapKey] = { 
+            number: g.groupNumber, 
+            sign: g.groupSign, 
+            tutorName: tutor, 
+            students: [] 
+          };
         });
 
-        // 2. Przypisujemy uczniów do grup
         students.forEach(s => {
           const g = s.group || {};
           if (g.groupNumber) {
             const mapKey = `${g.groupNumber}|${g.groupSign || ''}`;
-            if (!map[mapKey]) {
-              map[mapKey] = { number: g.groupNumber, sign: g.groupSign, students: [] };
+            if (map[mapKey]) {
+              map[mapKey].students.push(s);
             }
-            map[mapKey].students.push(s);
           }
         });
 
-        // 3. Formatujemy pod listę
         const grouped = Object.keys(map).map(k => ({
-          className: map[k].number ? `${map[k].number}${map[k].sign}` : 'Brak klasy',
+          className: `${map[k].number}${map[k].sign}`,
+          tutor: map[k].tutorName, 
           students: map[k].students
         })).sort((a, b) => a.className.localeCompare(b.className, undefined, { numeric: true }));
 
@@ -87,39 +85,29 @@ const StudentsPanel = () => {
     try {
       await groupService.create(groupFormData);
       alert("Klasa została utworzona!");
-      setIsGroupModalOpen(false);
+      setIsModalOpen(false);
       setGroupFormData({ groupNumber: '', groupSign: '', tutorId: '', establishmentDate: '', graduationDate: '' });
       loadData();
-    } catch (err) {
-      alert("Błąd: " + (err.response?.data || "Nie udało się utworzyć klasy"));
-    }
+    } catch (err) { alert("Błąd: " + (err.response?.data || "Nie udało się utworzyć klasy")); }
   };
 
   const handleCreateStudent = async (e) => {
     e.preventDefault();
-    // Przygotowanie payloadu: Spring oczekuje obiektu Group z ID
-    const payload = {
-      ...studentFormData,
-      group: { id: parseInt(studentFormData.groupId) }
-    };
-    
     try {
-      await studentService.create(payload);
-      alert("Uczeń dodany pomyślnie!");
+      await studentService.create({ ...studentFormData, group: { id: parseInt(studentFormData.groupId) } });
+      alert("Uczeń dodany!");
       setIsStudentModalOpen(false);
       setStudentFormData({ name: '', surname: '', gender: 'Male', birthDate: '', admissionDate: new Date().toISOString().split('T')[0], groupId: '' });
       loadData();
-    } catch (err) {
-      alert("Błąd: Nie udało się dodać ucznia.");
-    }
+    } catch (err) { alert("Błąd zapisu ucznia"); }
   };
 
-  if (loading) return <div style={{ padding: 20 }}>Ładowanie danych z bazy...</div>;
+  if (loading) return <div style={{ padding: 20 }}>Ładowanie danych...</div>;
 
   return (
     <div style={{ padding: 20 }}>
       <div style={{ display: 'flex', gap: '10px', marginBottom: 20 }}>
-        <button onClick={() => setIsGroupModalOpen(true)} style={styles.addBtn}>+ Dodaj Klasę</button>
+        <button onClick={() => setIsModalOpen(true)} style={styles.addBtn}>+ Dodaj Klasę</button>
         <button onClick={() => setIsStudentModalOpen(true)} style={{...styles.addBtn, backgroundColor: '#28a745'}}>+ Dodaj Ucznia</button>
       </div>
 
@@ -127,24 +115,29 @@ const StudentsPanel = () => {
       
       <StudentsList groups={groups} />
 
-      {/* MODAL KLASY */}
-      {isGroupModalOpen && (
+      {isModalOpen && (
         <div style={styles.modalOverlay}>
           <div style={styles.modalContent}>
             <h3>Nowa Klasa</h3>
             <form onSubmit={handleCreateGroup} style={styles.form}>
-              <input type="number" placeholder="Numer (np. 1)" required value={groupFormData.groupNumber}
+              <input type="number" placeholder="Numer" required value={groupFormData.groupNumber}
                 onChange={e => setGroupFormData({...groupFormData, groupNumber: e.target.value === "" ? "" : parseInt(e.target.value)})} style={styles.input} />
-              <input type="text" placeholder="Znak (np. A)" required value={groupFormData.groupSign}
+              <input type="text" placeholder="Znak" required value={groupFormData.groupSign}
                 onChange={e => setGroupFormData({...groupFormData, groupSign: e.target.value})} style={styles.input} />
-              <input type="number" placeholder="ID Wychowawcy" required value={groupFormData.tutorId}
-                onChange={e => setGroupFormData({...groupFormData, tutorId: e.target.value === "" ? "" : parseInt(e.target.value)})} style={styles.input} />
+
+              <label style={styles.label}>Wychowawca:</label>
+              <select required value={groupFormData.tutorId} 
+                onChange={e => setGroupFormData({...groupFormData, tutorId: e.target.value === "" ? "" : parseInt(e.target.value)})} style={styles.input}>
+                <option value="">-- Wybierz nauczyciela --</option>
+                {teachers.map(t => <option key={t.id} value={t.id}>{t.degree} {t.name} {t.surname}</option>)}
+              </select>
+
               <label style={styles.label}>Data utworzenia:</label>
               <input type="date" required value={groupFormData.establishmentDate} onChange={e => setGroupFormData({...groupFormData, establishmentDate: e.target.value})} style={styles.input} />
               <label style={styles.label}>Data zakończenia:</label>
               <input type="date" required value={groupFormData.graduationDate} onChange={e => setGroupFormData({...groupFormData, graduationDate: e.target.value})} style={styles.input} />
               <div style={styles.modalActions}>
-                <button type="button" onClick={() => setIsGroupModalOpen(false)} style={styles.cancelBtn}>Anuluj</button>
+                <button type="button" onClick={() => setIsModalOpen(false)} style={styles.cancelBtn}>Anuluj</button>
                 <button type="submit" style={styles.saveBtn}>Zatwierdź</button>
               </div>
             </form>
@@ -152,32 +145,24 @@ const StudentsPanel = () => {
         </div>
       )}
 
-      {/* MODAL UCZNIA */}
       {isStudentModalOpen && (
         <div style={styles.modalOverlay}>
           <div style={styles.modalContent}>
             <h3>Nowy Uczeń</h3>
             <form onSubmit={handleCreateStudent} style={styles.form}>
-              <input type="text" placeholder="Imię" required value={studentFormData.name}
-                onChange={e => setStudentFormData({...studentFormData, name: e.target.value})} style={styles.input} />
-              <input type="text" placeholder="Nazwisko" required value={studentFormData.surname}
-                onChange={e => setStudentFormData({...studentFormData, surname: e.target.value})} style={styles.input} />
+              <input type="text" placeholder="Imię" required value={studentFormData.name} onChange={e => setStudentFormData({...studentFormData, name: e.target.value})} style={styles.input} />
+              <input type="text" placeholder="Nazwisko" required value={studentFormData.surname} onChange={e => setStudentFormData({...studentFormData, surname: e.target.value})} style={styles.input} />
               <select value={studentFormData.gender} onChange={e => setStudentFormData({...studentFormData, gender: e.target.value})} style={styles.input}>
-                <option value="Male">Mężczyzna (Male)</option>
-                <option value="Female">Kobieta (Female)</option>
+                <option value="Male">Mężczyzna</option>
+                <option value="Female">Kobieta</option>
               </select>
               <label style={styles.label}>Data urodzenia:</label>
-              <input type="date" required value={studentFormData.birthDate}
-                onChange={e => setStudentFormData({...studentFormData, birthDate: e.target.value})} style={styles.input} />
-              
+              <input type="date" required value={studentFormData.birthDate} onChange={e => setStudentFormData({...studentFormData, birthDate: e.target.value})} style={styles.input} />
               <label style={styles.label}>Wybierz klasę:</label>
               <select required value={studentFormData.groupId} onChange={e => setStudentFormData({...studentFormData, groupId: e.target.value})} style={styles.input}>
                 <option value="">-- Wybierz grupę --</option>
-                {allGroupsFromDb.map(g => (
-                  <option key={g.id} value={g.id}>{g.groupNumber}{g.groupSign}</option>
-                ))}
+                {allGroupsFromDb.map(g => <option key={g.id} value={g.id}>{g.groupNumber}{g.groupSign}</option>)}
               </select>
-              
               <div style={styles.modalActions}>
                 <button type="button" onClick={() => setIsStudentModalOpen(false)} style={styles.cancelBtn}>Anuluj</button>
                 <button type="submit" style={{...styles.saveBtn, backgroundColor: '#28a745'}}>Dodaj Ucznia</button>
