@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS grades (
     subject_id INTEGER NOT NULL,
     grade NUMERIC(2, 1) NOT NULL,
     weight INTEGER NOT NULL,
-    CONSTRAINT fk_grades_student FOREIGN KEY ( student_id ) REFERENCES students ( student_id ),
+    CONSTRAINT fk_grades_student FOREIGN KEY ( student_id ) REFERENCES students ( student_id ) ON DELETE CASCADE,
     CONSTRAINT fk_grades_teacher FOREIGN KEY ( teacher_id ) REFERENCES teachers ( teacher_id ),
     CONSTRAINT fk_grades_subject FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ),
     CONSTRAINT chk_grade CHECK (grade >= 1 AND grade <= 6),

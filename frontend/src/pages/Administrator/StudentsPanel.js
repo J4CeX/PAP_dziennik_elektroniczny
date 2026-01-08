@@ -24,6 +24,19 @@ const StudentsPanel = () => {
     loadData();
   }, []);
 
+  const handleDeleteStudent = async (studentId) => {
+  if (window.confirm(`Czy na pewno chcesz usunąć ucznia o ID ${studentId}?`)) {
+    try {
+      await studentService.delete(studentId);
+      alert("Uczeń został usunięty.");
+      loadData(); // Odświeżamy listę, aby zniknął z widoku
+    } catch (err) {
+      console.error("Błąd usuwania:", err);
+      alert("Nie udało się usunąć ucznia.");
+    }
+  }
+};
+
   const loadData = () => {
     setLoading(true);
     Promise.all([
@@ -113,7 +126,7 @@ const StudentsPanel = () => {
 
       {error && <p style={{color: 'red'}}>{error}</p>}
       
-      <StudentsList groups={groups} />
+      <StudentsList groups={groups} onDelete={handleDeleteStudent} />
 
       {isModalOpen && (
         <div style={styles.modalOverlay}>

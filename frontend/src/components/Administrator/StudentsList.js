@@ -5,7 +5,7 @@ const getField = (obj, ...keys) => {
   return '';
 };
 
-const StudentsList = ({ groups }) => {
+const StudentsList = ({ groups, onDelete }) => {
   return (
     <div>
       {groups.map(({ className, tutor, students }) => (
@@ -24,6 +24,7 @@ const StudentsList = ({ groups }) => {
                     <th style={styles.th}>Imię</th>
                     <th style={styles.th}>Nazwisko</th>
                     <th style={styles.th}>Data urodzenia</th>
+                    <th style={styles.th}>Akcje</th> 
                   </tr>
                 </thead>
                 <tbody>
@@ -33,6 +34,14 @@ const StudentsList = ({ groups }) => {
                       <td style={styles.td}>{getField(s, 'firstName', 'first_name', 'name')}</td>
                       <td style={styles.td}>{getField(s, 'lastName', 'last_name', 'surname')}</td>
                       <td style={styles.td}>{getField(s, 'birthDate', 'dateOfBirth', 'date_of_birth') || '-'}</td>
+                      <td style={styles.td}>
+                        <button 
+                          onClick={() => onDelete(getField(s, 'id', 'studentId', 'student_id'))}
+                          style={styles.deleteBtn}
+                        >
+                          Usuń
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -70,7 +79,16 @@ const styles = {
   th: { padding: '12px 8px', color: '#888', fontWeight: '600', fontSize: '0.85rem', textTransform: 'uppercase' },
   tr: { borderBottom: '1px solid #f0f0f0' },
   td: { padding: '12px 8px', color: '#444' },
-  emptyMessage: { color: '#999', fontStyle: 'italic', padding: '10px 0' }
+  emptyMessage: { color: '#999', fontStyle: 'italic', padding: '10px 0' },
+  deleteBtn: {
+    padding: '4px 8px',
+    backgroundColor: '#ff4d4f',
+    color: 'white',
+    border: 'none',
+    borderRadius: '4px',
+    cursor: 'pointer',
+    fontSize: '0.8rem'
+  }
 };
 
 export default StudentsList;
