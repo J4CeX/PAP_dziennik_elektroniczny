@@ -43,8 +43,6 @@ export const groupService = {
   create: (data) => api.post('/groups', data)
 };
 
-// src/services/api.js
-
 export const lessonService = {
   getAll: () => api.get('/lessons'),
   create: (data) => api.post('/lessons', data),
@@ -53,6 +51,7 @@ export const lessonService = {
 export const subjectService = {
   getAll: () => api.get('/subjects'),
   getByGroupId: (groupId) => api.get(`/subjects/group/${groupId}`),
+  getByTeacherId: (teacherId) => api.get(`/subjects/teacher/${teacherId}`),
   create: (data) => api.post('/subjects', data),
 };
 

@@ -49,19 +49,19 @@ public class SubjectController {
     @PostMapping
     public ResponseEntity<?> createSubject(@RequestBody Map<String, Object> payload) {
         try {
+            // 1. Pobieranie danych z JSONa
             LocalTime newStart = LocalTime.parse(payload.get("startTime").toString());
             LocalTime newEnd = LocalTime.parse(payload.get("endTime").toString());
             String day = payload.get("dayOfWeek").toString();
+            
+            Long lessonId = Long.valueOf(((Map)payload.get("lesson")).get("id").toString());
             Long teacherId = Long.valueOf(((Map)payload.get("teacher")).get("id").toString());
             Long groupId = Long.valueOf(((Map)payload.get("group")).get("id").toString());
 
-            // Pobierz wszystkie lekcje dla tego dnia
+            // 2. Walidacja kolizji (logika, którą już masz - jest OK)
             List<Subject> daySubjects = subjectRepository.findByDayOfWeek(day);
-
             for (Subject s : daySubjects) {
-                // Sprawdź czy nachodzą na siebie czasowo
                 boolean timeOverlap = newStart.isBefore(s.getEndTime()) && newEnd.isAfter(s.getStartTime());
-
                 if (timeOverlap) {
                     if (s.getGroup().getId().equals(groupId)) {
                         return ResponseEntity.badRequest().body("Klasa ma już w tym czasie inne zajęcia!");
@@ -72,10 +72,20 @@ public class SubjectController {
                 }
             }
 
-            // Jeśli pętla przeszła bez return, zapisujemy
+            // 3. KLUCZOWE: Mapowanie pól do obiektu (TEGO BRAKOWAŁO)
             Subject subject = new Subject();
-            // ... reszta mapowania pól ...
+            subject.setStartTime(newStart);
+            subject.setEndTime(newEnd);
+            subject.setDayOfWeek(day); // To rozwiązuje błąd o null w dayOfWeek
+            
+            // Pobieranie pełnych encji z bazy danych
+            subject.setLesson(lessonRepository.findById(lessonId).orElseThrow());
+            subject.setTeacher(teacherRepository.findById(teacherId).orElseThrow());
+            subject.setGroup(groupRepository.findById(groupId).orElseThrow());
+
+            // 4. Zapis
             return ResponseEntity.ok(subjectRepository.save(subject));
+            
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Błąd: " + e.getMessage());
         }
@@ -84,6 +94,12 @@ public class SubjectController {
     @GetMapping("/group/{groupId}")
     public ResponseEntity<List<Subject>> getSubjectsByGroupId(@PathVariable Long groupId) {
         List<Subject> subjects = subjectRepository.findByGroupId(groupId);
+        return ResponseEntity.ok(subjects);
+    }
+
+    @GetMapping("/teacher/{teacherId}")
+    public ResponseEntity<List<Subject>> getSubjectsByTeacherId(@PathVariable Long teacherId) {
+        List<Subject> subjects = subjectRepository.findByTeacherId(teacherId);
         return ResponseEntity.ok(subjects);
     }
 
