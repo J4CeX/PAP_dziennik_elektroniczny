@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS grades (
     weight INTEGER NOT NULL,
     CONSTRAINT fk_grades_student FOREIGN KEY ( student_id ) REFERENCES students ( student_id ) ON DELETE CASCADE,
     CONSTRAINT fk_grades_teacher FOREIGN KEY ( teacher_id ) REFERENCES teachers ( teacher_id ),
-    CONSTRAINT fk_grades_subject FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ),
+    CONSTRAINT fk_grades_subject FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ) ON DELETE CASCADE,
     CONSTRAINT chk_grade CHECK (grade >= 1 AND grade <= 6),
     CONSTRAINT chk_weight CHECK (weight >= 1)
 );
@@ -93,7 +93,7 @@ CREATE TABLE IF NOT EXISTS tests (
     subject_id INTEGER NOT NULL,
     group_id INTEGER NOT NULL,
     test_date DATE NOT NULL,
-    CONSTRAINT fk_tests_subject FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ),
+    CONSTRAINT fk_tests_subject FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ) ON DELETE CASCADE,
     CONSTRAINT fk_tests_group FOREIGN KEY ( group_id ) REFERENCES groups ( group_id )
 );
 
@@ -107,7 +107,7 @@ CREATE TABLE IF NOT EXISTS remarks (
     date DATE NOT NULL,
     CONSTRAINT fk_remarks_student FOREIGN KEY ( student_id ) REFERENCES students ( student_id ) ON DELETE CASCADE,
     CONSTRAINT fk_remarks_teacher FOREIGN KEY ( teacher_id ) REFERENCES teachers ( teacher_id ),
-    CONSTRAINT fk_remarks_subject FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ),
+    CONSTRAINT fk_remarks_subject FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ) ON DELETE CASCADE,
     CONSTRAINT chk_type_remarks CHECK (type = 'Positive' OR type = 'Negative')
 );
 
@@ -134,7 +134,7 @@ CREATE TABLE IF NOT EXISTS presence (
     student_id INTEGER NOT NULL,
     date Date NOT NULL,
     type TEXT NOT NULL,
-    CONSTRAINT fk_presence_subjects FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ),
+    CONSTRAINT fk_presence_subjects FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ) ON DELETE CASCADE,
     CONSTRAINT fk_presence_students FOREIGN KEY ( student_id ) REFERENCES students ( student_id ) ON DELETE CASCADE,
     CONSTRAINT chk_type_presence CHECK (type = 'Absence' OR type = 'Lateness' OR type = 'Presence')
 );

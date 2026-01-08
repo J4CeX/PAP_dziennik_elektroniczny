@@ -2,6 +2,7 @@ package pap_project.dziennikElektroniczny.controller;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 
 import pap_project.dziennikElektroniczny.entity.Subject;
 import pap_project.dziennikElektroniczny.repository.SubjectRepository;
@@ -46,6 +47,7 @@ public class SubjectController {
     }
 
     @PostMapping
+    @Transactional
     public ResponseEntity<Subject> createSubject(
             @RequestParam Long lessonId,
             @RequestParam Long teacherId,
@@ -56,9 +58,9 @@ public class SubjectController {
             @RequestParam String room) {
 
         Subject subject = new Subject();
-        subject.setLesson(lessonRepository.getReferenceById(lessonId));
-        subject.setTeacher(teacherRepository.getReferenceById(teacherId));
-        subject.setGroup(groupRepository.getReferenceById(groupId));
+        subject.setLesson(lessonRepository.findById(lessonId).orElseThrow(() -> new RuntimeException("Lesson not found")));
+        subject.setTeacher(teacherRepository.findById(teacherId).orElseThrow(() -> new RuntimeException("Teacher not found")));
+        subject.setGroup(groupRepository.findById(groupId).orElseThrow(() -> new RuntimeException("Group not found")));
         subject.setStartTime(startTime);
         subject.setEndTime(endTime);
         subject.setDayOfWeek(dayOfWeek);
@@ -74,6 +76,7 @@ public class SubjectController {
     }
 
     @PutMapping("/{id}")
+    @Transactional
     public ResponseEntity<Subject> updateSubject(
             @PathVariable Long id,
             @RequestParam Long lessonId,
@@ -86,11 +89,10 @@ public class SubjectController {
 
         return subjectRepository.findById(id)
                 .map(existing -> {
-                    existing.setLesson(lessonRepository.getReferenceById(lessonId));
-                    existing.setTeacher(teacherRepository.getReferenceById(teacherId));
-                    existing.setGroup(groupRepository.getReferenceById(groupId));
+                    existing.setLesson(lessonRepository.findById(lessonId).orElseThrow());
+                    existing.setTeacher(teacherRepository.findById(teacherId).orElseThrow());
+                    existing.setGroup(groupRepository.findById(groupId).orElseThrow());
                     existing.setStartTime(startTime);
-                    existing.setEndTime(endTime);
                     existing.setEndTime(endTime);
                     existing.setDayOfWeek(dayOfWeek);
                     existing.setRoom(room);
@@ -100,12 +102,13 @@ public class SubjectController {
     }
 
     @DeleteMapping("/{id}")
+    @Transactional
     public ResponseEntity<Void> deleteSubject(@PathVariable Long id) {
-        return subjectRepository.findById(id)
-                .map(subject -> {
-                    subjectRepository.delete(subject);
-                    return ResponseEntity.ok().<Void>build();
-                })
-                .orElse(ResponseEntity.notFound().build());
+        if (subjectRepository.existsById(id)) {
+            subjectRepository.deleteById(id);
+            return ResponseEntity.noContent().build();
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
 }
