@@ -38,4 +38,9 @@ export const gradeService = {
   saveBatch: (gradesList) => api.post('/grades/batch', gradesList)
 };
 
+export const groupService = {
+  getAll: () => api.get('/groups'),
+  create: (data) => api.post('/groups', data)
+};
+
 export default api;

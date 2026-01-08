@@ -44,13 +44,18 @@ public class GroupController {
                 group.setEstablishmentDate(LocalDate.parse(payload.get("establishmentDate").toString()));
                 group.setGraduationDate(LocalDate.parse(payload.get("graduationDate").toString()));
 
-                // Pobieramy nauczyciela z bazy po ID wybranym z listy na froncie
+                // Pobieramy ID wpisane ręcznie w polu tekstowym
                 Long tutorId = Long.valueOf(payload.get("tutorId").toString());
-                Teacher tutor = teacherRepository.findById(tutorId).orElseThrow();
+                
+                Teacher tutor = teacherRepository.findById(tutorId)
+                    .orElseThrow(() -> new RuntimeException("Nauczyciel o ID " + tutorId + " nie istnieje!"));
+                    
                 group.setClassTutor(tutor);
 
-                return ResponseEntity.ok(groupRepository.save(group));
+                Group savedGroup = groupRepository.save(group);
+                return ResponseEntity.ok(savedGroup);
             } catch (Exception e) {
+                e.printStackTrace();
                 return ResponseEntity.badRequest().body("Błąd: " + e.getMessage());
             }
         }
