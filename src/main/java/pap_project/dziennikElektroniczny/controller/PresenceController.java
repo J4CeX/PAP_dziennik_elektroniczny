@@ -39,6 +39,7 @@ public class PresenceController {
                 existingPresence.setSubject(presenceDetails.getSubject());
                 existingPresence.setStudent(presenceDetails.getStudent());
                 existingPresence.setType(presenceDetails.getType());
+                existingPresence.setDate(presenceDetails.getDate());
                 return ResponseEntity.ok(presenceRepository.save(existingPresence));
             })
             .orElse(ResponseEntity.notFound().build());

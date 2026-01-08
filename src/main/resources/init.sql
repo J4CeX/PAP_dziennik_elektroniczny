@@ -132,6 +132,7 @@ CREATE TABLE IF NOT EXISTS presence (
     presence_id SERIAL NOT NULL CONSTRAINT pk_presence PRIMARY KEY,
     subject_id INTEGER NOT NULL,
     student_id INTEGER NOT NULL,
+    date Date NOT NULL,
     type TEXT NOT NULL,
     CONSTRAINT fk_presence_subjects FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ),
     CONSTRAINT fk_presence_students FOREIGN KEY ( student_id ) REFERENCES students ( student_id ) ON DELETE CASCADE,

@@ -1,5 +1,7 @@
 package pap_project.dziennikElektroniczny.entity;
 
+import java.time.LocalDate;
+
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -22,4 +24,7 @@ public class Presence {
 
     @Column(name = "type")
     private String type;
+
+    @Column(name = "date", nullable = false)
+    private LocalDate date;
 }
