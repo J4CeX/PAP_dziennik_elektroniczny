@@ -2,18 +2,26 @@ package pap_project.dziennikElektroniczny.controller;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
+
+import java.time.LocalDate;
 import java.util.List;
 import pap_project.dziennikElektroniczny.entity.Group;
+import pap_project.dziennikElektroniczny.entity.Teacher;
 import pap_project.dziennikElektroniczny.repository.GroupRepository;
+import pap_project.dziennikElektroniczny.repository.TeacherRepository;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/groups")
+@CrossOrigin(origins = "http://localhost:3000")
 public class GroupController {
     private final GroupRepository groupRepository;
+    private final TeacherRepository teacherRepository;
 
-        public GroupController(GroupRepository groupRepository) {
-            this.groupRepository = groupRepository;
-        }
+    public GroupController(GroupRepository groupRepository, TeacherRepository teacherRepository) {
+        this.groupRepository = groupRepository;
+        this.teacherRepository = teacherRepository;
+    }
 
         @GetMapping
         public List<Group> getAllGroups() {
@@ -28,8 +36,23 @@ public class GroupController {
         }
 
         @PostMapping
-        public Group createGroup(@RequestBody Group group) {
-            return groupRepository.save(group);
+        public ResponseEntity<?> createGroup(@RequestBody Map<String, Object> payload) {
+            try {
+                Group group = new Group();
+                group.setGroupNumber(Long.valueOf(payload.get("groupNumber").toString()));
+                group.setGroupSign(payload.get("groupSign").toString());
+                group.setEstablishmentDate(LocalDate.parse(payload.get("establishmentDate").toString()));
+                group.setGraduationDate(LocalDate.parse(payload.get("graduationDate").toString()));
+
+                // Pobieramy nauczyciela z bazy po ID wybranym z listy na froncie
+                Long tutorId = Long.valueOf(payload.get("tutorId").toString());
+                Teacher tutor = teacherRepository.findById(tutorId).orElseThrow();
+                group.setClassTutor(tutor);
+
+                return ResponseEntity.ok(groupRepository.save(group));
+            } catch (Exception e) {
+                return ResponseEntity.badRequest().body("Błąd: " + e.getMessage());
+            }
         }
 
         @PutMapping("/{id}")
