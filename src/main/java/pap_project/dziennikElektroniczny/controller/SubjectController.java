@@ -52,7 +52,8 @@ public class SubjectController {
             @RequestParam Long groupId,
             @RequestParam LocalTime startTime,
             @RequestParam LocalTime endTime,
-            @RequestParam String dayOfWeek) {
+            @RequestParam String dayOfWeek,
+            @RequestParam String room) {
 
         Subject subject = new Subject();
         subject.setLesson(lessonRepository.getReferenceById(lessonId));
@@ -61,6 +62,7 @@ public class SubjectController {
         subject.setStartTime(startTime);
         subject.setEndTime(endTime);
         subject.setDayOfWeek(dayOfWeek);
+        subject.setRoom(room);
 
         return ResponseEntity.ok(subjectRepository.save(subject));
     }
@@ -79,7 +81,8 @@ public class SubjectController {
             @RequestParam Long groupId,
             @RequestParam LocalTime startTime,
             @RequestParam LocalTime endTime,
-            @RequestParam String dayOfWeek) {
+            @RequestParam String dayOfWeek,
+            @RequestParam String room) {
 
         return subjectRepository.findById(id)
                 .map(existing -> {
@@ -89,6 +92,8 @@ public class SubjectController {
                     existing.setStartTime(startTime);
                     existing.setEndTime(endTime);
                     existing.setEndTime(endTime);
+                    existing.setDayOfWeek(dayOfWeek);
+                    existing.setRoom(room);
                     return ResponseEntity.ok(subjectRepository.save(existing));
                 })
                 .orElse(ResponseEntity.notFound().build());
