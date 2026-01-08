@@ -15,7 +15,8 @@ public class GradeController {
     private final TeacherRepository teacherRepository;
     private final SubjectRepository subjectRepository;
 
-        public GradeController(GradeRepository gradeRepository, StudentRepository studentRepository, 
+
+        public GradeController(GradeRepository gradeRepository, StudentRepository studentRepository,
                            TeacherRepository teacherRepository, SubjectRepository subjectRepository) {
         this.gradeRepository = gradeRepository;
         this.studentRepository = studentRepository;
@@ -27,24 +28,22 @@ public class GradeController {
             try {
                 for (Map<String, Object> data : gradesData) {
                     Grade grade = new Grade();
-                    
-                    // BEZPIECZNE POBIERANIE ID (Parsowanie ze Stringa)
+
                     Long sId = Long.valueOf(data.get("studentId").toString());
                     Long tId = Long.valueOf(data.get("teacherId").toString());
                     Long subId = Long.valueOf(data.get("subjectId").toString());
-                    
-                    // Pobieranie obiektów z repozytoriów
+
                     grade.setStudent(studentRepository.findById(sId)
                         .orElseThrow(() -> new RuntimeException("Nie znaleziono studenta o ID: " + sId)));
                     grade.setTeacher(teacherRepository.findById(tId)
                         .orElseThrow(() -> new RuntimeException("Nie znaleziono nauczyciela o ID: " + tId)));
                     grade.setSubject(subjectRepository.findById(subId)
                         .orElseThrow(() -> new RuntimeException("Nie znaleziono przedmiotu o ID: " + subId)));
-                    
-                    // BEZPIECZNE POBIERANIE WARTOŚCI OCENY I WAGI
+
+
                     grade.setGrade(Double.valueOf(data.get("value").toString()));
                     grade.setWeight(Long.valueOf(data.get("weight").toString()));
-                    
+
                     gradeRepository.save(grade);
                 }
                 return ResponseEntity.ok().build();

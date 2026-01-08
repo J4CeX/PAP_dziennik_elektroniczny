@@ -22,16 +22,13 @@ public class StudentController {
 
         public StudentController(StudentRepository studentRepository, GradeRepository gradeRepository, RemarkRepository remarkRepository) {
             this.studentRepository = studentRepository;
-            this.gradeRepository = gradeRepository;   
+            this.gradeRepository = gradeRepository;
             this.remarkRepository = remarkRepository;
         }
 
         @GetMapping("/{studentId}/grades")
         public ResponseEntity<Map<String, Object>> getStudentGrades(@PathVariable Long studentId) {
-            // 1. Pobieramy wszystkie oceny studenta
             List<Grade> grades = gradeRepository.findByStudentId(studentId);
-
-            // 2. Grupowanie ocen według nazw przedmiotów
             Map<String, List<Map<String, Object>>> groupedBySubject = grades.stream().collect(Collectors.groupingBy(
                 g -> g.getSubject().getLesson().getName(),
                 Collectors.mapping(g -> Map.of(
@@ -41,8 +38,6 @@ public class StudentController {
                     "teacher", g.getTeacher().getName() + " " + g.getTeacher().getSurname()
                 ), Collectors.toList())
             ));
-
-            // 3. Formatowanie do struktury, którą rozumie AllSubjectsGrades
             List<Map<String, Object>> subjectsList = groupedBySubject.entrySet().stream().map(entry -> Map.of(
                 "name", entry.getKey(),
                 "grades", entry.getValue(),
@@ -56,20 +51,16 @@ public class StudentController {
 
         @GetMapping("/group/{groupId}/subject/{subjectId}")
         public ResponseEntity<List<Map<String, Object>>> getStudentsWithGrades(
-                @PathVariable Long groupId, 
+                @PathVariable Long groupId,
                 @PathVariable Long subjectId) {
-            
+
             List<Student> students = studentRepository.findByGroupId(groupId);
-            
+
             List<Map<String, Object>> response = students.stream().map(student -> {
-                // 1. Pobieramy oceny
                 List<Double> gradesList = gradeRepository.findByStudentIdAndSubjectId(student.getId(), subjectId)
                         .stream()
                         .map(g -> g.getGrade().doubleValue())
                         .collect(Collectors.toList());
-
-                // 2. NOWOŚĆ: Pobieramy uwagi dla tego studenta
-                // (Używamy Twojej metody z RemarkRepository)
                 List<Map<String, Object>> remarksList = remarkRepository.findByStudentId(student.getId())
                         .stream()
                         .map(r -> Map.<String, Object>of(
@@ -78,15 +69,13 @@ public class StudentController {
                             "description", r.getDescription(),
                             "date", r.getDate().toString()
                         )).collect(Collectors.toList());
-
-                // 3. Budujemy pełny obiekt
                 return Map.<String, Object>of(
                     "id", student.getId(),
                     "firstName", student.getName(),
                     "lastName", student.getSurname(),
                     "birthDate", student.getBirthDate().toString(),
                     "grades", gradesList,
-                    "remarks", remarksList // Przesyłamy uwagi od razu w paczce ze studentem
+                    "remarks", remarksList
                 );
             }).collect(Collectors.toList());
 

@@ -31,5 +31,5 @@ public class Remark {
     private String description;
 
     @Column(nullable = false)
-    private LocalDate date = LocalDate.now();
+    private LocalDate date;
 }

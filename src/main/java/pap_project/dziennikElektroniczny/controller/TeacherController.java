@@ -20,17 +20,14 @@ public class TeacherController {
             this.teacherRepository = teacherRepository;
             this.subjectRepository = subjectRepository;
         }
-        
         @GetMapping("/{id}/subjects")
         public ResponseEntity<List<Map<String, Object>>> getTeacherSubjects(@PathVariable Long id) {
             List<Subject> subjects = subjectRepository.findByTeacherId(id);
-            // Grupowanie klas pod konkretnymi przedmiotami (Lessons)
             Map<Long, Map<String, Object>> grouped = new HashMap<>();
 
             for (Subject s : subjects) {
                 Long lessonId = s.getLesson().getId();
                 String lessonName = s.getLesson().getName();
-                
                 grouped.putIfAbsent(lessonId, new HashMap<>(Map.of(
                     "id", lessonId,
                     "name", lessonName,
