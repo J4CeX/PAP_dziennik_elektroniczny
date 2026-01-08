@@ -65,6 +65,12 @@ public class SubjectController {
         return ResponseEntity.ok(subjectRepository.save(subject));
     }
 
+    @GetMapping("/group/{groupId}")
+    public ResponseEntity<List<Subject>> getSubjectsByGroupId(@PathVariable Long groupId) {
+        List<Subject> subjects = subjectRepository.findByGroupId(groupId);
+        return ResponseEntity.ok(subjects);
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<Subject> updateSubject(
             @PathVariable Long id,

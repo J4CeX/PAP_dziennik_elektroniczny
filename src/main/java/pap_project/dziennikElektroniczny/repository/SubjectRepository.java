@@ -8,4 +8,5 @@ import java.util.List;
 @Repository
 public interface SubjectRepository extends JpaRepository<Subject, Long> {
     List<Subject> findByTeacherId(Long teacherId);
+    List<Subject> findByGroupId(Long groupId);
 }
