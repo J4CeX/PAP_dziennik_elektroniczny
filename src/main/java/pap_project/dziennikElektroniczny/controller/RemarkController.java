@@ -58,7 +58,6 @@ public class RemarkController {
     public List<Remark> getAllRemarks() {
         return remarkRepository.findAll();
     }
-
     /**
      * Pobiera pojedynczą uwagę po ID.
      */

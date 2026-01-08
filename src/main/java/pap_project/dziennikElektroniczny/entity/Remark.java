@@ -27,7 +27,6 @@ public class Remark {
 
     @Column(nullable = false)
     private String type; // "Pozytywna" lub "Negatywna"
-
     @Column(nullable = false)
     private String description;
 

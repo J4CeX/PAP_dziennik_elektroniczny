@@ -64,6 +64,8 @@ CREATE TABLE IF NOT EXISTS subjects (
     lesson_id INTEGER NOT NULL,
     teacher_id INTEGER NOT NULL,
     group_id INTEGER NOT NULL,
+    start_time TIME NOT NULL,
+    end_time TIME NOT NULL,
     CONSTRAINT fk_subjects_lesson FOREIGN KEY ( lesson_id ) REFERENCES lessons ( lesson_id ),
     CONSTRAINT fk_subjects_teacher FOREIGN KEY ( teacher_id ) REFERENCES teachers ( teacher_id ),
     CONSTRAINT fk_subjects_group FOREIGN KEY ( group_id ) REFERENCES groups ( group_id )
@@ -99,6 +101,8 @@ CREATE TABLE IF NOT EXISTS remarks (
     teacher_id INTEGER NOT NULL,
     subject_id INTEGER, 
     type TEXT NOT NULL, 
+    subject_id INTEGER NOT NULL,
+    type TEXT NOT NULL,
     description TEXT NOT NULL,
     date DATE NOT NULL DEFAULT CURRENT_DATE, 
     CONSTRAINT fk_remarks_student FOREIGN KEY ( student_id ) REFERENCES students ( student_id ),
@@ -121,4 +125,14 @@ CREATE TABLE IF NOT EXISTS schools (
     address_id INTEGER NOT NULL,
     CONSTRAINT fk_schools_teachers FOREIGN KEY ( principal_id ) REFERENCES teachers ( teacher_id ),
     CONSTRAINT fk_schools_addresses FOREIGN KEY ( address_id ) REFERENCES addresses ( address_id )
+);
+
+CREATE TABLE IF NOT EXISTS presence (
+    presence_id SERIAL NOT NULL CONSTRAINT pk_presence PRIMARY KEY,
+    subject_id INTEGER NOT NULL,
+    student_id INTEGER NOT NULL,
+    type TEXT NOT NULL,
+    CONSTRAINT fk_presence_subjects FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ),
+    CONSTRAINT fk_presence_students FOREIGN KEY ( student_id ) REFERENCES students ( student_id ),
+    CONSTRAINT chk_type_presence CHECK (type = 'Absence' OR type = 'Lateness' OR type = 'Presence')
 );
