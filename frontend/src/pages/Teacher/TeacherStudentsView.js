@@ -8,7 +8,6 @@ import {
 } from '../../services/mockTeacherClassesApi';
 import { teacherService, studentService, remarkService, gradeService } from '../../services/api';
 
-// Importy z nowego podkatalogu komponentów
 import SubjectsSidebar from '../../components/Teacher/SubjectsSidebar';
 import StudentsGradeTable from '../../components/Teacher/StudentsGradeTable';
 import StudentDetailsDrawer from '../../components/Teacher/StudentDetailsDrawer';
