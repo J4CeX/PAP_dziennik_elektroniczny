@@ -43,4 +43,9 @@ export const groupService = {
   create: (data) => api.post('/groups', data)
 };
 
+export const subjectService = {
+  getAll: () => api.get('/subjects'),
+  getByGroupId: (groupId) => api.get(`/subjects/group/${groupId}`),
+};
+
 export default api;
