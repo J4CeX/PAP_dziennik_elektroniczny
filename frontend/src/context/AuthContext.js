@@ -3,14 +3,14 @@ import React, { createContext, useContext, useState } from 'react';
 const AuthContext = createContext(null);
 
 export const useAuth = () => useContext(AuthContext);
-
+// AuthContext.js
 export const AuthProvider = ({ children }) => {
-  // Przechowujemy obiekt: { id: 1, role: 'student' } lub { id: 1, role: 'teacher' }
   const [user, setUser] = useState(null); 
 
-  const login = (id, role) => {
-    setUser({ id, role });
-    console.log(`Zalogowano: ${role} o ID: ${id}`);
+  // Dodajemy groupId jako trzeci parametr
+  const login = (id, role, groupId = null) => {
+    setUser({ id, role, groupId });
+    console.log(`Zalogowano: ${role} o ID: ${id}, Grupa: ${groupId}`);
   };
 
   const logout = () => {

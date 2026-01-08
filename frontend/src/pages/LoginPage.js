@@ -1,27 +1,49 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { studentService } from '../services/api'; // Zaimportuj serwis
 
 const LoginPage = () => {
   const [studentId, setStudentId] = useState('');
   const [teacherId, setTeacherId] = useState('');
   const { login } = useAuth();
 
-  const handleAdminLogin = (e) => {
-    e.preventDefault();
-    // Single administrator account — no numeric ID required
-    login(null, 'admin');
-  };
-
-  const handleStudentLogin = (e) => {
+  const handleStudentLogin = async (e) => {
     e.preventDefault();
     const id = parseInt(studentId, 10);
-    if (!isNaN(id) && id > 0) login(id, 'student');
+    if (isNaN(id) || id <= 0) return alert("Wpisz poprawne ID");
+
+    try {
+      // Pobieramy dane studenta z bazy, aby poznać jego groupId
+      const response = await studentService.getAll(); // Zakładam, że filtrujesz to potem lub masz endpoint getById
+      // Jeśli masz endpoint getById (zalecane):
+      // const res = await api.get(`/students/${id}`);
+      // const studentData = res.data;
+
+      // Szukamy studenta o podanym ID w liście (uproszczenie, jeśli nie masz getById)
+      const studentData = response.data.find(s => s.id === id);
+
+      if (studentData) {
+        // Przekazujemy ID, rolę ORAZ groupId do AuthContext
+        login(id, 'student', studentData.group?.id);
+      } else {
+        alert("Nie znaleziono ucznia o takim ID");
+      }
+    } catch (err) {
+      console.error("Błąd logowania:", err);
+      alert("Błąd połączenia z bazą danych.");
+    }
   };
 
   const handleTeacherLogin = (e) => {
     e.preventDefault();
     const id = parseInt(teacherId, 10);
-    if (!isNaN(id) && id > 0) login(id, 'teacher');
+    // Nauczyciel nie potrzebuje groupId do planu (on ma własny widok), więc przesyłamy null
+    if (!isNaN(id) && id > 0) login(id, 'teacher', null);
+  };
+
+  const handleAdminLogin = (e) => {
+    e.preventDefault();
+    login(null, 'admin', null);
   };
 
   return (

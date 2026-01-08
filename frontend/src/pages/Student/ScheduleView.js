@@ -1,73 +1,54 @@
 import React, { useState, useEffect } from 'react';
-import { fetchStudentSchedule } from '../../services/mockScheduleApi';
-import WeeklyScheduleTable from '../../components/Student/WeeklyScheduleTable';
-import { useAuth } from '../../context/AuthContext'
-
+import { useAuth } from '../../context/AuthContext';
+import { subjectService } from '../../services/api';
+import Timetable from '../../components/Administrator/Timetable';
 
 const ScheduleView = () => {
-  const { user } = useAuth(); // Pobieramy cały obiekt użytkownika
-  const studentId = user?.id;  // Wyciągamy samo ID
-  const [scheduleData, setScheduleData] = useState([]); 
-  const [isLoading, setIsLoading] = useState(true); 
-  const [error, setError] = useState(null); 
+    const { user } = useAuth();
+    const [subjects, setSubjects] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
 
-  useEffect(() => {
-    setIsLoading(true);
-    setError(null);
+    useEffect(() => {
+        console.log("Aktualny użytkownik w ScheduleView:", user);
 
-    fetchStudentSchedule(studentId)
-      .then(data => {
-        // W przeciwieństwie do GradesView, API zwraca tu tablicę, a nie obiekt.
-        setScheduleData(data);
-      })
-      .catch(err => {
-        console.error("Błąd ładowania planu:", err);
-        setError("Wystąpił błąd podczas ładowania planu lekcji.");
-        setScheduleData([]);
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
-  }, [studentId]); 
+        if (user && user.groupId) {
+            subjectService.getByGroupId(user.groupId)
+                .then(res => {
+                    setSubjects(res.data);
+                    setLoading(false);
+                })
+                .catch(err => {
+                    console.error("Błąd API:", err);
+                    setError("Nie udało się pobrać planu lekcji.");
+                    setLoading(false);
+                });
+        } else {
+            // Jeśli użytkownik jest studentem, a nie ma groupId, to znaczy że dane są niepełne
+            if (user?.role === 'student') {
+                setError("Błąd: Twoje konto nie jest przypisane do żadnej klasy.");
+            }
+            setLoading(false);
+        }
+    }, [user]);
 
-  // --- Logika Warunkowego Renderowania ---
+    if (loading) return <div style={{ padding: 20 }}>Ładowanie planu lekcji...</div>;
+    if (error) return <div style={{ padding: 20, color: 'red' }}>{error}</div>;
 
-  if (isLoading) {
     return (
-      <div style={{ padding: '20px' }}>
-        <h2>📅 Plan Lekcji</h2>
-        <p>Ładowanie planu tygodniowego...</p>
-      </div>
+        <div style={{ padding: '20px' }}>
+            <h2 style={{ marginBottom: '20px' }}>Twój Plan Lekcji</h2>
+            {subjects.length > 0 ? (
+                <Timetable subjects={subjects} />
+            ) : (
+                <div style={styles.noData}>Brak lekcji do wyświetlenia dla Twojej klasy.</div>
+            )}
+        </div>
     );
-  }
+};
 
-  if (error) {
-    return (
-      <div style={{ padding: '20px', color: 'red' }}>
-        <h2>Błąd</h2>
-        <p>Nie udało się załadować planu: {error}</p>
-      </div>
-    );
-  }
-
-  if (scheduleData.length === 0) {
-    return (
-      <div style={{ padding: '20px' }}>
-        <h2>📅 Plan Lekcji</h2>
-        <p>Brak przypisanego planu lekcji dla tego studenta.</p>
-      </div>
-    );
-  }
-  
-  // Jeśli dane są załadowane
-  return (
-    <div style={{ padding: '20px' }}>
-      <h1>Tygodniowy Plan Lekcji</h1>
-      
-      {/* Przekazanie załadowanej tablicy danych do komponentu prezentacyjnego */}
-      <WeeklyScheduleTable schedule={scheduleData} />
-    </div>
-  );
+const styles = {
+    noData: { padding: '40px', textAlign: 'center', border: '2px dashed #ccc', borderRadius: '10px', color: '#888' }
 };
 
 export default ScheduleView;
