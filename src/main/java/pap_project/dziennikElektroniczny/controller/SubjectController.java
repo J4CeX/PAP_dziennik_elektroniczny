@@ -41,6 +41,7 @@ public class SubjectController {
                 existingSubject.setGroup(subjectDetails.getGroup());
                 existingSubject.setStartTime(subjectDetails.getStartTime());
                 existingSubject.setEndTime(subjectDetails.getEndTime());
+                existingSubject.setDayOfWeek(subjectDetails.getDayOfWeek());
                 return ResponseEntity.ok(subjectRepository.save(existingSubject));
             })
             .orElse(ResponseEntity.notFound().build());

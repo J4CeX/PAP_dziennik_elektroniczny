@@ -31,4 +31,7 @@ public class Subject {
 
     @Column(name = "end_time")
     private LocalTime endTime;
+
+    @Column(name = "day_of_week", nullable = false)
+    private String dayOfWeek;
 }
