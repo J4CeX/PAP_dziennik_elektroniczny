@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import Sidebar from '../../components/Student/Sidebar';
 import StudentsPanel from './StudentsPanel';
+import TeachersPanel from './TeachersPanel';
 
 const Overview = () => (
   <div style={{ padding: 20 }}>
@@ -29,7 +30,7 @@ const SettingsView = () => (
 const ADMIN_TABS = [
   { id: 'overview', label: 'Przegląd', component: Overview },
   { id: 'students', label: 'Uczniowie', component: StudentsPanel },
-  { id: 'teachers', label: 'Nauczyciele', component: TeachersAdminView },
+  { id: 'teachers', label: 'Nauczyciele', component: TeachersPanel },
   { id: 'settings', label: 'Ustawienia', component: SettingsView },
 ];
 
