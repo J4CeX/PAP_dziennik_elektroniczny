@@ -2,58 +2,99 @@ package pap_project.dziennikElektroniczny.controller;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
-import java.util.List;
+
 import pap_project.dziennikElektroniczny.entity.Subject;
 import pap_project.dziennikElektroniczny.repository.SubjectRepository;
+import pap_project.dziennikElektroniczny.repository.LessonRepository;
+import pap_project.dziennikElektroniczny.repository.TeacherRepository;
+import pap_project.dziennikElektroniczny.repository.GroupRepository;
+
+import java.time.LocalTime;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/subjects")
 public class SubjectController {
+
     private final SubjectRepository subjectRepository;
+    private final LessonRepository lessonRepository;
+    private final TeacherRepository teacherRepository;
+    private final GroupRepository groupRepository;
 
-        public SubjectController(SubjectRepository subjectRepository) {
-            this.subjectRepository = subjectRepository;
-        }
+    public SubjectController(
+            SubjectRepository subjectRepository,
+            LessonRepository lessonRepository,
+            TeacherRepository teacherRepository,
+            GroupRepository groupRepository) {
 
-        @GetMapping
-        public List<Subject> getAllSubjects() {
-            return subjectRepository.findAll();
-        }
+        this.subjectRepository = subjectRepository;
+        this.lessonRepository = lessonRepository;
+        this.teacherRepository = teacherRepository;
+        this.groupRepository = groupRepository;
+    }
 
-        @GetMapping("/{id}")
-        public ResponseEntity<Subject> getSubjectById(@PathVariable Long id) {
-            return subjectRepository.findById(id)
-            .map(ResponseEntity::ok)
-            .orElse(ResponseEntity.notFound().build());
-        }
+    @GetMapping
+    public List<Subject> getAllSubjects() {
+        return subjectRepository.findAll();
+    }
 
-        @PostMapping
-        public Subject createSubject(@RequestBody Subject subject) {
-            return subjectRepository.save(subject);
-        }
+    @GetMapping("/{id}")
+    public ResponseEntity<Subject> getSubjectById(@PathVariable Long id) {
+        return subjectRepository.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
 
-        @PutMapping("/{id}")
-        public ResponseEntity<Subject> updateSubject(@PathVariable Long id, @RequestBody Subject subjectDetails) {
-            return subjectRepository.findById(id)
-            .map(existingSubject -> {
-                existingSubject.setLesson(subjectDetails.getLesson());
-                existingSubject.setTeacher(subjectDetails.getTeacher());
-                existingSubject.setGroup(subjectDetails.getGroup());
-                existingSubject.setStartTime(subjectDetails.getStartTime());
-                existingSubject.setEndTime(subjectDetails.getEndTime());
-                existingSubject.setDayOfWeek(subjectDetails.getDayOfWeek());
-                return ResponseEntity.ok(subjectRepository.save(existingSubject));
-            })
-            .orElse(ResponseEntity.notFound().build());
-            }
+    @PostMapping
+    public ResponseEntity<Subject> createSubject(
+            @RequestParam Long lessonId,
+            @RequestParam Long teacherId,
+            @RequestParam Long groupId,
+            @RequestParam LocalTime startTime,
+            @RequestParam LocalTime endTime,
+            @RequestParam String dayOfWeek) {
 
-            @DeleteMapping("/{id}")
-            public ResponseEntity<Void> deleteSubject(@PathVariable Long id) {
-                return subjectRepository.findById(id)
+        Subject subject = new Subject();
+        subject.setLesson(lessonRepository.getReferenceById(lessonId));
+        subject.setTeacher(teacherRepository.getReferenceById(teacherId));
+        subject.setGroup(groupRepository.getReferenceById(groupId));
+        subject.setStartTime(startTime);
+        subject.setEndTime(endTime);
+        subject.setDayOfWeek(dayOfWeek);
+
+        return ResponseEntity.ok(subjectRepository.save(subject));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Subject> updateSubject(
+            @PathVariable Long id,
+            @RequestParam Long lessonId,
+            @RequestParam Long teacherId,
+            @RequestParam Long groupId,
+            @RequestParam LocalTime startTime,
+            @RequestParam LocalTime endTime,
+            @RequestParam String dayOfWeek) {
+
+        return subjectRepository.findById(id)
+                .map(existing -> {
+                    existing.setLesson(lessonRepository.getReferenceById(lessonId));
+                    existing.setTeacher(teacherRepository.getReferenceById(teacherId));
+                    existing.setGroup(groupRepository.getReferenceById(groupId));
+                    existing.setStartTime(startTime);
+                    existing.setEndTime(endTime);
+                    existing.setEndTime(endTime);
+                    return ResponseEntity.ok(subjectRepository.save(existing));
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteSubject(@PathVariable Long id) {
+        return subjectRepository.findById(id)
                 .map(subject -> {
                     subjectRepository.delete(subject);
                     return ResponseEntity.ok().<Void>build();
                 })
                 .orElse(ResponseEntity.notFound().build());
-            }
+    }
 }
