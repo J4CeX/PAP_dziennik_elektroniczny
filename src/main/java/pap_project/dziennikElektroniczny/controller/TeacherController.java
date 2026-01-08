@@ -38,7 +38,8 @@ public class TeacherController {
                 classes.add(Map.of(
                     "id", s.getGroup().getId(),
                     "sign", s.getGroup().getGroupSign(),
-                    "number", s.getGroup().getGroupNumber()
+                    "number", s.getGroup().getGroupNumber(),
+                    "subjectId", s.getId()
                 ));
             }
 

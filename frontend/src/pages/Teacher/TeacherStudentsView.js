@@ -38,6 +38,7 @@ const TeacherStudentsView = () => {
     setIsEditMode(false);
 
     const currentSubject = subjects.find(s => s.name === subjectName);
+    console.log("Aktualny przedmiot:", currentSubject);
     const subjectId = currentSubject?.id;
 
     if (subjectId) {
@@ -49,22 +50,20 @@ const TeacherStudentsView = () => {
             console.error("Błąd pobierania uczniów z ocenami:", err);
             setStudents([]);
         });
-    }
+      }
     };
     
     const handleSaveGrades = async () => {
-        // Pobieramy ID aktualnego przedmiotu
         const currentSubject = subjects.find(s => s.name === selectedClass.subjectName);
         const subjectId = currentSubject?.id;
 
-        // Przygotowujemy dane do wysłania
         const toSave = Object.entries(newGrades)
             .filter(([_, val]) => val.trim() !== '')
             .map(([sId, val]) => ({
             studentId: parseInt(sId),
             teacherId: user.id,
             subjectId: subjectId,
-            value: val.replace(',', '.'), // zamiana przecinka na kropkę dla BigDecimal
+            value: val.replace(',', '.'),
             weight: gradeDetails.weight,
             description: gradeDetails.description,
             category: gradeDetails.category
@@ -73,16 +72,13 @@ const TeacherStudentsView = () => {
         if (toSave.length === 0) return alert("Brak ocen do zapisu.");
 
         try {
-            // WYSYŁKA DO BAZY
             await gradeService.saveBatch(toSave);
             
             alert("Oceny zostały zapisane!");
             
-            // Resetowanie stanów
             setIsEditMode(false);
             setNewGrades({});
             
-            // Odświeżenie listy studentów, żeby nowe oceny się pojawiły w tabeli
             const response = await studentService.getWithGrades(selectedClass.id, subjectId);
             setStudents(response.data);
             
@@ -92,9 +88,7 @@ const TeacherStudentsView = () => {
         }
     };
 
-  // TeacherStudentsView.js
-
-    const handleAddRemark = async (selectedType) => { // Dodaj argument selectedType
+    const handleAddRemark = async (selectedType) => { 
         if (!remarkInput.trim()) return;
 
         const currentSubject = subjects.find(s => s.name === selectedClass.subjectName);
@@ -104,7 +98,7 @@ const TeacherStudentsView = () => {
             studentId: activeStudent.id,
             teacherId: user.id,
             subjectId: subjectId,
-            type: selectedType, // Używamy typu wybranego w Drawerze
+            type: selectedType, 
             description: remarkInput
         };
 
@@ -112,7 +106,6 @@ const TeacherStudentsView = () => {
             await remarkService.create(remarkData);
             setRemarkInput('');
             
-            // Odświeżanie danych...
             const response = await studentService.getWithGrades(selectedClass.id, subjectId);
             setStudents(response.data);
             const updatedStudent = response.data.find(s => s.id === activeStudent.id);
