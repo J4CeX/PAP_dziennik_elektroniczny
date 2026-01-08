@@ -2,6 +2,7 @@ package pap_project.dziennikElektroniczny.controller;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 
 import pap_project.dziennikElektroniczny.entity.Grade;
 import pap_project.dziennikElektroniczny.entity.Student;
@@ -121,12 +122,13 @@ public class StudentController {
             }
 
             @DeleteMapping("/{id}")
+            @Transactional
             public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
                 return studentRepository.findById(id)
                 .map(student -> {
-                    studentRepository.delete(student);
-                    return ResponseEntity.ok().<Void>build();
-                })
+                        studentRepository.delete(student);
+                        return ResponseEntity.ok().<Void>build();
+                    })
                 .orElse(ResponseEntity.notFound().build());
             }
 }
