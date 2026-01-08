@@ -2,6 +2,7 @@ package pap_project.dziennikElektroniczny.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import java.time.LocalDate;
 
 @Entity
 @Data
@@ -29,4 +30,7 @@ public class Remark {
 
     @Column(nullable = false)
     private String description;
+
+    @Column(nullable = false)
+    private LocalDate date;
 }

@@ -102,6 +102,7 @@ CREATE TABLE IF NOT EXISTS remarks (
     subject_id INTEGER NOT NULL,
     type TEXT NOT NULL,
     description TEXT NOT NULL,
+    date DATE NOT NULL,
     CONSTRAINT fk_remarks_student FOREIGN KEY ( student_id ) REFERENCES students ( student_id ),
     CONSTRAINT fk_remarks_teacher FOREIGN KEY ( teacher_id ) REFERENCES teachers ( teacher_id ),
     CONSTRAINT fk_remarks_subject FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ),
