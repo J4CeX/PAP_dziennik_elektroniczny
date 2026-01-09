@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { teacherService, studentService, remarkService, gradeService, testService } from '../../services/api';
+import { teacherService, studentService, remarkService, gradeService, testService, attendanceService } from '../../services/api';
 
 import SubjectsSidebar from '../../components/Teacher/SubjectsSidebar';
 import StudentsGradeTable from '../../components/Teacher/StudentsGradeTable';
@@ -23,6 +23,28 @@ const TeacherStudentsView = () => {
 
   const [isTestModalOpen, setIsTestModalOpen] = useState(false);
   const [testFormData, setTestFormData] = useState({ name: '', testDate: new Date().toISOString().split('T')[0] });
+
+  const [isAttendanceMode, setIsAttendanceMode] = useState(false);
+  const [attendanceData, setAttendanceData] = useState({}); // { studentId: boolean }
+  const [attendanceDate, setAttendanceDate] = useState(new Date().toISOString().split('T')[0]);
+
+  const handleSaveAttendance = async () => {
+      const payload = students.map(s => ({
+          studentId: s.id,
+          subjectId: selectedClass.subjectId,
+          date: attendanceDate,
+          type: attendanceData[s.id] ? 'Presence' : 'Absence'
+      }));
+
+      try {
+          await attendanceService.saveBatch(payload);
+          alert("Lista obecności została zapisana!");
+          setIsAttendanceMode(false);
+          setAttendanceData({});
+      } catch (err) {
+          alert("Błąd zapisu obecności");
+      }
+  };
 
   useEffect(() => {
     teacherService.getSubjects(user.id)
@@ -162,6 +184,13 @@ const TeacherStudentsView = () => {
           onSaveGrades={handleSaveGrades}
           onStudentClick={setActiveStudent}
           onOpenTestModal={() => setIsTestModalOpen(true)}
+          isAttendanceMode={isAttendanceMode}
+          setIsAttendanceMode={setIsAttendanceMode}
+          attendanceData={attendanceData}
+          setAttendanceData={setAttendanceData}
+          attendanceDate={attendanceDate}
+          setAttendanceDate={setAttendanceDate}
+          onSaveAttendance={handleSaveAttendance}
         />
       </div>
 

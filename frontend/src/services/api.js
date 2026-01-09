@@ -61,4 +61,8 @@ export const testService = {
     getByGroupId: (groupId) => api.get(`/tests/group/${groupId}`), 
 };
 
+export const attendanceService = {
+    saveBatch: (attendanceList) => api.post('/presence/batch', attendanceList)
+}
+
 export default api;

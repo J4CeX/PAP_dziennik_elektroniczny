@@ -2,17 +2,28 @@ package pap_project.dziennikElektroniczny.controller;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
+
+import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.Map;
+
 import pap_project.dziennikElektroniczny.entity.Presence;
 import pap_project.dziennikElektroniczny.repository.PresenceRepository;
+import pap_project.dziennikElektroniczny.repository.StudentRepository;
+import pap_project.dziennikElektroniczny.repository.SubjectRepository;
 
 @RestController
 @RequestMapping("/api/presence")
 public class PresenceController {
     private final PresenceRepository presenceRepository;
+    private final SubjectRepository subjectRepository;
+    private final StudentRepository studentRepository;
 
-        public PresenceController(PresenceRepository presenceRepository) {
+        public PresenceController(PresenceRepository presenceRepository, SubjectRepository subjectRepository, StudentRepository studentRepository) {
             this.presenceRepository = presenceRepository;
+            this.subjectRepository = subjectRepository;
+            this.studentRepository = studentRepository;
         }
 
         @GetMapping
@@ -30,6 +41,25 @@ public class PresenceController {
         @PostMapping
         public Presence createPresence(@RequestBody Presence presence) {
             return presenceRepository.save(presence);
+        }
+        
+        @PostMapping("/batch")
+        public ResponseEntity<?> savePresenceBatch(@RequestBody List<Map<String, Object>> payload) {
+            try {
+                List<Presence> presences = payload.stream().map(data -> {
+                    Presence p = new Presence();
+                    p.setSubject(subjectRepository.findById(Long.valueOf(data.get("subjectId").toString())).orElseThrow());
+                    p.setStudent(studentRepository.findById(Long.valueOf(data.get("studentId").toString())).orElseThrow());
+                    p.setDate(LocalDate.parse(data.get("date").toString()));
+                    p.setType(data.get("type").toString());
+                    return p;
+                }).collect(Collectors.toList());
+                
+                presenceRepository.saveAll(presences);
+                return ResponseEntity.ok("Obecność zapisana");
+            } catch (Exception e) {
+                return ResponseEntity.badRequest().body(e.getMessage());
+            }
         }
 
         @PutMapping("/{id}")
