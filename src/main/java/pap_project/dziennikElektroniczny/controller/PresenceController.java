@@ -3,16 +3,61 @@ package pap_project.dziennikElektroniczny.controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import java.util.List;
+import java.util.Map;
+
 import pap_project.dziennikElektroniczny.entity.Presence;
 import pap_project.dziennikElektroniczny.repository.PresenceRepository;
+import pap_project.dziennikElektroniczny.repository.StudentRepository;
+import pap_project.dziennikElektroniczny.repository.SubjectRepository;
 
 @RestController
 @RequestMapping("/api/presence")
 public class PresenceController {
     private final PresenceRepository presenceRepository;
+    private final StudentRepository studentRepository;
+    private final SubjectRepository subjectRepository;
 
-    public PresenceController(PresenceRepository presenceRepository) {
+    public PresenceController(PresenceRepository presenceRepository, StudentRepository studentRepository, SubjectRepository subjectRepository) {
         this.presenceRepository = presenceRepository;
+        this.studentRepository = studentRepository;
+        this.subjectRepository = subjectRepository;
+    }
+
+    @PostMapping("/batch")
+    @org.springframework.transaction.annotation.Transactional
+    public ResponseEntity<?> savePresenceBatch(@RequestBody List<Map<String, Object>> presenceData) {
+        try {
+            List<Presence> presencesToSave = new java.util.ArrayList<>();
+
+            for (Map<String, Object> data : presenceData) {
+                Long studentId = Long.valueOf(data.get("studentId").toString());
+                Long subjectId = Long.valueOf(data.get("subjectId").toString());
+                java.time.LocalDate date = java.time.LocalDate.parse(data.get("date").toString());
+                String type = data.get("type").toString();
+
+                // ŁATKA: Szukamy czy taki rekord już istnieje, żeby go zaktualizować (Upsert)
+                Presence presence = presenceRepository.findByStudentIdAndSubjectIdAndDate(studentId, subjectId, date)
+                        .orElse(new Presence());
+
+                if (presence.getId() == 0) { // Jeśli nowy rekord, ustawiamy powiązania
+                    presence.setStudent(studentRepository.findById(studentId)
+                        .orElseThrow(() -> new RuntimeException("Nie znaleziono studenta " + studentId)));
+                    presence.setSubject(subjectRepository.findById(subjectId)
+                        .orElseThrow(() -> new RuntimeException("Nie znaleziono przedmiotu " + subjectId)));
+                    presence.setDate(date);
+                }
+
+                presence.setType(type); // Aktualizujemy tylko typ (np. Absence -> Presence)
+                presencesToSave.add(presence);
+            }
+
+            presenceRepository.saveAll(presencesToSave);
+            return ResponseEntity.ok().build();
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            return ResponseEntity.status(409).body("Błąd: Obecność została już wcześniej wpisana w innym żądaniu.");
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("Błąd serwera: " + e.getMessage());
+        }
     }
 
     @GetMapping
@@ -33,17 +78,15 @@ public class PresenceController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Presence> updateLesson(@PathVariable Long id, @RequestBody Presence presenceDetails) {
+    public ResponseEntity<Presence> updatePresence(@PathVariable Long id, @RequestBody Presence presenceDetails) {
         return presenceRepository.findById(id)
-        .map(existingPresence -> {
-            existingPresence.setSubject(presenceDetails.getSubject());
-            existingPresence.setStudent(presenceDetails.getStudent());
-            existingPresence.setType(presenceDetails.getType());
-            existingPresence.setDate(presenceDetails.getDate());
-            return ResponseEntity.ok(presenceRepository.save(existingPresence));
-        })
-        .orElse(ResponseEntity.notFound().build());
-        }
+            .map(existingPresence -> {
+                if (presenceDetails.getType() != null) existingPresence.setType(presenceDetails.getType());
+                if (presenceDetails.getDate() != null) existingPresence.setDate(presenceDetails.getDate());
+                return ResponseEntity.ok(presenceRepository.save(existingPresence));
+            })
+            .orElse(ResponseEntity.notFound().build());
+    }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePresence(@PathVariable Long id) {
