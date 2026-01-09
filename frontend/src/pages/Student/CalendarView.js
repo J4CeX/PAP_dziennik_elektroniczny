@@ -1,11 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { fetchStudentEvents } from '../../services/mockCalendarApi';
+import { testService } from '../../services/api'; // Realne API zamiast mocka
 import EventsGroup from '../../components/Student/EventsGroup';
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/AuthContext';
 
-// --- FUNKCJE POMOCNICZE DO OBLICZEŃ CZASOWYCH ---
-
-// Wymaga, aby daty były w formacie 'YYYY-MM-DD'
 const dateDiffInDays = (date1, date2) => {
     const ONE_DAY = 1000 * 60 * 60 * 24;
     const diffTime = date2.getTime() - date1.getTime();
@@ -54,73 +51,63 @@ const groupEventsByTime = (events) => {
     return groups;
 };
 
-// --- GŁÓWNY KOMPONENT WIDOKU ---
-
 const CalendarView = () => {
-  const { user } = useAuth(); // Pobieramy cały obiekt użytkownika
-  const studentId = user?.id;  // Wyciągamy samo ID
+  const { user } = useAuth(); 
   const [eventsData, setEventsData] = useState([]); 
   const [isLoading, setIsLoading] = useState(true); 
   const [error, setError] = useState(null); 
   
-  // Dane są przetwarzane po załadowaniu
-  const groupedEvents = groupEventsByTime(eventsData);
-
   useEffect(() => {
-    setIsLoading(true);
-    setError(null);
+    // Uczeń musi mieć przypisane groupId w AuthContext (zrobiliśmy to przy logowaniu)
+    if (user && user.groupId) {
+      setIsLoading(true);
+      testService.getByGroupId(user.groupId)
+        .then(res => {
+          // MAPOWANIE: bierzemy dane z bazy i dostosowujemy do formatu komponentu
+          const formattedEvents = res.data.map(test => ({
+            id: test.id,
+            title: test.name,
+            date: test.testDate, // LocalDate z bazy
+            subject: test.subject?.lesson?.name || "Przedmiot",
+            type: "Sprawdzian" // Możesz to rozbudować w przyszłości
+          }));
+          console.log(  "Pobrane wydarzenia (sprawdziany):", formattedEvents);
+          setEventsData(formattedEvents);
+        })
+        .catch(err => {
+          console.error("Błąd ładowania sprawdzianów:", err);
+          setError("Nie udało się pobrać sprawdzianów z bazy.");
+        })
+        .finally(() => setIsLoading(false));
+    } else {
+      setIsLoading(false);
+      if (user?.role === 'student') {
+        setError("Twoje konto nie jest przypisane do żadnej klasy.");
+      }
+    }
+  }, [user]); 
 
-    fetchStudentEvents(studentId)
-      .then(data => {
-        setEventsData(data);
-      })
-      .catch(err => {
-        console.error("Błąd ładowania kalendarza:", err);
-        setError("Wystąpił błąd podczas ładowania wydarzeń.");
-        setEventsData([]);
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
-  }, [studentId]); 
+  const groupedEvents = groupEventsByTime(eventsData);
+  console.log("Zgrupowane wydarzenia:", groupedEvents);
 
-  // --- Logika Warunkowego Renderowania ---
-
-  if (isLoading) {
-    return (<div style={{ padding: '20px' }}><h2>Kalendarz</h2><p>Ładowanie wydarzeń...</p></div>);
-  }
-  if (error) {
-    return (<div style={{ padding: '20px', color: 'red' }}><h2>Błąd</h2><p>Nie udało się załadować wydarzeń: {error}</p></div>);
-  }
+  if (isLoading) return <div style={{ padding: '20px' }}><h2>Kalendarz</h2><p>Ładowanie wydarzeń z bazy...</p></div>;
+  if (error) return <div style={{ padding: '20px', color: 'red' }}><h2>Błąd</h2><p>{error}</p></div>;
   
   return (
     <div style={{ padding: '20px' }}>
-      <h1>Zapowiedziane Wydarzenia</h1>
-      <p>Poniżej lista sprawdzianów, kartkówek i egzaminów pogrupowana chronologicznie.</p>
+      <h1>Mój Kalendarz Sprawdzianów</h1>
+      <p>Klasa: <strong>{user?.groupName || 'Twoja klasa'}</strong></p>
       
-      {/* 1. Dzisiejsze */}
-      <EventsGroup 
-        title="DZIŚ" 
-        events={groupedEvents.today} 
-      />
+      <EventsGroup title="DZIŚ" events={groupedEvents.today} />
+      <EventsGroup title="Nadchodzące (7 dni)" events={groupedEvents.upcoming} />
+      <EventsGroup title="Przyszłe (Dalszy Plan)" events={groupedEvents.future} />
+      <EventsGroup title="Przeszłe Wydarzenia" events={groupedEvents.past} />
       
-      {/* 2. Nadchodzące (7 dni) */}
-      <EventsGroup 
-        title="Nadchodzące (7 dni)" 
-        events={groupedEvents.upcoming} 
-      />
-      
-      {/* 3. Przyszłe (Pozostałe) */}
-      <EventsGroup 
-        title="Przyszłe (Dalszy Plan)" 
-        events={groupedEvents.future} 
-      />
-      
-      {/* 4. Przeszłe (Dla wglądu) */}
-      <EventsGroup 
-        title="Przeszłe Wydarzenia" 
-        events={groupedEvents.past} 
-      />
+      {eventsData.length === 0 && (
+        <p style={{ textAlign: 'center', marginTop: '40px', color: '#888' }}>
+          Brak zaplanowanych sprawdzianów. Ciesz się wolnym czasem!
+        </p>
+      )}
     </div>
   );
 };

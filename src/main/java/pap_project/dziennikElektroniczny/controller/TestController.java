@@ -77,4 +77,9 @@ public class TestController {
                 })
                 .orElse(ResponseEntity.notFound().build());
             }
+        @GetMapping("/group/{groupId}")
+        public ResponseEntity<List<Test>> getTestsByGroup(@PathVariable Long groupId) {
+            // Zakładamy, że masz metodę findByGroupId w TestRepository
+            return ResponseEntity.ok(testRepository.findByGroupId(groupId));
+        }
 }

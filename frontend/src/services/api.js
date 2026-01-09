@@ -58,6 +58,7 @@ export const subjectService = {
 export const testService = {
     create: (data) => api.post('/tests', data),
     getAll: () => api.get('/tests'),
+    getByGroupId: (groupId) => api.get(`/tests/group/${groupId}`), 
 };
 
 export default api;
