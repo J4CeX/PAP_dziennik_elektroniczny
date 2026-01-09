@@ -49,7 +49,7 @@ CREATE TABLE students_parents (
     sp_id SERIAL NOT NULL CONSTRAINT pk_students_parents PRIMARY KEY,
     parent_id INTEGER NOT NULL,
     student_id INTEGER NOT NULL,
-    CONSTRAINT fk_sp_parent FOREIGN KEY ( parent_id ) REFERENCES parents ( parent_id ),
+    CONSTRAINT fk_sp_parent FOREIGN KEY ( parent_id ) REFERENCES parents ( parent_id ) ON DELETE CASCADE,
     CONSTRAINT fk_sp_student FOREIGN KEY ( student_id ) REFERENCES students ( student_id ) ON DELETE CASCADE,
     CONSTRAINT uq_students_parents UNIQUE (student_id, parent_id)
 );
