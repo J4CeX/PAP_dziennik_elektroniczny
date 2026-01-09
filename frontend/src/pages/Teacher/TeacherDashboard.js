@@ -4,13 +4,11 @@ import Sidebar from '../../components/Student/Sidebar';
 import TeacherScheduleView from './TeacherScheduleView';
 import TeacherStudentsView from './TeacherStudentsView';
 import TeacherProfileView from './TeacherProfileView';
-import TeacherTestsPanel from './TeacherTestsPanel';
 
 const TEACHER_TABS = [
   { id: 'schedule', label: 'Plan zajęć', component: TeacherScheduleView },
   { id: 'manage_students', label: 'Zarządzaj uczniami', component: TeacherStudentsView }, 
   { id: 'profile', label: 'Mój profil', component: TeacherProfileView },
-  { id: 'tests_panel', label: 'Panel sprawdzianów', component: TeacherTestsPanel },
 ];
 
 const TeacherDashboard = () => {

@@ -3,7 +3,7 @@ import React from 'react';
 const StudentsGradeTable = ({ 
   selectedClass, students, isEditMode, setIsEditMode, 
   newGrades, setNewGrades, gradeDetails, setGradeDetails, 
-  onSaveGrades, onStudentClick 
+  onSaveGrades, onStudentClick, onOpenTestModal
 }) => {
   if (!selectedClass) return (
     <div style={styles.emptyState}>
@@ -19,9 +19,15 @@ const StudentsGradeTable = ({
           <h1 style={{margin: 0}}>{selectedClass.subjectName}</h1>
           <p style={{color: '#666'}}>Zarządzanie ocenami: Klasa {selectedClass.number + selectedClass.sign}</p>
         </div>
-        <button onClick={() => setIsEditMode(!isEditMode)} style={isEditMode ? styles.cancelBtn : styles.addBtn}>
-          {isEditMode ? 'Anuluj' : '➕ Dodaj ocenę wszystkim'}
-        </button>
+        <div style={{ display: 'flex', gap: '10px' }}>
+          <button onClick={onOpenTestModal} style={styles.testBtn}>
+            📝 Zaplanuj sprawdzian
+          </button>
+          
+          <button onClick={() => setIsEditMode(!isEditMode)} style={isEditMode ? styles.cancelBtn : styles.addBtn}>
+            {isEditMode ? 'Anuluj' : '➕ Dodaj ocenę wszystkim'}
+          </button>
+        </div>
       </div>
 
       <table style={styles.table}>
@@ -87,7 +93,16 @@ const styles = {
   formFooter: { marginTop: '20px', padding: '20px', backgroundColor: '#f0f7ff', borderRadius: '8px' },
   formRow: { display: 'flex', gap: '10px', marginBottom: '10px' },
   saveBtn: { width: '100%', padding: '10px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' },
-  emptyState: { textAlign: 'center', marginTop: '100px', color: '#888' }
+  emptyState: { textAlign: 'center', marginTop: '100px', color: '#888' },
+  testBtn: { 
+    backgroundColor: '#6f42c1', 
+    color: 'white', 
+    border: 'none', 
+    padding: '10px 15px', 
+    borderRadius: '4px', 
+    cursor: 'pointer',
+    fontWeight: '500' 
+  },
 };
 
 export default StudentsGradeTable;
