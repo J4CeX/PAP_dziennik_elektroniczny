@@ -19,6 +19,7 @@ const TeacherStudentsView = () => {
   const [expandedSubject, setExpandedSubject] = useState(null);
   const [selectedClass, setSelectedClass] = useState(null);
   const [students, setStudents] = useState([]);
+  const [selectedSubjectId, setSelectedSubjectId] = useState(null);
   
   const [isEditMode, setIsEditMode] = useState(false);
   const [newGrades, setNewGrades] = useState({});
@@ -33,28 +34,32 @@ const TeacherStudentsView = () => {
   }, [user.id]);
 
   const handleClassClick = (cls, subjectName) => {
-    setSelectedClass({ ...cls, subjectName });
+    setSelectedClass({ ...cls, subjectName, subjectId: cls.subjectId });
     setIsEditMode(false);
 
-    const currentSubject = subjects.find(s => s.name === subjectName);
-    console.log("Aktualny przedmiot:", currentSubject);
-    const subjectId = currentSubject?.id;
+    const subjectId = cls.subjectId;
+    setSelectedSubjectId(subjectId);
+
+    console.log("Kliknięto klasę:", cls.number + cls.sign);
+    console.log("Ustawione ID Subjectu (wpisu w planie):", subjectId);
 
     if (subjectId) {
         studentService.getWithGrades(cls.id, subjectId)
-        .then(response => {
-            setStudents(response.data);
-        })
-        .catch(err => {
-            console.error("Błąd pobierania uczniów z ocenami:", err);
-            setStudents([]);
-        });
-      }
-    };
+            .then(response => {
+                setStudents(response.data);
+            })
+            .catch(err => {
+                console.error("Błąd pobierania uczniów z ocenami:", err);
+                setStudents([]);
+            });
+    } else {
+        console.error("Błąd: Wybrana klasa nie posiada przypisanego subjectId!");
+    }
+};
     
     const handleSaveGrades = async () => {
-        const currentSubject = subjects.find(s => s.name === selectedClass.subjectName);
-        const subjectId = currentSubject?.id;
+        const subjectId = selectedSubjectId;
+        console.log("Zapisywanie ocen dla subjectId:", subjectId);
 
         const toSave = Object.entries(newGrades)
             .filter(([_, val]) => val.trim() !== '')
@@ -74,6 +79,7 @@ const TeacherStudentsView = () => {
             await gradeService.saveBatch(toSave);
             
             alert("Oceny zostały zapisane!");
+            console.log("Oceny z przedmiotu ID", subjectId, "zapisane:", toSave);
             
             setIsEditMode(false);
             setNewGrades({});

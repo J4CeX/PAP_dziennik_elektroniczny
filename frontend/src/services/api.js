@@ -55,4 +55,9 @@ export const subjectService = {
   create: (data) => api.post('/subjects', data),
 };
 
+export const testService = {
+    create: (data) => api.post('/tests', data),
+    getAll: () => api.get('/tests'),
+};
+
 export default api;
