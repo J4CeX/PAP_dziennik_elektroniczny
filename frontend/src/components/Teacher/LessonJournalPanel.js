@@ -7,7 +7,6 @@ const LessonJournalPanel = ({ classId, lessonId, subjectName, initialTopic, onSa
   const [topic, setTopic] = useState(initialTopic || '');
   const [isTopicEditing, setIsTopicEditing] = useState(false);
   
-  // NOWE STANY: tryb sprawdzania obecności i stan obecności
   const [isAttendanceMode, setIsAttendanceMode] = useState(false);
   const [attendance, setAttendance] = useState({});
   const [isSaving, setIsSaving] = useState(false);
@@ -15,7 +14,6 @@ const LessonJournalPanel = ({ classId, lessonId, subjectName, initialTopic, onSa
   useEffect(() => {
     fetchClassStudents(classId).then(data => {
       setStudents(data);
-      // DOMYŚLNIE: Ustawiamy wszystkich jako nieobecnych (ABSENT)
       const defaultAttendance = {};
       data.forEach(s => { defaultAttendance[s.id] = 'ABSENT'; });
       setAttendance(defaultAttendance);
@@ -25,7 +23,7 @@ const LessonJournalPanel = ({ classId, lessonId, subjectName, initialTopic, onSa
   useEffect(() => {
     setTopic(initialTopic || '');
     setIsTopicEditing(false);
-    setIsAttendanceMode(false); // Resetuj tryb sprawdzania przy zmianie lekcji
+    setIsAttendanceMode(false); 
   }, [lessonId, initialTopic]);
 
   const handleSaveAll = async () => {
@@ -36,7 +34,7 @@ const LessonJournalPanel = ({ classId, lessonId, subjectName, initialTopic, onSa
         subjectName, 
         topic, 
         attendance,
-        status: 'CONDUCTED' // Oznaczamy lekcję jako przeprowadzoną
+        status: 'CONDUCTED' 
     });
     setIsSaving(false);
     setIsAttendanceMode(false);
@@ -45,7 +43,6 @@ const LessonJournalPanel = ({ classId, lessonId, subjectName, initialTopic, onSa
 
   return (
     <div style={styles.container}>
-      {/* SEKCJA TEMATU (bez zmian) */}
       <div style={styles.section}>
         <div style={styles.headerRow}>
           <label style={styles.label}>Realizowany temat:</label>
@@ -67,7 +64,6 @@ const LessonJournalPanel = ({ classId, lessonId, subjectName, initialTopic, onSa
         )}
       </div>
 
-      {/* SEKCJA OBECNOŚCI */}
       <div style={styles.section}>
         <div style={styles.headerRow}>
           <label style={styles.label}>Lista obecności:</label>
@@ -98,7 +94,7 @@ const LessonJournalPanel = ({ classId, lessonId, subjectName, initialTopic, onSa
                   <select 
                     value={attendance[s.id]} 
                     onChange={(e) => setAttendance({...attendance, [s.id]: e.target.value})}
-                    disabled={!isAttendanceMode} // Zablokowane, jeśli nie kliknięto "Sprawdź obecność"
+                    disabled={!isAttendanceMode} 
                     style={getStatusStyle(attendance[s.id], isAttendanceMode)}
                   >
                     <option value="PRESENT">Obecny</option>
@@ -112,7 +108,6 @@ const LessonJournalPanel = ({ classId, lessonId, subjectName, initialTopic, onSa
         </table>
       </div>
 
-      {/* GŁÓWNY PRZYCISK ZAPISU */}
       <button 
         onClick={handleSaveAll} 
         disabled={isSaving || !topic} 
@@ -127,7 +122,6 @@ const LessonJournalPanel = ({ classId, lessonId, subjectName, initialTopic, onSa
   );
 };
 
-// Pomocnicze style dla selectów
 const getStatusStyle = (status, isActive) => {
     const base = {
         padding: '4px',

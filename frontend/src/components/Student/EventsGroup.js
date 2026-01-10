@@ -1,6 +1,5 @@
 import React from 'react';
 
-// Styl dla nagłówka sekcji
 const headerStyle = {
     padding: '10px 0',
     borderBottom: '2px solid #007bff',
@@ -10,18 +9,16 @@ const headerStyle = {
     fontWeight: 'bold'
 };
 
-// Funkcja pomocnicza do kolorów - w Twoim systemie na razie dodajemy głównie "Sprawdziany"
 const getEventColor = (type) => {
     switch (type) {
-        case 'Egzamin': return '#dc3545'; // Czerwony
-        case 'Sprawdzian': return '#f39c12'; // Pomarańczowy/Ciemnożółty
-        case 'Kartkówka': return '#28a745'; // Zielony
+        case 'Egzamin': return '#dc3545'; 
+        case 'Sprawdzian': return '#f39c12'; 
+        case 'Kartkówka': return '#28a745'; 
         default: return '#6c757d'; 
     }
 };
 
 const EventsGroup = ({ title, events }) => {
-    // Jeśli nie ma wydarzeń w danej grupie (np. dzisiaj), nie renderujemy nagłówka
     if (!events || events.length === 0) {
         return null;
     }
@@ -37,10 +34,10 @@ const EventsGroup = ({ title, events }) => {
                             border: '1px solid #eee', 
                             padding: '15px', 
                             borderRadius: '10px',
-                            width: 'calc(50% - 10px)', // Dwa elementy w rzędzie
+                            width: 'calc(50% - 10px)', 
                             boxShadow: '0 4px 6px rgba(0,0,0,0.05)',
                             backgroundColor: '#fff',
-                            borderLeft: `5px solid ${getEventColor(event.type)}` // Dodano kolorowy pasek z boku
+                            borderLeft: `5px solid ${getEventColor(event.type)}` 
                         }}
                     >
                         <h4 style={{ 
@@ -53,7 +50,6 @@ const EventsGroup = ({ title, events }) => {
                         <div style={{ fontSize: '0.95rem', color: '#444', lineHeight: '1.6' }}>
                             <div><strong>Nazwa:</strong> {event.title}</div>
                             <div><strong>Data:</strong> {event.date}</div>
-                            {/* Opcjonalnie: możesz dodać nauczyciela, jeśli przekażesz go w mapowaniu w CalendarView */}
                         </div>
                     </div>
                 ))}

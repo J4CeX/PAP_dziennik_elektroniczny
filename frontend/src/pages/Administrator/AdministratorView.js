@@ -5,33 +5,10 @@ import StudentsPanel from './StudentsPanel';
 import TeachersPanel from './TeachersPanel';
 import LessonsPanel from './LessonsPanel';
 
-const Overview = () => (
-  <div style={{ padding: 20 }}>
-    <h2>Przegląd</h2>
-    <p>Szablon panelu Administratora. Tutaj pojawią się panele i statystyki.</p>
-  </div>
-);
-
-const TeachersAdminView = () => (
-  <div style={{ padding: 20 }}>
-    <h2>Nauczyciele</h2>
-    <p>Lista nauczycieli i operacje administracyjne (szablon).</p>
-  </div>
-);
-
-const SettingsView = () => (
-  <div style={{ padding: 20 }}>
-    <h2>Ustawienia</h2>
-    <p>Ustawienia konta administratora (szablon).</p>
-  </div>
-);
-
 const ADMIN_TABS = [
-  { id: 'overview', label: 'Przegląd', component: Overview },
   { id: 'students', label: 'Uczniowie', component: StudentsPanel },
   { id: 'teachers', label: 'Nauczyciele', component: TeachersPanel },
   { id: 'lessons', label: 'Lekcje', component: LessonsPanel },
-  { id: 'settings', label: 'Ustawienia', component: SettingsView },
 ];
 
 const AdministratorView = () => {

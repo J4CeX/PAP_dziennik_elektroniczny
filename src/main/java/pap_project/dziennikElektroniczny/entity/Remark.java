@@ -22,11 +22,11 @@ public class Remark {
     private Teacher teacher;
 
     @ManyToOne
-    @JoinColumn(name = "subject_id") // Powiązanie z przedmiotem
+    @JoinColumn(name = "subject_id") 
     private Subject subject;
 
     @Column(nullable = false)
-    private String type; // "Pozytywna" lub "Negatywna"
+    private String type; 
     @Column(nullable = false)
     private String description;
 

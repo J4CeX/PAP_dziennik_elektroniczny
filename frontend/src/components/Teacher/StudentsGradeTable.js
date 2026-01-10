@@ -55,7 +55,6 @@ const StudentsGradeTable = ({
         </div>
       </div>
 
-      {/* Pasek narzędzi obecności */}
       {isAttendanceMode && (
         <div style={styles.attendanceBar}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
@@ -101,7 +100,6 @@ const StudentsGradeTable = ({
                 </div>
               </td>
 
-              {/* Kolumna Checkboxa Obecności */}
               {isAttendanceMode && (
                 <td style={{...styles.td, textAlign: 'center'}}>
                   <input 
@@ -116,7 +114,6 @@ const StudentsGradeTable = ({
                 </td>
               )}
 
-              {/* Kolumna Wpisywania Ocen */}
               {isEditMode && (
                 <td style={styles.td}>
                   <input 

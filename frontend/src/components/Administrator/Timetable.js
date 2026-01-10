@@ -1,8 +1,8 @@
 import React from 'react';
-import { useAuth } from '../../context/AuthContext'; // Importujemy kontekst autoryzacji
+import { useAuth } from '../../context/AuthContext';
 
 const Timetable = ({ subjects }) => {
-  const { user } = useAuth(); // Pobieramy dane zalogowanego użytkownika
+  const { user } = useAuth(); 
   const days = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek'];
   const hours = ['8:00', '9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00'];
   
@@ -60,16 +60,12 @@ const Timetable = ({ subjects }) => {
                     {sub && (
                       <div style={getSubjectStyle(sub)}>
                         <div style={styles.subjectName}>{sub.lesson.name}</div>
-                        
-                        {/* DYNAMICZNE WYŚWIETLANIE: KLASA LUB NAUCZYCIEL */}
                         <div style={styles.subjectInfo}>
                           {user?.role === 'teacher' ? (
-                            // Jeśli patrzy nauczyciel, pokazujemy z którą grupą ma lekcję
                             <span style={{ fontWeight: 'bold' }}>
                               Klasa: {sub.group.groupNumber}{sub.group.groupSign}
                             </span>
                           ) : (
-                            // Jeśli patrzy uczeń/admin, pokazujemy kto prowadzi
                             <span>{sub.teacher.degree} {sub.teacher.surname}</span>
                           )}
                         </div>
@@ -91,7 +87,6 @@ const Timetable = ({ subjects }) => {
   );
 };
 
-// ... style bez zmian ...
 const styles = {
   container: { overflowX: 'auto', marginTop: '20px', paddingBottom: '60px' },
   table: { width: '100%', borderCollapse: 'collapse', backgroundColor: '#fff', tableLayout: 'fixed' },

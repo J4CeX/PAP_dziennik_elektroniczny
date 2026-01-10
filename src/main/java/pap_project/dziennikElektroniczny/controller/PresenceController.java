@@ -77,10 +77,9 @@ public class PresenceController {
             stats.put("absences", absences);
 
             List<Map<String, Object>> history = allPresence.stream()
-                .filter(p -> "Absence".equals(p.getType())) // W historii pokazujemy tylko nieobecności
+                .filter(p -> "Absence".equals(p.getType())) 
                 .map(p -> {
                     Map<String, Object> item = new HashMap<>();
-                    // Używamy metody .put(klucz, wartość) zamiast przypisania kropką
                     item.put("id", p.getId());
                     item.put("date", p.getDate());
                     item.put("subjectName", p.getSubject().getLesson().getName());

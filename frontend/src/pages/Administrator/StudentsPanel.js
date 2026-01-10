@@ -29,7 +29,7 @@ const StudentsPanel = () => {
     try {
       await studentService.delete(studentId);
       alert("Uczeń został usunięty.");
-      loadData(); // Odświeżamy listę, aby zniknął z widoku
+      loadData(); 
     } catch (err) {
       console.error("Błąd usuwania:", err);
       alert("Nie udało się usunąć ucznia.");

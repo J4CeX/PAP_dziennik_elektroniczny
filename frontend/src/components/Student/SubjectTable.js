@@ -30,7 +30,6 @@ const SubjectTable = ({ subject }) => {
             <th style={styles.th}>Ocena</th>
             <th style={styles.th}>Waga</th>
             <th style={styles.th}>Nauczyciel</th>
-            {/* Pole Data/Kategoria zostawiamy jako opcjonalne, zależnie od tego co wysyła backend */}
           </tr>
         </thead>
         <tbody>
@@ -49,11 +48,10 @@ const SubjectTable = ({ subject }) => {
   );
 };
 
-// Funkcja pomocnicza do kolorowania ocen
 const getGradeColor = (value) => {
-  if (value <= 2) return '#dc3545'; // Czerwony (niedostateczny/dopuszczający)
-  if (value >= 5) return '#28a745'; // Zielony (bardzo dobry/celujący)
-  return '#333'; // Standardowy
+  if (value <= 2) return '#dc3545'; 
+  if (value >= 5) return '#28a745'; 
+  return '#333'; 
 };
 
 const styles = {

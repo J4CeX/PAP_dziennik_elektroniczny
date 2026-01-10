@@ -25,7 +25,7 @@ const TeacherStudentsView = () => {
   const [testFormData, setTestFormData] = useState({ name: '', testDate: new Date().toISOString().split('T')[0] });
 
   const [isAttendanceMode, setIsAttendanceMode] = useState(false);
-  const [attendanceData, setAttendanceData] = useState({}); // { studentId: boolean }
+  const [attendanceData, setAttendanceData] = useState({}); 
   const [attendanceDate, setAttendanceDate] = useState(new Date().toISOString().split('T')[0]);
 
   const handleSaveAttendance = async () => {

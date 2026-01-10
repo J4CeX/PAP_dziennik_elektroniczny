@@ -24,7 +24,6 @@ const ScheduleView = () => {
                     setLoading(false);
                 });
         } else {
-            // Jeśli użytkownik jest studentem, a nie ma groupId, to znaczy że dane są niepełne
             if (user?.role === 'student') {
                 setError("Błąd: Twoje konto nie jest przypisane do żadnej klasy.");
             }

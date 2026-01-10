@@ -5,7 +5,6 @@ const hours = ['8:00', '9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:
 
 const ScheduleGrid = ({ lessons, onLessonClick }) => {
   
-  // Funkcja pomocnicza do znalezienia lekcji dla danej komórki
   const findLesson = (day, hour) => {
     return lessons.find(l => l.dayOfWeek === day && l.startTime === hour);
   };
@@ -45,7 +44,6 @@ const ScheduleGrid = ({ lessons, onLessonClick }) => {
   );
 };
 
-// ... style pozostają te same co w Twoim pliku ...
 const styles = {
   gridContainer: {
     display: 'grid',
@@ -84,7 +82,7 @@ const styles = {
     fontSize: '0.9em',
     textAlign: 'center',
     boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
-    height: 'calc(100% - 26px)', // Dopasowanie do wysokości komórki
+    height: 'calc(100% - 26px)', 
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'center'

@@ -10,7 +10,6 @@ const LessonsPanel = () => {
   const [subjects, setSubjects] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // Stany modali i formularzy
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAddingNewLesson, setIsAddingNewLesson] = useState(false);
   const [newLessonName, setNewLessonName] = useState('');
@@ -81,14 +80,8 @@ const LessonsPanel = () => {
     const newDay = formData.dayOfWeek;
     const teacherId = parseInt(formData.teacherId);
     const groupId = parseInt(selectedGroupId);
-
-    // --- LOGIKA SPRAWDZANIA KOLIZJI NA FRONCIE ---
-    // Musimy pobrać wszystkie lekcje (subjects) z bazy dla porównania.
-    // Zakładamy, że stan `subjects` zawiera lekcje aktualnej klasy, 
-    // ale do sprawdzenia nauczyciela potrzebujemy wszystkich lekcji w systemie.
     
     try {
-      // 1. Pobieramy wszystkie lekcje z bazy, by sprawdzić kolizje globalnie (nauczyciela)
       const allSubjectsRes = await subjectService.getAll();
       const allSubjects = allSubjectsRes.data;
 
@@ -98,7 +91,6 @@ const LessonsPanel = () => {
         const sStart = s.startTime.substring(0, 5);
         const sEnd = s.endTime.substring(0, 5);
 
-        // Czy czasy nachodzą na siebie? (Start1 < End2 AND End1 > Start2)
         const isTimeOverlap = newStart < sEnd && newEnd > sStart;
 
         if (isTimeOverlap) {
@@ -114,9 +106,8 @@ const LessonsPanel = () => {
         return false;
       });
 
-      if (collision) return; // Przerywamy wysyłanie jeśli znaleziono kolizję
+      if (collision) return; 
 
-      // 2. Jeśli brak kolizji, wysyłamy do bazy
       const payload = {
         lesson: { id: parseInt(formData.lessonId) },
         teacher: { id: teacherId },
@@ -168,7 +159,6 @@ const LessonsPanel = () => {
         )
       )}
 
-      {/* MODAL FORMULARZA */}
       {isModalOpen && (
         <div style={styles.modalOverlay}>
           <div style={styles.modalContent}>

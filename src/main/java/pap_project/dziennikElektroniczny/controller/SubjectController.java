@@ -49,7 +49,6 @@ public class SubjectController {
     @PostMapping
     public ResponseEntity<?> createSubject(@RequestBody Map<String, Object> payload) {
         try {
-            // 1. Pobieranie danych z JSONa
             LocalTime newStart = LocalTime.parse(payload.get("startTime").toString());
             LocalTime newEnd = LocalTime.parse(payload.get("endTime").toString());
             String day = payload.get("dayOfWeek").toString();
@@ -58,7 +57,6 @@ public class SubjectController {
             Long teacherId = Long.valueOf(((Map)payload.get("teacher")).get("id").toString());
             Long groupId = Long.valueOf(((Map)payload.get("group")).get("id").toString());
 
-            // 2. Walidacja kolizji (logika, którą już masz - jest OK)
             List<Subject> daySubjects = subjectRepository.findByDayOfWeek(day);
             for (Subject s : daySubjects) {
                 boolean timeOverlap = newStart.isBefore(s.getEndTime()) && newEnd.isAfter(s.getStartTime());
@@ -72,18 +70,15 @@ public class SubjectController {
                 }
             }
 
-            // 3. KLUCZOWE: Mapowanie pól do obiektu (TEGO BRAKOWAŁO)
             Subject subject = new Subject();
             subject.setStartTime(newStart);
             subject.setEndTime(newEnd);
-            subject.setDayOfWeek(day); // To rozwiązuje błąd o null w dayOfWeek
+            subject.setDayOfWeek(day); 
             
-            // Pobieranie pełnych encji z bazy danych
             subject.setLesson(lessonRepository.findById(lessonId).orElseThrow());
             subject.setTeacher(teacherRepository.findById(teacherId).orElseThrow());
             subject.setGroup(groupRepository.findById(groupId).orElseThrow());
 
-            // 4. Zapis
             return ResponseEntity.ok(subjectRepository.save(subject));
             
         } catch (Exception e) {

@@ -10,13 +10,13 @@ const StudentDetail = () => {
 
   useEffect(() => {
     studentService
-      .getById(id) // studentService już wie, że ma się odwołać do /api/students/{id}
+      .getById(id) 
       .then((response) => {
         setStudent(response.data);
         setLoading(false);
       })
       .catch((err) => {
-        console.error(err); // szczegóły błędu w konsoli
+        console.error(err); 
         setError("Error fetching student data: " + (err.message || "Unknown error"));
         setLoading(false);
       });

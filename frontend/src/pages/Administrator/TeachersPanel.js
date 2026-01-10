@@ -6,7 +6,6 @@ const TeachersPanel = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   
-  // Stan formularza dla nowego nauczyciela
   const [formData, setFormData] = useState({
     name: '',
     surname: '',

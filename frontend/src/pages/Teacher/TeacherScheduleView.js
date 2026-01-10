@@ -10,7 +10,6 @@ const TeacherScheduleView = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    // Sprawdzamy, czy mamy ID nauczyciela w kontekście
     if (user && user.id && user.role === 'teacher') {
       setLoading(true);
       subjectService.getByTeacherId(user.id)
@@ -34,7 +33,6 @@ const TeacherScheduleView = () => {
       <h2 style={{ marginBottom: '20px', color: '#333' }}>Mój Plan Zajęć</h2>
       
       {subjects.length > 0 ? (
-        /* Używamy tego samego sprawdzonego komponentu co Administrator */
         <Timetable subjects={subjects} />
       ) : (
         <div style={styles.noData}>

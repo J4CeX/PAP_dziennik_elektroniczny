@@ -1,13 +1,10 @@
 import React from 'react';
 
-// Stała tablica z kolejnością dni tygodnia (kluczowa dla sortowania)
 const DAYS_ORDER = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota', 'Niedziela'];
 
-// Funkcja pomocnicza grupująca lekcje po dniu tygodnia
 const groupScheduleByDay = (schedule) => {
     return schedule.reduce((acc, lesson) => {
         const day = lesson.dayOfWeek;
-        // Tworzymy tablicę dla danego dnia, jeśli jej jeszcze nie ma
         if (!acc[day]) {
             acc[day] = [];
         }
@@ -21,10 +18,8 @@ const WeeklyScheduleTable = ({ schedule }) => {
         return <p>Brak planu lekcji do wyświetlenia.</p>;
     }
 
-    // Grupujemy dane, a następnie pobieramy klucze (nazwy dni)
     const groupedSchedule = groupScheduleByDay(schedule);
     
-    // Sortujemy dni zgodnie z polskim kalendarzem
     const sortedDays = DAYS_ORDER.filter(day => groupedSchedule[day]);
 
     return (
@@ -58,7 +53,6 @@ const WeeklyScheduleTable = ({ schedule }) => {
     );
 };
 
-// Proste style dla czytelności
 const styles = {
     dayContainer: {
         marginBottom: '30px',

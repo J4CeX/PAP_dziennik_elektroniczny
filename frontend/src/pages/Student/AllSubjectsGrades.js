@@ -1,5 +1,5 @@
 import React from 'react';
-import SubjectTable from '../../components/Student/SubjectTable'; // Upewnij się, że ścieżka jest poprawna
+import SubjectTable from '../../components/Student/SubjectTable'; 
 
 const AllSubjectsGrades = ({ subjects }) => {
   if (!subjects || subjects.length === 0) {
@@ -10,7 +10,6 @@ const AllSubjectsGrades = ({ subjects }) => {
     <div>
       {subjects.map((subject) => (
         <SubjectTable 
-          // Używamy nazwy przedmiotu jako klucza, jeśli id nie jest dostępne wprost w mapie
           key={subject.name} 
           subject={subject} 
         />

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { studentService } from '../services/api'; // Zaimportuj serwis
+import { studentService } from '../services/api'; 
 
 const LoginPage = () => {
   const [studentId, setStudentId] = useState('');
@@ -13,17 +13,11 @@ const LoginPage = () => {
     if (isNaN(id) || id <= 0) return alert("Wpisz poprawne ID");
 
     try {
-      // Pobieramy dane studenta z bazy, aby poznać jego groupId
-      const response = await studentService.getAll(); // Zakładam, że filtrujesz to potem lub masz endpoint getById
-      // Jeśli masz endpoint getById (zalecane):
-      // const res = await api.get(`/students/${id}`);
-      // const studentData = res.data;
+      const response = await studentService.getAll(); 
 
-      // Szukamy studenta o podanym ID w liście (uproszczenie, jeśli nie masz getById)
       const studentData = response.data.find(s => s.id === id);
 
       if (studentData) {
-        // Przekazujemy ID, rolę ORAZ groupId do AuthContext
         login(id, 'student', studentData.group?.id);
       } else {
         alert("Nie znaleziono ucznia o takim ID");
@@ -37,7 +31,6 @@ const LoginPage = () => {
   const handleTeacherLogin = (e) => {
     e.preventDefault();
     const id = parseInt(teacherId, 10);
-    // Nauczyciel nie potrzebuje groupId do planu (on ma własny widok), więc przesyłamy null
     if (!isNaN(id) && id > 0) login(id, 'teacher', null);
   };
 
@@ -51,7 +44,6 @@ const LoginPage = () => {
       <div style={styles.adminCorner}>
         <button onClick={handleAdminLogin} style={styles.adminButton}>Zaloguj jako Administrator</button>
       </div>
-      {/* Sekcja Studenta */}
       <div style={styles.card}>
         <h2 style={styles.header}>Uczeń</h2>
         <form onSubmit={handleStudentLogin} style={styles.form}>
@@ -66,7 +58,6 @@ const LoginPage = () => {
         </form>
       </div>
 
-      {/* Sekcja Nauczyciela */}
       <div style={{...styles.card, borderTop: '5px solid #007bff'}}>
         <h2 style={styles.header}>Nauczyciel</h2>
         <form onSubmit={handleTeacherLogin} style={styles.form}>
@@ -84,7 +75,6 @@ const LoginPage = () => {
   );
 };
 
-// Style (uproszczone dla czytelności)
 const styles = {
   container: { position: 'relative', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', gap: '20px', backgroundColor: '#f0f2f5' },
   card: { backgroundColor: 'white', padding: '30px', borderRadius: '10px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', width: '300px', textAlign: 'center' },

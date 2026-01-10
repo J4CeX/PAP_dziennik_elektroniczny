@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { studentService } from '../../services/api';
 
-// Prosty komponent do wyświetlania pojedynczego pola
 const InfoItem = ({ label, value }) => (
     <div style={{ marginBottom: '10px', borderBottom: '1px dotted #eee', paddingBottom: '5px' }}>
         <strong style={{ display: 'inline-block', width: '200px', color: '#555' }}>{label}:</strong>
@@ -22,7 +21,7 @@ const StudentInfoView = () => {
     setError(null);
 
     studentService
-      .getById(studentId) // studentService już wie, że ma się odwołać do /api/students/{id}
+      .getById(studentId) 
       .then((response) => {
         setInfoData(response.data);
         setIsLoading(false);
@@ -36,8 +35,6 @@ const StudentInfoView = () => {
       });
   }, [studentId]); 
 
-  // --- Logika Warunkowego Renderowania ---
-
   if (isLoading) {
     return (<div style={{ padding: '20px' }}><h2>👤 Dane Studenta</h2><p>Ładowanie informacji...</p></div>);
   }
@@ -49,7 +46,6 @@ const StudentInfoView = () => {
       return (<div style={{ padding: '20px' }}><h2>👤 Dane Studenta</h2><p>Brak danych do wyświetlenia.</p></div>);
   }
 
-  // Jeśli dane są załadowane, używamy komponentu InfoItem do ich prezentacji
   return (
     <div style={{ padding: '20px', maxWidth: '600px', margin: 'auto' }}>
       <h1>Dane Personalne</h1>

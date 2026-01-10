@@ -1,6 +1,6 @@
 import React from 'react';
 import StudentDashboard from './pages/Student/StudentDashboard';
-import TeacherDashboard from './pages/Teacher/TeacherDashboard'; // Zaraz utworzymy
+import TeacherDashboard from './pages/Teacher/TeacherDashboard'; 
 import AdministratorView from './pages/Administrator/AdministratorView';
 import LoginPage from './pages/LoginPage';
 import { AuthProvider, useAuth } from './context/AuthContext';

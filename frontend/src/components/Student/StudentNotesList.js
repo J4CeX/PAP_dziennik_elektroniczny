@@ -1,15 +1,14 @@
 import React from 'react';
 
-// Funkcja pomocnicza do ustawiania koloru nagłówka karty w zależności od typu uwagi
 const getHeaderColor = (type) => {
     switch (type) {
         case 'Pozytywna':
         case 'Pochwała':
-            return '#d4edda'; // Zielony
+            return '#d4edda'; 
         case 'Negatywna':
-            return '#f8d7da'; // Czerwony
+            return '#f8d7da'; 
         default:
-            return '#f8f9fa'; // Szary
+            return '#f8f9fa'; 
     }
 };
 
@@ -18,7 +17,6 @@ const StudentNotesList = ({ notes }) => {
         return <p>Brak zarejestrowanych uwag dla tego studenta.</p>;
     }
 
-    // Główne style dla pojedynczej uwagi (karty)
     const cardStyle = {
         border: '1px solid #ccc',
         borderRadius: '8px',
@@ -27,7 +25,6 @@ const StudentNotesList = ({ notes }) => {
         boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
     };
     
-    // Styl dla sekcji szczegółów
     const bodyStyle = {
         padding: '15px',
         borderTop: '1px solid #eee',
@@ -37,8 +34,6 @@ const StudentNotesList = ({ notes }) => {
         <div>
             {notes.map((note) => (
                 <div key={note.id} style={cardStyle}>
-                    
-                    {/* Sekcja Nagłówka (Kolor zależny od typu) */}
                     <div style={{ 
                         padding: '10px 15px', 
                         backgroundColor: getHeaderColor(note.type),
@@ -51,7 +46,6 @@ const StudentNotesList = ({ notes }) => {
                         <small>{note.date}</small>
                     </div>
                     
-                    {/* Sekcja Szczegółów i Opisu */}
                     <div style={bodyStyle}>
                         <p style={{ margin: '0 0 10px 0', fontStyle: 'italic' }}>
                             "{note.description}"

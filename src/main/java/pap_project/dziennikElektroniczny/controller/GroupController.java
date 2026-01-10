@@ -44,7 +44,6 @@ public class GroupController {
                 group.setEstablishmentDate(LocalDate.parse(payload.get("establishmentDate").toString()));
                 group.setGraduationDate(LocalDate.parse(payload.get("graduationDate").toString()));
 
-                // Pobieramy ID wpisane ręcznie w polu tekstowym
                 Long tutorId = Long.valueOf(payload.get("tutorId").toString());
                 
                 Teacher tutor = teacherRepository.findById(tutorId)

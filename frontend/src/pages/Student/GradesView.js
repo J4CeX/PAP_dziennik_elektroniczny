@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { studentService } from '../../services/api'; // ZMIANA: Prawdziwe API
+import { studentService } from '../../services/api'; 
 import AllSubjectsGrades from './AllSubjectsGrades';
 import { useAuth } from '../../context/AuthContext';
 
@@ -16,10 +16,8 @@ const GradesView = () => {
     setIsLoading(true);
     setError(null);
 
-    // ZMIANA: Wywołanie prawdziwego serwisu
     studentService.getGrades(studentId)
       .then(response => {
-        // Axios przechowuje dane w polu .data
         setGradesData(response.data);
       })
       .catch(err => {
