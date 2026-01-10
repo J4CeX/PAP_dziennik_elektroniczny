@@ -137,8 +137,7 @@ const TeacherStudentsView = () => {
     const handleAddRemark = async (selectedType) => { 
         if (!remarkInput.trim()) return;
 
-        const currentSubject = subjects.find(s => s.name === selectedClass.subjectName);
-        const subjectId = currentSubject?.id;
+        const subjectId = selectedSubjectId;
 
         const remarkData = {
             studentId: activeStudent.id,
