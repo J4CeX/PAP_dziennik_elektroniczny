@@ -7,6 +7,9 @@ const style = {
     color: 'white',
     padding: '10px',
     height: '100vh', 
+    boxSizing: 'border-box',
+    position: 'fixed',
+    
   },
   item: {
     padding: '10px',

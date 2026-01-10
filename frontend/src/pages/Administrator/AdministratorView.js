@@ -22,13 +22,13 @@ const AdministratorView = () => {
     <div style={{ display: 'flex', minHeight: '100vh' }}>
       <Sidebar activeTab={activeTabId} onTabChange={setActiveTabId} tabs={ADMIN_TABS} />
 
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', marginLeft: '200px' }}>
         <header style={styles.header}>
           <span style={styles.roleTag}>PANEL ADMINISTRATORA</span>
           <button onClick={logout} style={styles.logoutBtn}>Wyloguj się</button>
         </header>
 
-        <main style={{ flex: 1, overflowY: 'auto' }}>
+        <main style={{ flex: 1, overflowY: 'auto'}}>
           <div style={{ padding: 20 }}>
             <h1>Panel Administratora</h1>
             {ActiveComponent ? <ActiveComponent /> : <p>Wybierz zakładkę z menu.</p>}

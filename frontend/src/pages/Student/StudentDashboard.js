@@ -35,7 +35,7 @@ const StudentDashboard = () => {
         onTabChange={setActiveTabId} 
         tabs={TABS} 
       />
-      <div style={{ flex: 1, padding: '20px' }}>
+      <div style={{ flex: 1, padding: '20px', marginLeft: '200px' }}>
         <h1>Panel Studenta</h1>
         {
           ActiveComponent ? <ActiveComponent /> : <p>Wybierz zakładkę.</p>

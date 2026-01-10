@@ -26,13 +26,13 @@ const TeacherDashboard = () => {
         tabs={TEACHER_TABS} 
       />
 
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', marginLeft: '200px' }}>
         <header style={styles.header}>
           <span style={styles.roleTag}>PANEL NAUCZYCIELA</span>
           <button onClick={logout} style={styles.logoutBtn}>Wyloguj się</button>
         </header>
 
-        <main style={{ flex: 1, overflowY: 'auto' }}>
+        <main style={{ flex: 1, overflowY: 'auto'}}>
           {ActiveComponent ? <ActiveComponent /> : <p>Wybierz zakładkę z menu.</p>}
         </main>
       </div>
