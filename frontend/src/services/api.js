@@ -62,7 +62,9 @@ export const testService = {
 };
 
 export const attendanceService = {
-    saveBatch: (attendanceList) => api.post('/presence/batch', attendanceList)
+    saveBatch: (attendanceList) => api.post('/presence/batch', attendanceList),
+    getSummaryByStudentId: (studentId) => api.get(`/presence/student/${studentId}/summary`),
+    getByStudentId: (studentId) => api.get(`/presence/student/${studentId}/summary`)
 }
 
 export default api;

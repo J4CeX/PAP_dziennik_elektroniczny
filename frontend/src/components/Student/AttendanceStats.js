@@ -1,58 +1,38 @@
 import React from 'react';
 
-// Funkcja pomocnicza do obliczania procentu frekwencji
-const calculateAttendancePercentage = (presences, totalClasses) => {
-  if (totalClasses === 0) return 0;
-  // Obliczamy frekwencję jako (obecności / całkowita liczba lekcji) * 100
-  return ((presences / totalClasses) * 100).toFixed(2);
-};
-
 const AttendanceStats = ({ stats }) => {
-  const { totalClasses, presences, absences, lateArrivals, excusedAbsences } = stats;
-  
-  // Obliczenie procentu
-  const percentage = calculateAttendancePercentage(presences, totalClasses);
+  const { totalClasses, presences, absences } = stats;
+  const percentage = totalClasses > 0 ? ((presences / totalClasses) * 100).toFixed(2) : 0;
 
-  // Style dla kafelków statystycznych
-  const statCardStyle = {
+  const cardStyle = {
     padding: '20px',
-    border: '1px solid #ddd',
-    borderRadius: '8px',
+    borderRadius: '12px',
     textAlign: 'center',
     flex: 1,
     margin: '10px',
     backgroundColor: '#fff',
+    boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
   };
 
   return (
     <div style={{ marginBottom: '30px' }}>
-      <h2>Podsumowanie Frekwencji</h2>
       <div style={{ display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap' }}>
-        
-        {/* Kafelka: Procent Frekwencji */}
-        <div style={{ ...statCardStyle, backgroundColor: '#e6ffe6' }}>
-          <h3>Frekwencja (%)</h3>
-          <p style={{ fontSize: '2em', fontWeight: 'bold', color: '#28a745' }}>{percentage}%</p>
-          <small>Na łącznie {totalClasses} lekcji</small>
+        <div style={{ ...cardStyle, borderTop: '5px solid #28a745', backgroundColor: '#fafffa' }}>
+          <h3 style={{ color: '#555' }}>Frekwencja</h3>
+          <p style={{ fontSize: '2.5em', fontWeight: 'bold', color: '#28a745', margin: '10px 0' }}>{percentage}%</p>
+          <small>Łącznie {totalClasses} zajęć</small>
         </div>
 
-        {/* Kafelka: Nieobecności */}
-        <div style={{ ...statCardStyle, backgroundColor: '#ffe6e6' }}>
-          <h3>Nieobecności</h3>
-          <p style={{ fontSize: '2em', fontWeight: 'bold', color: '#dc3545' }}>{absences}</p>
-          <small>Usprawiedliwione: {excusedAbsences}</small>
+        <div style={{ ...cardStyle, borderTop: '5px solid #dc3545', backgroundColor: '#fffafa' }}>
+          <h3 style={{ color: '#555' }}>Nieobecności</h3>
+          <p style={{ fontSize: '2.5em', fontWeight: 'bold', color: '#dc3545', margin: '10px 0' }}>{absences}</p>
+          <small>Liczba opuszczonych godzin</small>
         </div>
-        
-        {/* Kafelka: Spóźnienia */}
-        <div style={{ ...statCardStyle, backgroundColor: '#fff9e6' }}>
-          <h3>Spóźnienia</h3>
-          <p style={{ fontSize: '2em', fontWeight: 'bold', color: '#ffc107' }}>{lateArrivals}</p>
-        </div>
-        
-        {/* Kafelka: Obecności */}
-        <div style={statCardStyle}>
-          <h3>Obecności</h3>
-          <p style={{ fontSize: '2em', fontWeight: 'bold', color: '#007bff' }}>{presences}</p>
+
+        <div style={{ ...cardStyle, borderTop: '5px solid #007bff', backgroundColor: '#f0f7ff' }}>
+          <h3 style={{ color: '#555' }}>Obecności</h3>
+          <p style={{ fontSize: '2.5em', fontWeight: 'bold', color: '#007bff', margin: '10px 0' }}>{presences}</p>
+          <small>Liczba zaliczonych godzin</small>
         </div>
       </div>
     </div>
