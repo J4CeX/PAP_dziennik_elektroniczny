@@ -1,5 +1,17 @@
-FROM openjdk:17-slim
+FROM eclipse-temurin:21-jdk-jammy AS build
 WORKDIR /app
-COPY target/*.jar app.jar
+
+COPY .mvn/ .mvn
+COPY mvnw pom.xml ./
+
+RUN sed -i 's/\r$//' mvnw && chmod +x mvnw
+RUN ./mvnw dependency:go-offline -B
+
+COPY src ./src
+RUN ./mvnw clean package -DskipTests
+
+FROM eclipse-temurin:21-jdk-jammy
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
