@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:16
+    image: postgres:16-alpine
     container_name: db
     environment:
       POSTGRES_USER: {username}
@@ -39,6 +39,13 @@ services:
       dockerfile: Dockerfile
     ports:
       - "3000:3000"
+    tty: true
+    stdin_open: true
+    environment:
+      - HOST=0.0.0.0
+      - WATCHPACK_POLLING=true
+      - CHOKIDAR_USEPOLLING=true
+      - CI=true
     depends_on:
       - backend
 
