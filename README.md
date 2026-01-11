@@ -1,43 +1,120 @@
-# In progress
+# Projekt Dziennik Elektroniczny
 
-#Database:
+## OVERVIEW
+Projekt full-stack stworzony przy użyciu następujących technologii:
+ - Frontend: React.JS
+ - Backend: Java(Springboot) + Maven
+ - Baza Danych: PostgreSQL
+ - Containerization: Docker, Docker Compose
 
-Set up with PostgreSQL(psql), tables created using init.sql in pgAdmin-4 GUI app. 
+## PREREQUISITES
+Przed uruchomieniem projektu należy upewnić się, że są zainstalowane odpowiednie wersje:
+ - Java 21.0.9+
+ - PostgreSQL 16.11
+ - Maven 3.9.4
+ - SpringBoot 4.0.0
+ - React 19.2.3+
+ - Docker 
+ - Docker Compose
+ - Node.JS v.20
 
-To properly configure psql in src\main\resources\application.properties add your password and your username that
-you have set when downloading psql.
+## Instalacja
 
-`spring.datasource.username=<your_username>
-spring.datasource.password=<your_password>`
+1. Klonowanie repozytorium
+```
+git clone https://gitlab-stud.elka.pw.edu.pl/pap26/pap_project
+cd ./pap_project
+```
 
-In pgAdmin-4 create new database called dziennikElektronicznyDB and in Query Tool run the command from init.sql
+2. Instalowanie zależności
 
-In your IDE (f.e. VSCode) open a new GitBash terminal and type
+Backend:
+```
+mvn clean install
+```
 
-`psql -U <your_username> -d dziennikElektronicznyDB -h localhost`
+Frontend:
+```
+cd ./frontend
+npm install
+```
 
-You will be asked to type in your password
-if you see
-`dziennikElektronicznyDB=#` 
-everything is correct
+# Konfiguracja
 
-#Frontend
-Move into the frontend directory
+Należy dodać swoją nazwę użytkownika i hasło do konta PostgreSQL w dwóch plikach
 
-`cd ./frontend/frontend`
+1. pap_project/src/main/resources/application.properties
 
-start React environment in a new GitBash terminal
-`npm start`
+```
+...
+spring.datasource.url=jdbc:postgresql:/db:5432/dziennikElektronicznyDB
+spring.datasource.username={username}
+spring.datasource.password={password}
+spring.datasource.driver-class-name=org.postgresql.Driver
+...
+```
 
-# Backend
+2. pap_project/docker-compose.yml
+```
+...
+backend:
+    build: .
+    ports:
+      - "8080:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - CORS_ALLOWED_ORIGINS=http://localhost:3000
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/dziennikElektroncznyDB
+      - SPRING_DATASOURCE_USERNAME={username}
+      - SPRING_DATASOURCE_PASSWORD={password}
+      - SPRING_PROFILES_ACTIVE=default
+...
+```
 
-make sure you have Java 21 or higher, spring-boot installed and Maven in your IDE. 
 
-if you have everything set up then in a new GitBash terminal run
-`mvn clean spring-boot:run`
+# Uruchomienie projektu lokalnie
 
-## In total you should have 3 GitBash terminals running at the same time
+## Frontend:
+```
+cd ./frontend
+npm start
+```
 
-Port for Backend: localhost:8080
-Port for Frontend: localhost:3000
->>>>>>> API-backend
+Frontend będzie dostępny pod 
+http://localhost:3000/
+
+## Baza danych:
+```
+psql -U {username} -d dziennikElektronicznyDB
+```
+
+By uruchomić bazę danych należy mieć konto postgres i zastąpić {username} swoją nazwą użytkownika.
+W terminalu pojawi się pytanie o hasło do konta w PostgreSQL, które należy podać.
+
+## Backend:
+```
+./mvn clean spring-boot:run
+```
+
+# Uruchomienie Projektu poprzez Dockera
+
+Projekt posiada plik docker-compose.yaml, który zarządza frontendem, backendem i bazą danych
+
+```
+docker-compose up -d
+```
+
+Aplikacja będzie dostępna pod adresem 
+http://localhost:3000/
+
+By zatrzymać kontenery należy użyć komendę
+```
+docker-compose down
+```
+
+# Dostęp do aplikacji
+
+Port Backend: http://localhost:8080
+Port Frontend: http://localhost:3000
+Port PostgreSQL: 5432
