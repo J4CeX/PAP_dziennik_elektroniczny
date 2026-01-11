@@ -1,6 +1,4 @@
 # In progress
-<<<<<<< HEAD
-=======
 
 #Database:
 
