@@ -31,36 +31,45 @@ public class StudentController {
     public ResponseEntity<Map<String, Object>> getStudentGrades(@PathVariable Long studentId) {
         List<Grade> grades = gradeRepository.findByStudentId(studentId);
 
-        Map<String, List<Map<String, Object>>> groupedBySubject = grades.stream().collect(Collectors.groupingBy(
-            g -> g.getSubject().getLesson().getName(),
-            Collectors.mapping(g -> Map.of(
-                "id", g.getId(),
-                "grade", g.getGrade(),
-                "weight", g.getWeight(),
-                "teacher", g.getTeacher().getName() + " " + g.getTeacher().getSurname()
-            ), Collectors.toList())
-        ));
+        Map<Long, List<Grade>> groupedByLessonId = grades.stream()
+                .collect(Collectors.groupingBy(g -> g.getLesson().getId()));
 
-        List<Map<String, Object>> subjectsList = groupedBySubject.entrySet().stream().map(entry -> Map.of(
-            "name", entry.getKey(),
-            "grades", entry.getValue(),
-            "average", entry.getValue().stream()
-                            .mapToDouble(g -> ((Number) g.get("grade")).doubleValue())
-                            .average().orElse(0.0)
-        )).collect(Collectors.toList());
+        List<Map<String, Object>> subjectsList = groupedByLessonId.entrySet().stream().map(entry -> {
+            List<Grade> lessonGrades = entry.getValue();
+            String lessonName = lessonGrades.get(0).getLesson().getName();
+
+            double average = lessonGrades.stream()
+                    .mapToDouble(g -> g.getGrade().doubleValue())
+                    .average()
+                    .orElse(0.0);
+
+            List<Map<String, Object>> gradesDetails = lessonGrades.stream().map(g -> Map.<String, Object>of(
+                    "id", g.getId(),
+                    "grade", g.getGrade(),
+                    "weight", g.getWeight(),
+                    "teacher", g.getTeacher().getName() + " " + g.getTeacher().getSurname()
+            )).collect(Collectors.toList());
+
+            return Map.<String, Object>of(
+                "lessonId", entry.getKey(),
+                "lessonName", lessonName,
+                "grades", gradesDetails,
+                "average", Math.round(average * 100.0) / 100.0
+            );
+        }).collect(Collectors.toList());
 
         return ResponseEntity.ok(Map.of("subjects", subjectsList));
     }
 
-    @GetMapping("/group/{groupId}/subject/{subjectId}")
-    public ResponseEntity<List<Map<String, Object>>> getStudentsWithGrades(
+    @GetMapping("/group/{groupId}/lesson/{lessonId}")
+    public ResponseEntity<List<Map<String, Object>>> getStudentsWithGradesForLesson(
             @PathVariable Long groupId,
-            @PathVariable Long subjectId) {
+            @PathVariable Long lessonId) {
 
         List<Student> students = studentRepository.findByGroupId(groupId);
 
         List<Map<String, Object>> response = students.stream().map(student -> {
-            List<Double> gradesList = gradeRepository.findByStudentIdAndSubjectId(student.getId(), subjectId)
+            List<Double> gradesList = gradeRepository.findByStudentIdAndLessonId(student.getId(), lessonId)
                     .stream()
                     .map(g -> g.getGrade().doubleValue())
                     .collect(Collectors.toList());
@@ -78,7 +87,6 @@ public class StudentController {
                 "id", student.getId(),
                 "firstName", student.getName(),
                 "lastName", student.getSurname(),
-                "birthDate", student.getBirthDate().toString(),
                 "grades", gradesList,
                 "remarks", remarksList
             );

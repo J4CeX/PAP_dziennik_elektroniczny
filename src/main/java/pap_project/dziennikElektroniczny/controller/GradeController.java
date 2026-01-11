@@ -13,14 +13,14 @@ public class GradeController {
     private final GradeRepository gradeRepository;
     private final StudentRepository studentRepository;
     private final TeacherRepository teacherRepository;
-    private final SubjectRepository subjectRepository;
+    private final LessonRepository lessonRepository;
 
     public GradeController(GradeRepository gradeRepository, StudentRepository studentRepository,
-                        TeacherRepository teacherRepository, SubjectRepository subjectRepository) {
+                        TeacherRepository teacherRepository, LessonRepository lessonRepository) {
         this.gradeRepository = gradeRepository;
         this.studentRepository = studentRepository;
         this.teacherRepository = teacherRepository;
-        this.subjectRepository = subjectRepository;
+        this.lessonRepository = lessonRepository;
     }
     @PostMapping("/batch")
     public ResponseEntity<?> saveGrades(@RequestBody List<Map<String, Object>> gradesData) {
@@ -36,7 +36,7 @@ public class GradeController {
                     .orElseThrow(() -> new RuntimeException("Nie znaleziono studenta o ID: " + sId)));
                 grade.setTeacher(teacherRepository.findById(tId)
                     .orElseThrow(() -> new RuntimeException("Nie znaleziono nauczyciela o ID: " + tId)));
-                grade.setSubject(subjectRepository.findById(subId)
+                grade.setLesson(lessonRepository.findById(subId)
                     .orElseThrow(() -> new RuntimeException("Nie znaleziono przedmiotu o ID: " + subId)));
 
                 grade.setGrade(Double.valueOf(data.get("value").toString()));
@@ -74,7 +74,7 @@ public class GradeController {
         .map(existingGrade -> {
             existingGrade.setStudent(gradeDetails.getStudent());
             existingGrade.setTeacher(gradeDetails.getTeacher());
-            existingGrade.setSubject(gradeDetails.getSubject());
+            existingGrade.setLesson(gradeDetails.getLesson());
             return ResponseEntity.ok(gradeRepository.save(existingGrade));
         })
         .orElse(ResponseEntity.notFound().build());
