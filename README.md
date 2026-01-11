@@ -21,17 +21,23 @@ Przed uruchomieniem projektu należy upewnić się, że są zainstalowane odpowi
 ## Instalacja
 
 1. Klonowanie repozytorium
-```git clone https://gitlab-stud.elka.pw.edu.pl/pap26/pap_project
-cd ./pap_project```
+```
+git clone https://gitlab-stud.elka.pw.edu.pl/pap26/pap_project
+cd ./pap_project
+```
 
 2. Instalowanie zależności
 
 Backend:
-```mvn clean install```
+```
+mvn clean install
+```
 
 Frontend:
-```cd ./frontend
-npm install```
+```
+cd ./frontend
+npm install
+```
 
 # Konfiguracja
 
@@ -70,32 +76,42 @@ backend:
 # Uruchomienie projektu lokalnie
 
 ## Frontend:
-```cd ./frontend
-npm start```
+```
+cd ./frontend
+npm start
+```
 
 Frontend będzie dostępny pod 
 http://localhost:3000/
 
 ## Baza danych:
-```psql -U {username} -d dziennikElektronicznyDB```
+```
+psql -U {username} -d dziennikElektronicznyDB
+```
 
 By uruchomić bazę danych należy mieć konto postgres i zastąpić {username} swoją nazwą użytkownika.
 W terminalu pojawi się pytanie o hasło do konta w PostgreSQL, które należy podać.
 
 ## Backend:
-```./mvn clean spring-boot:run```
+```
+./mvn clean spring-boot:run
+```
 
 # Uruchomienie Projektu poprzez Dockera
 
 Projekt posiada plik docker-compose.yaml, który zarządza frontendem, backendem i bazą danych
 
-```docker-compose up -d```
+```
+docker-compose up -d
+```
 
 Aplikacja będzie dostępna pod adresem 
 http://localhost:3000/
 
 By zatrzymać kontenery należy użyć komendę
-```docker-compose down```
+```
+docker-compose down
+```
 
 # Dostęp do aplikacji
 
