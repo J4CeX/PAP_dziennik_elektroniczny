@@ -1,4 +1,4 @@
-# In progress
+# Projekt Dziennik Elektroniczny
 
 ## OVERVIEW
 Projekt full-stack stworzony przy użyciu następujących technologii:
