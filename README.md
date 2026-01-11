@@ -118,10 +118,3 @@ docker-compose down
 Port Backend: http://localhost:8080
 Port Frontend: http://localhost:3000
 Port PostgreSQL: 5432
-`mvn clean spring-boot:run`
-
-## In total you should have 3 GitBash terminals running at the same time
-
-Port for Backend: localhost:8080
-Port for Frontend: localhost:3000
->>>>>>> API-backend
