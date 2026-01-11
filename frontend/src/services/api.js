@@ -14,7 +14,57 @@ export const studentService = {
   getById: (id) => api.get(`/students/${id}`), 
   create: (data) => api.post('/students', data), 
   update: (id, data) => api.put(`/students/${id}`, data), 
-  delete: (id) => api.delete(`/students/${id}`) 
+  delete: (id) => api.delete(`/students/${id}`),
+  getWithGrades: (groupId, subjectId) => 
+    api.get(`/students/group/${groupId}/subject/${subjectId}`),
+  getGrades: (studentId) => api.get(`/students/${studentId}/grades`),
 }; 
+
+export const remarkService = {
+    getStudentRemarks: (studentId) => api.get(`/remarks/student/${studentId}`),
+    create: (remarkData) => api.post('/remarks/add', remarkData)
+};
+
+export const teacherService = {
+  getSubjects: (teacherId) => api.get(`/teachers/${teacherId}/subjects`),
+  getProfile: (id) => api.get(`/teachers/${id}`),
+  getClassStudents: (classId) => api.get(`/students/group/${classId}`),
+  getAll: () => api.get('/teachers'),
+  create: (data) => api.post('/teachers', data),
+  delete: (id) => api.delete(`/teachers/${id}`)
+};
+
+export const gradeService = {
+  saveBatch: (gradesList) => api.post('/grades/batch', gradesList)
+};
+
+export const groupService = {
+  getAll: () => api.get('/groups'),
+  create: (data) => api.post('/groups', data)
+};
+
+export const lessonService = {
+  getAll: () => api.get('/lessons'),
+  create: (data) => api.post('/lessons', data),
+};
+
+export const subjectService = {
+  getAll: () => api.get('/subjects'),
+  getByGroupId: (groupId) => api.get(`/subjects/group/${groupId}`),
+  getByTeacherId: (teacherId) => api.get(`/subjects/teacher/${teacherId}`),
+  create: (data) => api.post('/subjects', data),
+};
+
+export const testService = {
+    create: (data) => api.post('/tests', data),
+    getAll: () => api.get('/tests'),
+    getByGroupId: (groupId) => api.get(`/tests/group/${groupId}`), 
+};
+
+export const attendanceService = {
+    saveBatch: (attendanceList) => api.post('/presence/batch', attendanceList),
+    getSummaryByStudentId: (studentId) => api.get(`/presence/student/${studentId}/summary`),
+    getByStudentId: (studentId) => api.get(`/presence/student/${studentId}/summary`)
+}
 
 export default api;

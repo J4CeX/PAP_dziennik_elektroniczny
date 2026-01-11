@@ -1,26 +1,28 @@
-import './App.css';
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import StudentDetail from './components/StudentDetails';
-import StudentList from './components/StudentList';
+import React from 'react';
+import StudentDashboard from './pages/Student/StudentDashboard';
+import TeacherDashboard from './pages/Teacher/TeacherDashboard'; 
+import AdministratorView from './pages/Administrator/AdministratorView';
+import LoginPage from './pages/LoginPage';
+import { AuthProvider, useAuth } from './context/AuthContext';
+
+const AppContent = () => {
+  const { user } = useAuth();
+
+  if (!user) {
+    return <LoginPage />;
+  }
+
+  if (user.role === 'teacher') return <TeacherDashboard />;
+  if (user.role === 'admin') return <AdministratorView />;
+
+  return <StudentDashboard />;
+};
 
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Dziennik Elektroniczny !!!
-        </p>
-      </header>
-      <Router>
-        <div className="container mt-3">
-          <Routes>
-            <Route path="/students" element={<StudentList />} />
-            <Route path="/students/:id" element={<StudentDetail />} />
-          </Routes>
-        </div>
-    </Router>
-  </div>
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   );
 }
 

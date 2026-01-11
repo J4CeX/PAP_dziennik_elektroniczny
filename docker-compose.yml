@@ -3,14 +3,14 @@ services:
     image: postgres:16-alpine
     container_name: db
     environment:
-      POSTGRES_USER: {username}
-      POSTGRES_PASSWORD: {password}
+      POSTGRES_USER: sstanlej
+      POSTGRES_PASSWORD: stans
       POSTGRES_DB: dziennikElektroncznyDB
     ports:
       - "5432:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
-      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./src/main/resources/init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d dziennikElektroncznyDB"]
       interval: 5s

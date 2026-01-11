@@ -1,6 +1,6 @@
 // src/components/ProductList.js
 import React, { useState, useEffect } from 'react';
-import { studentService } from '../services/api';
+import { studentService } from '../../services/api';
 import { Link } from 'react-router-dom';
 
 const StudentList = () => {
