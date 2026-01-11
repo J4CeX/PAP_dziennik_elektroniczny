@@ -45,7 +45,8 @@ spring.datasource.url=jdbc:postgresql:/db:5432/dziennikElektronicznyDB
 spring.datasource.username={username}
 spring.datasource.password={password}
 spring.datasource.driver-class-name=org.postgresql.Driver
-...```
+...
+```
 
 2. pap_project/docker-compose.yml
 ```
