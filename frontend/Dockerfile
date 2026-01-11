@@ -3,6 +3,6 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install
 COPY . .
-RUN npm run build
+RUN chmod -R +x /app/node_modules/.bin
 EXPOSE 3000
 CMD ["npm","start"]
