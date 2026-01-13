@@ -61,7 +61,7 @@ const CalendarView = () => {
             id: test.id,
             title: test.name,
             date: test.testDate, 
-            subject: test.subject?.lesson?.name || "Przedmiot",
+            subject: test.lesson?.name || "Przedmiot",
             type: "Sprawdzian" 
           }));
           console.log(  "Pobrane wydarzenia (sprawdziany):", formattedEvents);

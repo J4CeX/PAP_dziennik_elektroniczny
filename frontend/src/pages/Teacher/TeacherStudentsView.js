@@ -62,25 +62,27 @@ const TeacherStudentsView = () => {
 };
 
     const handleSaveTest = async (e) => {
-      e.preventDefault();
-      if (!testFormData.name.trim()) return alert("Podaj nazwę sprawdzianu");
+        e.preventDefault();
+        if (!testFormData.name.trim()) return alert("Podaj nazwę sprawdzianu");
 
-      const payload = {
-        name: testFormData.name,
-        testDate: testFormData.testDate,
-        subjectId: selectedSubjectId, 
-        groupId: selectedClass.id
-      };
+        const payload = {
+          name: testFormData.name,
+          testDate: testFormData.testDate,
+          lessonId: selectedClass.lessonId,
+          groupId: selectedClass.id
+        };
 
-      try {
-        await testService.create(payload);
-        alert("Sprawdzian został zaplanowany!");
-        setIsTestModalOpen(false);
-        setTestFormData({ name: '', testDate: new Date().toISOString().split('T')[0] });
-      } catch (err) {
-        console.error("Błąd dodawania sprawdzianu:", err);
-        alert("Wystąpił błąd podczas dodawania sprawdzianu.");
-      }
+        console.log("Wysyłany payload testu:", payload);
+
+        try {
+          await testService.create(payload);
+          alert("Sprawdzian został zaplanowany!");
+          setIsTestModalOpen(false);
+          setTestFormData({ name: '', testDate: new Date().toISOString().split('T')[0] });
+        } catch (err) {
+          console.error("Błąd dodawania sprawdzianu:", err.response?.data);
+          alert("Wystąpił błąd podczas dodawania sprawdzianu: " + (err.response?.data || "Błąd serwera"));
+        }
     };
 
     const handleSaveGrades = async () => {
