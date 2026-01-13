@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.transaction.Transactional;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import pap_project.dziennikElektroniczny.entity.Teacher;
 import pap_project.dziennikElektroniczny.entity.User;
@@ -21,11 +22,13 @@ public class TeacherController {
     private final TeacherRepository teacherRepository;
     private final SubjectRepository subjectRepository;
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public TeacherController(TeacherRepository teacherRepository, SubjectRepository subjectRepository, UserRepository userRepository) {
+    public TeacherController(TeacherRepository teacherRepository, SubjectRepository subjectRepository, UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.teacherRepository = teacherRepository;
         this.subjectRepository = subjectRepository;
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @GetMapping("/{id}/subjects")
@@ -75,8 +78,28 @@ public class TeacherController {
     }
 
     @PostMapping
-    public Teacher createTeacher(@RequestBody Teacher teacher) {
-        return teacherRepository.save(teacher);
+    @Transactional
+    public ResponseEntity<Teacher> createTeacher(@RequestBody Teacher teacher) {
+        String baseEmail = (teacher.getName().substring(0, 1) + 
+                        (teacher.getSurname().length() > 7 ? teacher.getSurname().substring(0, 7) : teacher.getSurname()))
+                        .toLowerCase()
+                        .replaceAll("[^a-z]", "");
+
+        String finalEmail = baseEmail + "@pap.com";
+        int counter = 1;
+        while (userRepository.findByEmail(finalEmail).isPresent()) {
+            finalEmail = baseEmail + counter + "@pap.com";
+            counter++;
+        }
+
+        User newUser = new User();
+        newUser.setEmail(finalEmail);
+        newUser.setPassword(passwordEncoder.encode("nowehaslo"));
+        newUser.setRole("Teacher");
+        User savedUser = userRepository.save(newUser);
+
+        teacher.setUser(savedUser);
+        return ResponseEntity.ok(teacherRepository.save(teacher));
     }
 
     @PutMapping("/{id}")

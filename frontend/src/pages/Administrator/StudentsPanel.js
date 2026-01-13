@@ -24,6 +24,12 @@ const StudentsPanel = () => {
     loadData();
   }, []);
 
+  const generateLoginPreview = (name, surname) => {
+      if (!name || !surname) return "";
+      const base = (name.substring(0, 1) + surname.substring(0, 7)).toLowerCase();
+      return `${base}@pap.com`;   
+  };
+
   const handleDeleteStudent = async (studentId) => {
   if (window.confirm(`Czy na pewno chcesz usunąć ucznia o ID ${studentId}?`)) {
     try {
@@ -163,8 +169,28 @@ const StudentsPanel = () => {
           <div style={styles.modalContent}>
             <h3>Nowy Uczeń</h3>
             <form onSubmit={handleCreateStudent} style={styles.form}>
-              <input type="text" placeholder="Imię" required value={studentFormData.name} onChange={e => setStudentFormData({...studentFormData, name: e.target.value})} style={styles.input} />
-              <input type="text" placeholder="Nazwisko" required value={studentFormData.surname} onChange={e => setStudentFormData({...studentFormData, surname: e.target.value})} style={styles.input} />
+              <input 
+                type="text" 
+                placeholder="Imię" 
+                required 
+                value={studentFormData.name} 
+                onChange={e => setStudentFormData({...studentFormData, name: e.target.value})} 
+                style={styles.input} 
+              />
+              <input 
+                type="text" 
+                placeholder="Nazwisko" 
+                required 
+                value={studentFormData.surname} 
+                onChange={e => setStudentFormData({...studentFormData, surname: e.target.value})} 
+                style={styles.input} 
+              />
+              
+              {/* POLE PODGLĄDU LOGINU */}
+              <div style={{...styles.input, backgroundColor: '#f8f9fa', color: '#666', fontSize: '0.9rem'}}>
+                  <strong>Login (podgląd): </strong> 
+                  {generateLoginPreview(studentFormData.name, studentFormData.surname)}
+              </div>
               <select value={studentFormData.gender} onChange={e => setStudentFormData({...studentFormData, gender: e.target.value})} style={styles.input}>
                 <option value="Male">Mężczyzna</option>
                 <option value="Female">Kobieta</option>

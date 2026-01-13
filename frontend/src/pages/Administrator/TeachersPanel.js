@@ -18,6 +18,13 @@ const TeachersPanel = () => {
     loadTeachers();
   }, []);
 
+  const generateLoginPreview = (name, surname) => {
+      if (!name || !surname) return "";
+      const cleanSurname = surname.substring(0, 7).toLowerCase().replace(/[^a-z]/g, '');
+      const cleanName = name.substring(0, 1).toLowerCase().replace(/[^a-z]/g, '');
+      return `${cleanName}${cleanSurname}@pap.com`;
+  };
+
   const loadTeachers = () => {
     setIsLoading(true);
     teacherService.getAll()
@@ -34,7 +41,7 @@ const TeachersPanel = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      console.log("Wysyłane dane:", formData); // Dodaj to dla testu
+      console.log("Wysyłane dane:", formData);
       const response = await teacherService.create(formData);
       console.log("Odpowiedź serwera:", response.data);
       
@@ -43,7 +50,6 @@ const TeachersPanel = () => {
       loadTeachers(); 
       alert("Nauczyciel został dodany pomyślnie!");
     } catch (err) {
-      // Wyświetli dokładniejszy komunikat o błędzie w konsoli F12
       console.error("Błąd dodawania nauczyciela:", err.response?.data || err.message);
       alert("Wystąpił błąd przy zapisie danych.");
     }
@@ -81,7 +87,6 @@ const TeachersPanel = () => {
         </tbody>
       </table>
 
-      {/* MODAL FORMULARZA */}
       {isModalOpen && (
         <div style={styles.modalOverlay}>
           <div style={styles.modalContent}>
@@ -97,6 +102,10 @@ const TeachersPanel = () => {
                 value={formData.surname} onChange={e => setFormData({...formData, surname: e.target.value})}
                 style={styles.input}
               />
+              <div style={{...styles.input, backgroundColor: '#f8f9fa', color: '#666', fontSize: '0.9rem', border: '1px dashed #ccc'}}>
+                  <strong>Wygenerowany email: </strong> 
+                  {generateLoginPreview(formData.name, formData.surname)}
+              </div>
               <select 
                 value={formData.gender} onChange={e => setFormData({...formData, gender: e.target.value})}
                 style={styles.input}

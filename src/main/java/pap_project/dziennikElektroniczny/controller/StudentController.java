@@ -3,6 +3,7 @@ package pap_project.dziennikElektroniczny.controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import pap_project.dziennikElektroniczny.entity.Grade;
 import pap_project.dziennikElektroniczny.entity.Student;
@@ -23,12 +24,14 @@ public class StudentController {
     private final GradeRepository gradeRepository;
     private final RemarkRepository remarkRepository;
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public StudentController(StudentRepository studentRepository, GradeRepository gradeRepository, RemarkRepository remarkRepository, UserRepository userRepository) {
+    public StudentController(StudentRepository studentRepository, GradeRepository gradeRepository, RemarkRepository remarkRepository, UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.studentRepository = studentRepository;
         this.gradeRepository = gradeRepository;
         this.remarkRepository = remarkRepository;
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @GetMapping("/{studentId}/grades")
@@ -135,8 +138,28 @@ public class StudentController {
     }
 
     @PostMapping
-    public Student createStudent(@RequestBody Student student) {
-        return studentRepository.save(student);
+    @Transactional
+    public ResponseEntity<Student> createStudent(@RequestBody Student student) {
+        String baseEmail = (student.getName().substring(0, 1) + 
+                        (student.getSurname().length() > 7 ? student.getSurname().substring(0, 7) : student.getSurname()))
+                        .toLowerCase()
+                        .replaceAll("[^a-z]", ""); 
+
+        String finalEmail = baseEmail + "@pap.com";
+        int counter = 1;
+        while (userRepository.findByEmail(finalEmail).isPresent()) {
+            finalEmail = baseEmail + counter + "@pap.com";
+            counter++;
+        }
+
+        User newUser = new User();
+        newUser.setEmail(finalEmail);
+        newUser.setPassword(passwordEncoder.encode("nowehaslo"));
+        newUser.setRole("Student");
+        User savedUser = userRepository.save(newUser);
+
+        student.setUser(savedUser);
+        return ResponseEntity.ok(studentRepository.save(student));
     }
 
     @PutMapping("/{id}")
