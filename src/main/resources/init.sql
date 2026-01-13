@@ -136,6 +136,6 @@ CREATE TABLE IF NOT EXISTS presence (
     type TEXT NOT NULL,
     CONSTRAINT fk_presence_subjects FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ) ON DELETE CASCADE,
     CONSTRAINT fk_presence_students FOREIGN KEY ( student_id ) REFERENCES students ( student_id ) ON DELETE CASCADE,
-    CONSTRAINT chk_type_presence CHECK (type = 'Absence' OR type = 'Lateness' OR type = 'Presence'),
+    CONSTRAINT chk_type_presence CHECK (type IN ('Absence', 'Lateness', 'Presence', 'Excused_Absence')),
     CONSTRAINT uq_student_presence_per_lesson UNIQUE ( student_id, subject_id, date )
 );
