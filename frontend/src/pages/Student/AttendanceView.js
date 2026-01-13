@@ -25,9 +25,14 @@ const AttendanceView = () => {
 
   if (isLoading) return <div style={{ padding: '20px' }}>Ładowanie frekwencji...</div>;
   if (error) return <div style={{ padding: '20px', color: 'red' }}>{error}</div>;
-  if (!attendanceData || attendanceData.stats.totalClasses === 0) {
-    return <div style={{ padding: '20px' }}><h2>Obecność</h2><p>Brak zarejestrowanych lekcji.</p></div>;
-  }
+  if (!attendanceData || !attendanceData.stats) {
+  return (
+    <div style={{ padding: '20px' }}>
+      <h2>Obecność</h2>
+      <p>Brak zarejestrowanych danych o obecności.</p>
+    </div>
+  );
+}
   
   return (
     <div style={{ padding: '20px' }}>

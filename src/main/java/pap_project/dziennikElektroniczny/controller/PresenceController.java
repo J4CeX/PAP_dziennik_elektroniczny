@@ -3,8 +3,6 @@ package pap_project.dziennikElektroniczny.controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 
-import java.time.LocalDate;
-import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -68,6 +66,38 @@ public class PresenceController {
     @GetMapping
     public List<Presence> getAllPresences() {
         return presenceRepository.findAll();
+    }
+
+    @GetMapping("/student/{studentId}/summary")
+    public ResponseEntity<Map<String, Object>> getStudentPresenceSummary(@PathVariable Long studentId) {
+        List<Presence> allPresences = presenceRepository.findAll()
+                .stream()
+                .filter(p -> p.getStudent().getId() == studentId)
+                .collect(Collectors.toList());
+
+        long totalClasses = allPresences.size();
+        long presences = allPresences.stream().filter(p -> "Presence".equalsIgnoreCase(p.getType())).count();
+        long absences = allPresences.stream().filter(p -> "Absence".equalsIgnoreCase(p.getType())).count();
+
+        List<Map<String, Object>> history = allPresences.stream()
+                .filter(p -> "Absence".equalsIgnoreCase(p.getType()))
+                .map(p -> Map.<String, Object>of(
+                    "id", p.getId(),
+                    "date", p.getDate().toString(),
+                    "subjectName", p.getSubject().getLesson().getName() 
+                ))
+                .collect(Collectors.toList());
+
+        Map<String, Object> stats = Map.of(
+            "totalClasses", totalClasses,
+            "presences", presences,
+            "absences", absences
+        );
+
+        return ResponseEntity.ok(Map.of(
+            "stats", stats,
+            "history", history
+        ));
     }
 
     @GetMapping("/{id}")
