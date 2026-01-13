@@ -2,17 +2,22 @@ package pap_project.dziennikElektroniczny.controller;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
+import jakarta.transaction.Transactional;
 import java.util.List;
 import pap_project.dziennikElektroniczny.entity.Admin;
+import pap_project.dziennikElektroniczny.entity.User;
 import pap_project.dziennikElektroniczny.repository.AdminRepository;
+import pap_project.dziennikElektroniczny.repository.UserRepository;
 
 @RestController
 @RequestMapping("/api/admins")
 public class AdminController {
     private final AdminRepository adminRepository;
+    private final UserRepository userRepository;
 
-    public AdminController(AdminRepository adminRepository) {
+    public AdminController(AdminRepository adminRepository, UserRepository userRepository) {
         this.adminRepository = adminRepository;
+        this.userRepository = userRepository;
     }
 
     @GetMapping
@@ -44,12 +49,17 @@ public class AdminController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteGrade(@PathVariable Long id) {
+    @Transactional
+    public ResponseEntity<Void> deleteAdmin(@PathVariable Long id) {
         return adminRepository.findById(id)
-        .map(admin -> {
-            adminRepository.delete(admin);
-            return ResponseEntity.ok().<Void>build();
-        })
-        .orElse(ResponseEntity.notFound().build());
+            .map(admin -> {
+                User userToDelete = admin.getUser();
+                adminRepository.delete(admin);
+                if (userToDelete != null) {
+                    userRepository.delete(userToDelete);
+                }
+                return ResponseEntity.ok().<Void>build();
+            })
+            .orElse(ResponseEntity.notFound().build());
     }
 }
