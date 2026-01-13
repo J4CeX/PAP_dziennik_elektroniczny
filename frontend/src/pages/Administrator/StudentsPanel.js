@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { studentService, teacherService, groupService } from '../../services/api';
+import { studentService, teacherService, groupService, userService } from '../../services/api';
 import StudentsList from '../../components/Administrator/StudentsList';
 
 const StudentsPanel = () => {
@@ -12,6 +12,10 @@ const StudentsPanel = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isStudentModalOpen, setIsStudentModalOpen] = useState(false);
 
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const [selectedUserId, setSelectedUserId] = useState(null);
+  const [newPassword, setNewPassword] = useState('');
+
   const [groupFormData, setGroupFormData] = useState({
     groupNumber: '', groupSign: '', tutorId: '', establishmentDate: '', graduationDate: ''
   });
@@ -23,6 +27,26 @@ const StudentsPanel = () => {
   useEffect(() => {
     loadData();
   }, []);
+
+  const openPasswordModal = (userId) => {
+      setSelectedUserId(userId);
+      setIsPasswordModalOpen(true);
+  };
+
+  const handleChangePassword = async (e) => {
+      e.preventDefault();
+      if (!newPassword) return;
+
+      try {
+          // Wykorzystujemy istniejący serwis userService (pamiętaj o dodaniu go do api.js)
+          await userService.update(selectedUserId, { password: newPassword });
+          alert("Hasło zostało pomyślnie zmienione!");
+          setIsPasswordModalOpen(false);
+          setNewPassword('');
+      } catch (err) {
+          alert("Błąd podczas zmiany hasła.");
+      }
+  };
 
   const generateLoginPreview = (name, surname) => {
       if (!name || !surname) return "";
@@ -132,7 +156,7 @@ const StudentsPanel = () => {
 
       {error && <p style={{color: 'red'}}>{error}</p>}
       
-      <StudentsList groups={groups} onDelete={handleDeleteStudent} />
+      <StudentsList groups={groups} onDelete={handleDeleteStudent} onPasswordClick={openPasswordModal} />
 
       {isModalOpen && (
         <div style={styles.modalOverlay}>
@@ -205,6 +229,28 @@ const StudentsPanel = () => {
               <div style={styles.modalActions}>
                 <button type="button" onClick={() => setIsStudentModalOpen(false)} style={styles.cancelBtn}>Anuluj</button>
                 <button type="submit" style={{...styles.saveBtn, backgroundColor: '#28a745'}}>Dodaj Ucznia</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {isPasswordModalOpen && (
+        <div style={styles.modalOverlay}>
+          <div style={styles.modalContent}>
+            <h3>Zmień hasło ucznia</h3>
+            <form onSubmit={handleChangePassword} style={styles.form}>
+              <input 
+                type="password" 
+                placeholder="Wpisz nowe hasło" 
+                required 
+                value={newPassword} 
+                onChange={e => setNewPassword(e.target.value)}
+                style={styles.input}
+                autoFocus
+              />
+              <div style={styles.modalActions}>
+                <button type="button" onClick={() => setIsPasswordModalOpen(false)} style={styles.cancelBtn}>Anuluj</button>
+                <button type="submit" style={{...styles.saveBtn, backgroundColor: '#ffc107', color: '#000'}}>Zaktualizuj hasło</button>
               </div>
             </form>
           </div>

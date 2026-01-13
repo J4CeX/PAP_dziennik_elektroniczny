@@ -53,16 +53,18 @@ public class UserController {
     public ResponseEntity<?> updateUser(@PathVariable Long id, @RequestBody User userDetails) {
         return userRepository.findById(id)
             .map(existingUser -> {
-                List<String> allowedRoles = List.of("Admin", "Teacher", "Parent", "Student");
-                if (userDetails.getRole() != null && !allowedRoles.contains(userDetails.getRole())) {
-                    return ResponseEntity.badRequest().body("Invalid role");
+                // Jeśli e-mail przyszedł w żądaniu, zaktualizuj go
+                if (userDetails.getEmail() != null) {
+                    existingUser.setEmail(userDetails.getEmail());
                 }
-
-                existingUser.setEmail(userDetails.getEmail());
+                // Jeśli hasło przyszło, zahashuj je i zapisz
                 if (userDetails.getPassword() != null && !userDetails.getPassword().isEmpty()) {
                     existingUser.setPassword(passwordEncoder.encode(userDetails.getPassword()));
                 }
-                existingUser.setRole(userDetails.getRole());
+                // Jeśli rola przyszła, zaktualizuj ją
+                if (userDetails.getRole() != null) {
+                    existingUser.setRole(userDetails.getRole());
+                }
 
                 return ResponseEntity.ok((Object) userRepository.save(existingUser));
             })

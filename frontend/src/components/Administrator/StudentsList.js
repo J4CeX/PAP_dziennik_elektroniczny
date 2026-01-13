@@ -5,7 +5,7 @@ const getField = (obj, ...keys) => {
   return '';
 };
 
-const StudentsList = ({ groups, onDelete }) => {
+const StudentsList = ({ groups, onDelete, onPasswordClick }) => {
   return (
     <div>
       {groups.map(({ className, tutor, students }) => (
@@ -23,27 +23,49 @@ const StudentsList = ({ groups, onDelete }) => {
                     <th style={styles.th}>ID</th>
                     <th style={styles.th}>Imię</th>
                     <th style={styles.th}>Nazwisko</th>
-                    <th style={styles.th}>Data urodzenia</th>
-                    <th style={styles.th}>Akcje</th> 
+                    <th style={styles.th}>Email (Login)</th> {/* NOWA KOLUMNA */}
+                    <th style={{...styles.th, textAlign: 'right'}}>Akcje</th> 
                   </tr>
                 </thead>
                 <tbody>
-                  {students.map((s) => (
-                    <tr key={getField(s, 'id', 'studentId', 'student_id')} style={styles.tr}>
-                      <td style={styles.td}>{getField(s, 'id', 'studentId', 'student_id')}</td>
-                      <td style={styles.td}>{getField(s, 'firstName', 'first_name', 'name')}</td>
-                      <td style={styles.td}>{getField(s, 'lastName', 'last_name', 'surname')}</td>
-                      <td style={styles.td}>{getField(s, 'birthDate', 'dateOfBirth', 'date_of_birth') || '-'}</td>
-                      <td style={styles.td}>
-                        <button 
-                          onClick={() => onDelete(getField(s, 'id', 'studentId', 'student_id'))}
-                          style={styles.deleteBtn}
-                        >
-                          Usuń
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                  {students.map((s) => {
+                    const studentId = getField(s, 'id', 'studentId', 'student_id');
+                    const userId = s.user?.id; // Pobieramy ID z relacji User
+
+                    return (
+                      <tr key={studentId} style={styles.tr}>
+                        <td style={styles.td}>{studentId}</td>
+                        <td style={styles.td}>{getField(s, 'firstName', 'first_name', 'name')}</td>
+                        <td style={styles.td}>{getField(s, 'lastName', 'last_name', 'surname')}</td>
+                        
+                        {/* WYŚWIETLANIE EMAILA */}
+                        <td style={{...styles.td, color: '#007bff', fontWeight: '500'}}>
+                          {s.user?.email || <span style={{color: '#ccc'}}>Brak konta</span>}
+                        </td>
+
+                        <td style={{...styles.td, textAlign: 'right'}}>
+                          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                            {/* PRZYCISK ZMIANY HASŁA */}
+                            <button 
+                              onClick={() => onPasswordClick(userId)}
+                              style={styles.passwordBtn}
+                              title="Zmień hasło"
+                              disabled={!userId} // Wyłączone, jeśli uczeń nie ma Usera
+                            >
+                              🔑
+                            </button>
+
+                            <button 
+                              onClick={() => onDelete(studentId)}
+                              style={styles.deleteBtn}
+                            >
+                              Usuń
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             ) : (
@@ -80,6 +102,16 @@ const styles = {
   tr: { borderBottom: '1px solid #f0f0f0' },
   td: { padding: '12px 8px', color: '#444' },
   emptyMessage: { color: '#999', fontStyle: 'italic', padding: '10px 0' },
+  passwordBtn: {
+    padding: '4px 8px',
+    backgroundColor: '#ffc107',
+    color: '#000',
+    border: 'none',
+    borderRadius: '4px',
+    cursor: 'pointer',
+    fontSize: '0.9rem',
+    opacity: (props) => props.disabled ? 0.5 : 1
+  },
   deleteBtn: {
     padding: '4px 8px',
     backgroundColor: '#ff4d4f',

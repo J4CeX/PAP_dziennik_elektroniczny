@@ -67,4 +67,8 @@ export const attendanceService = {
     getByStudentId: (studentId) => api.get(`/presence/student/${studentId}/summary`)
 }
 
+export const userService = {
+    update: (id, data) => api.put(`/users/${id}`, data),
+};
+
 export default api;
