@@ -52,12 +52,10 @@ public class SubjectController {
     @Transactional
     public ResponseEntity<?> createSubject(@RequestBody Map<String, Object> payload) {
         try {
-            // Logowanie dla debugowania - zobaczysz w konsoli co przyszło z frontendu
             System.out.println("Otrzymany payload: " + payload);
 
             Subject subject = new Subject();
             
-            // Bezpieczne pobieranie ID z obiektów zagnieżdżonych
             Map<String, Object> lessonMap = (Map<String, Object>) payload.get("lesson");
             Map<String, Object> teacherMap = (Map<String, Object>) payload.get("teacher");
             Map<String, Object> groupMap = (Map<String, Object>) payload.get("group");
@@ -70,7 +68,6 @@ public class SubjectController {
             Long teacherId = Long.valueOf(teacherMap.get("id").toString());
             Long groupId = Long.valueOf(groupMap.get("id").toString());
 
-            // Bezpieczne pobieranie pól tekstowych i czasu
             if (payload.get("startTime") == null || payload.get("endTime") == null) {
                 return ResponseEntity.badRequest().body("Błąd: Brak godziny startu lub końca.");
             }
@@ -88,7 +85,6 @@ public class SubjectController {
             subject.setEndTime(LocalTime.parse(payload.get("endTime").toString()));
             subject.setDayOfWeek(payload.get("dayOfWeek").toString());
             
-            // Obsługa pokoju - jeśli null, ustawiamy "Sala ?"
             Object roomObj = payload.get("room");
             subject.setRoom(roomObj != null ? roomObj.toString() : "Sala ?");
 
@@ -98,7 +94,7 @@ public class SubjectController {
 
             return ResponseEntity.ok(subjectRepository.save(subject));
         } catch (Exception e) {
-            e.printStackTrace(); // To wypisze dokładny błąd w konsoli IntelliJ/Eclipse
+            e.printStackTrace(); 
             return ResponseEntity.badRequest().body("Błąd serwera: " + e.getMessage());
         }
     }

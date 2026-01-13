@@ -68,6 +68,7 @@ export const attendanceService = {
 }
 
 export const userService = {
+    login: (credentials) => api.post('/users/login', credentials),
     update: (id, data) => api.put(`/users/${id}`, data),
 };
 

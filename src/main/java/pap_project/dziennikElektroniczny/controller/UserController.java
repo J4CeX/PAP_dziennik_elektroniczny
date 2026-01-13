@@ -3,19 +3,33 @@ package pap_project.dziennikElektroniczny.controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
-import java.util.List;
 import pap_project.dziennikElektroniczny.entity.User;
+import pap_project.dziennikElektroniczny.entity.Student;
+import pap_project.dziennikElektroniczny.entity.Teacher;
 import pap_project.dziennikElektroniczny.repository.UserRepository;
+import pap_project.dziennikElektroniczny.repository.StudentRepository;
+import pap_project.dziennikElektroniczny.repository.TeacherRepository;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/users")
+@CrossOrigin(origins = "http://localhost:3000")
 public class UserController {
     private final UserRepository userRepository;
+    private final StudentRepository studentRepository;
+    private final TeacherRepository teacherRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UserController(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserController(UserRepository userRepository, 
+                          StudentRepository studentRepository, 
+                          TeacherRepository teacherRepository, 
+                          PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.studentRepository = studentRepository;
+        this.teacherRepository = teacherRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -53,15 +67,12 @@ public class UserController {
     public ResponseEntity<?> updateUser(@PathVariable Long id, @RequestBody User userDetails) {
         return userRepository.findById(id)
             .map(existingUser -> {
-                // Jeśli e-mail przyszedł w żądaniu, zaktualizuj go
                 if (userDetails.getEmail() != null) {
                     existingUser.setEmail(userDetails.getEmail());
                 }
-                // Jeśli hasło przyszło, zahashuj je i zapisz
                 if (userDetails.getPassword() != null && !userDetails.getPassword().isEmpty()) {
                     existingUser.setPassword(passwordEncoder.encode(userDetails.getPassword()));
                 }
-                // Jeśli rola przyszła, zaktualizuj ją
                 if (userDetails.getRole() != null) {
                     existingUser.setRole(userDetails.getRole());
                 }
@@ -76,13 +87,33 @@ public class UserController {
         return userRepository.findByEmail(loginDetails.getEmail())
             .map(user -> {
                 if (passwordEncoder.matches(loginDetails.getPassword(), user.getPassword())) {
-                    return ResponseEntity.ok("Login successful! Role: " + user.getRole());
+                    
+                    Map<String, Object> response = new HashMap<>();
+                    response.put("email", user.getEmail());
+                    response.put("role", user.getRole());
+                    response.put("userId", user.getId());
+
+                    if ("Student".equalsIgnoreCase(user.getRole())) {
+                        studentRepository.findByUserId(user.getId()).ifPresent(s -> {
+                            response.put("personId", s.getId());
+                            if (s.getGroup() != null) {
+                                response.put("groupId", s.getGroup().getId());
+                            }
+                        });
+                    } else if ("Teacher".equalsIgnoreCase(user.getRole())) {
+                        teacherRepository.findByUserId(user.getId()).ifPresent(t -> {
+                            response.put("personId", t.getId());
+                        });
+                    }
+
+                    return ResponseEntity.ok(response);
                 } else {
                     return ResponseEntity.status(401).body("Invalid email or password");
                 }
             })
             .orElse(ResponseEntity.status(401).body("Invalid email or password"));
     }
+
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
