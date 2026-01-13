@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS users (
     user_id SERIAL NOT NULL CONSTRAINT pk_users PRIMARY KEY,
-    username TEXT NOT NULL UNIQUE,
+    email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL,
     CONSTRAINT chk_role CHECK (role IN ('Admin', 'Teacher', 'Parent', 'Student'))
