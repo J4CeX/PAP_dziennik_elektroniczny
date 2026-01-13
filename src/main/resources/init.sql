@@ -107,10 +107,10 @@ CREATE TABLE IF NOT EXISTS grades (
 CREATE TABLE IF NOT EXISTS tests (
     test_id SERIAL NOT NULL CONSTRAINT pk_tests PRIMARY KEY,
     name TEXT NOT NULL,
-    subject_id INTEGER NOT NULL,
+    lesson_id INTEGER NOT NULL,
     group_id INTEGER NOT NULL,
     test_date DATE NOT NULL,
-    CONSTRAINT fk_tests_subject FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ) ON DELETE CASCADE,
+    CONSTRAINT fk_tests_lesson FOREIGN KEY ( lesson_id ) REFERENCES lessons ( lesson_id ) ON DELETE CASCADE,
     CONSTRAINT fk_tests_group FOREIGN KEY ( group_id ) REFERENCES groups ( group_id )
 );
 

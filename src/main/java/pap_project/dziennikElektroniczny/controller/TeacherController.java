@@ -33,36 +33,44 @@ public class TeacherController {
 
     @GetMapping("/{id}/subjects")
     public ResponseEntity<List<Map<String, Object>>> getTeacherSubjects(@PathVariable Long id) {
-        List<Subject> subjects = subjectRepository.findByTeacherId(id);
-        Map<Long, Map<String, Object>> grouped = new HashMap<>();
+        try {
+            List<Subject> subjects = subjectRepository.findByTeacherId(id);
+            Map<Long, Map<String, Object>> grouped = new HashMap<>();
 
-        for (Subject s : subjects) {
-            Long lessonId = s.getLesson().getId();
-            // String lessonName = s.getLesson().getName();
+            for (Subject s : subjects) {
+                // Zabezpieczenie przed nullami
+                if (s.getLesson() == null || s.getGroup() == null) continue;
 
-            // Map<String, Object> lessonData = grouped.computeIfAbsent(lessonId, k -> {
-            //     Map<String, Object> newLesson = new HashMap<>();
-            //     newLesson.put("id", lessonId);
-            //     newLesson.put("name", lessonName);
-            //     newLesson.put("classes", new ArrayList<Map<String, Object>>());
-            //     return newLesson;
-            // });
-            @SuppressWarnings("unchecked")
-            List<Map<String, Object>> classes = (List<Map<String, Object>>) grouped.get(lessonId).get("classes");
-            
-            boolean classExists = classes.stream().anyMatch(c -> c.get("id").equals(s.getGroup().getId()));
-            
-            if (!classExists) {
-                classes.add(Map.of(
-                    "id", s.getGroup().getId(),
-                    "sign", s.getGroup().getGroupSign(),
-                    "number", s.getGroup().getGroupNumber(),
-                    "lessonId", lessonId,
-                    "subjectId", s.getId()
-                ));
+                Long lessonId = s.getLesson().getId();
+                String lessonName = s.getLesson().getName();
+
+                if (!grouped.containsKey(lessonId)) {
+                    Map<String, Object> lessonMap = new HashMap<>();
+                    lessonMap.put("id", lessonId);
+                    lessonMap.put("name", lessonName);
+                    lessonMap.put("classes", new ArrayList<Map<String, Object>>());
+                    grouped.put(lessonId, lessonMap);
+                }
+
+                List<Map<String, Object>> classes = (List<Map<String, Object>>) grouped.get(lessonId).get("classes");
+                
+                boolean classExists = classes.stream().anyMatch(c -> c.get("id").equals(s.getGroup().getId()));
+                
+                if (!classExists) {
+                    Map<String, Object> classMap = new HashMap<>();
+                    classMap.put("id", s.getGroup().getId());
+                    classMap.put("sign", s.getGroup().getGroupSign());
+                    classMap.put("number", s.getGroup().getGroupNumber());
+                    classMap.put("lessonId", lessonId);
+                    classMap.put("subjectId", s.getId());
+                    classes.add(classMap);
+                }
             }
+            return ResponseEntity.ok(new ArrayList<>(grouped.values()));
+        } catch (Exception e) {
+            e.printStackTrace(); // To wypisze DOKŁADNY błąd w konsoli IntelliJ/Eclipse
+            return ResponseEntity.internalServerError().build();
         }
-        return ResponseEntity.ok(new ArrayList<>(grouped.values()));
     }
 
     @GetMapping
