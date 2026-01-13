@@ -25,6 +25,6 @@ public class Presence {
     @Column(name = "type")
     private String type;
 
-    @Column(name = "presence_date", nullable = false)
+    @Column(name = "date", nullable = false)
     private LocalDate date;
 }

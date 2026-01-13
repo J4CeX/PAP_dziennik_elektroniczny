@@ -21,114 +21,127 @@ public class StudentController {
     private final GradeRepository gradeRepository;
     private final RemarkRepository remarkRepository;
 
-        public StudentController(StudentRepository studentRepository, GradeRepository gradeRepository, RemarkRepository remarkRepository) {
-            this.studentRepository = studentRepository;
-            this.gradeRepository = gradeRepository;
-            this.remarkRepository = remarkRepository;
-        }
+    public StudentController(StudentRepository studentRepository, GradeRepository gradeRepository, RemarkRepository remarkRepository) {
+        this.studentRepository = studentRepository;
+        this.gradeRepository = gradeRepository;
+        this.remarkRepository = remarkRepository;
+    }
 
-        @GetMapping("/{studentId}/grades")
-        public ResponseEntity<Map<String, Object>> getStudentGrades(@PathVariable Long studentId) {
-            List<Grade> grades = gradeRepository.findByStudentId(studentId);
-            Map<String, List<Map<String, Object>>> groupedBySubject = grades.stream().collect(Collectors.groupingBy(
-                g -> g.getSubject().getLesson().getName(),
-                Collectors.mapping(g -> Map.of(
+    @GetMapping("/{studentId}/grades")
+    public ResponseEntity<Map<String, Object>> getStudentGrades(@PathVariable Long studentId) {
+        List<Grade> grades = gradeRepository.findByStudentId(studentId);
+
+        Map<Long, List<Grade>> groupedByLessonId = grades.stream()
+                .collect(Collectors.groupingBy(g -> g.getLesson().getId()));
+
+        List<Map<String, Object>> subjectsList = groupedByLessonId.entrySet().stream().map(entry -> {
+            List<Grade> lessonGrades = entry.getValue();
+            String lessonName = lessonGrades.get(0).getLesson().getName();
+
+            double average = lessonGrades.stream()
+                    .mapToDouble(g -> g.getGrade().doubleValue())
+                    .average()
+                    .orElse(0.0);
+            
+            List<Map<String, Object>> gradesDetails = lessonGrades.stream().map(g -> Map.<String, Object>of(
                     "id", g.getId(),
                     "grade", g.getGrade(),
                     "weight", g.getWeight(),
                     "teacher", g.getTeacher().getName() + " " + g.getTeacher().getSurname()
-                ), Collectors.toList())
-            ));
-            List<Map<String, Object>> subjectsList = groupedBySubject.entrySet().stream().map(entry -> Map.of(
-                "name", entry.getKey(),
-                "grades", entry.getValue(),
-                "average", entry.getValue().stream()
-                                .mapToDouble(g -> ((Number) g.get("grade")).doubleValue())
-                                .average().orElse(0.0)
             )).collect(Collectors.toList());
 
-            return ResponseEntity.ok(Map.of("subjects", subjectsList));
-        }
+            return Map.<String, Object>of(
+                "lessonId", entry.getKey(),
+                "lessonName", lessonName,
+                "grades", gradesDetails,
+                "average", Math.round(average * 100.0) / 100.0
+            );
+        }).collect(Collectors.toList());
 
-        @GetMapping("/group/{groupId}/subject/{subjectId}")
-        public ResponseEntity<List<Map<String, Object>>> getStudentsWithGrades(
-                @PathVariable Long groupId,
-                @PathVariable Long subjectId) {
+        return ResponseEntity.ok(Map.of("subjects", subjectsList));
+    }
 
-            List<Student> students = studentRepository.findByGroupId(groupId);
+    @GetMapping("/group/{groupId}/lesson/{lessonId}")
+    public ResponseEntity<List<Map<String, Object>>> getStudentsWithGradesForLesson(
+            @PathVariable Long groupId,
+            @PathVariable Long lessonId) {
 
-            List<Map<String, Object>> response = students.stream().map(student -> {
-                List<Double> gradesList = gradeRepository.findByStudentIdAndSubjectId(student.getId(), subjectId)
-                        .stream()
-                        .map(g -> g.getGrade().doubleValue())
-                        .collect(Collectors.toList());
-                List<Map<String, Object>> remarksList = remarkRepository.findByStudentId(student.getId())
-                        .stream()
-                        .map(r -> Map.<String, Object>of(
-                            "id", r.getId(),
-                            "type", r.getType(),
-                            "description", r.getDescription(),
-                            "date", r.getDate().toString()
-                        )).collect(Collectors.toList());
-                return Map.<String, Object>of(
-                    "id", student.getId(),
-                    "firstName", student.getName(),
-                    "lastName", student.getSurname(),
-                    "birthDate", student.getBirthDate().toString(),
-                    "grades", gradesList,
-                    "remarks", remarksList
-                );
-            }).collect(Collectors.toList());
+        List<Student> students = studentRepository.findByGroupId(groupId);
 
-            return ResponseEntity.ok(response);
-        }
+        List<Map<String, Object>> response = students.stream().map(student -> {
+            List<Double> gradesList = gradeRepository.findByStudentIdAndLessonId(student.getId(), lessonId)
+                    .stream()
+                    .map(g -> g.getGrade().doubleValue())
+                    .collect(Collectors.toList());
 
-        @GetMapping
-        public List<Student> getAllStudents() {
-            return studentRepository.findAll();
-        }
+            List<Map<String, Object>> remarksList = remarkRepository.findByStudentId(student.getId())
+                    .stream()
+                    .map(r -> Map.<String, Object>of(
+                        "id", r.getId(),
+                        "type", r.getType(),
+                        "description", r.getDescription(),
+                        "date", r.getDate().toString()
+                    )).collect(Collectors.toList());
 
-        @GetMapping("/group/{groupId}")
-        public ResponseEntity<List<Student>> getStudentsByGroup(@PathVariable Long groupId) {
-            List<Student> students = studentRepository.findByGroupId(groupId);
-            return ResponseEntity.ok(students);
-        }
+            return Map.<String, Object>of(
+                "id", student.getId(),
+                "firstName", student.getName(),
+                "lastName", student.getSurname(),
+                "grades", gradesList,
+                "remarks", remarksList
+            );
+        }).collect(Collectors.toList());
 
-        @GetMapping("/{id}")
-        public ResponseEntity<Student> getStudentById(@PathVariable Long id) {
-            return studentRepository.findById(id)
-            .map(ResponseEntity::ok)
-            .orElse(ResponseEntity.notFound().build());
-        }
+        return ResponseEntity.ok(response);
+    }
 
-        @PostMapping
-        public Student createStudent(@RequestBody Student student) {
-            return studentRepository.save(student);
-        }
+    @GetMapping
+    public List<Student> getAllStudents() {
+        return studentRepository.findAll();
+    }
 
-        @PutMapping("/{id}")
-        public ResponseEntity<Student> updateStudent(@PathVariable Long id, @RequestBody Student studentDetails) {
-            return studentRepository.findById(id)
+    @GetMapping("/group/{groupId}")
+    public ResponseEntity<List<Student>> getStudentsByGroup(@PathVariable Long groupId) {
+        List<Student> students = studentRepository.findByGroupId(groupId);
+        return ResponseEntity.ok(students);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Student> getStudentById(@PathVariable Long id) {
+        return studentRepository.findById(id)
+        .map(ResponseEntity::ok)
+        .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    public Student createStudent(@RequestBody Student student) {
+        return studentRepository.save(student);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Student> updateStudent(@PathVariable Long id, @RequestBody Student studentDetails) {
+        return studentRepository.findById(id)
             .map(existingStudent -> {
-                existingStudent.setName(studentDetails.getName());
-                existingStudent.setSurname(studentDetails.getSurname());
-                existingStudent.setGender(studentDetails.getGender());
-                existingStudent.setBirthDate(studentDetails.getBirthDate());
-                existingStudent.setAdmissionDate(studentDetails.getAdmissionDate());
-                existingStudent.setGroup(studentDetails.getGroup());
+                if (studentDetails.getName() != null) existingStudent.setName(studentDetails.getName());
+                if (studentDetails.getSurname() != null) existingStudent.setSurname(studentDetails.getSurname());
+                if (studentDetails.getGender() != null) existingStudent.setGender(studentDetails.getGender());
+                if (studentDetails.getBirthDate() != null) existingStudent.setBirthDate(studentDetails.getBirthDate());
+                if (studentDetails.getAdmissionDate() != null) existingStudent.setAdmissionDate(studentDetails.getAdmissionDate());
+                if (studentDetails.getGroup() != null) existingStudent.setGroup(studentDetails.getGroup());
+
                 return ResponseEntity.ok(studentRepository.save(existingStudent));
             })
             .orElse(ResponseEntity.notFound().build());
-            }
+    }
 
-            @DeleteMapping("/{id}")
-            @Transactional
-            public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
-                return studentRepository.findById(id)
-                .map(student -> {
-                        studentRepository.delete(student);
-                        return ResponseEntity.ok().<Void>build();
-                    })
-                .orElse(ResponseEntity.notFound().build());
-            }
+    @DeleteMapping("/{id}")
+    @Transactional
+    public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
+        return studentRepository.findById(id)
+        .map(student -> {
+                studentRepository.delete(student);
+                return ResponseEntity.ok().<Void>build();
+            })
+        .orElse(ResponseEntity.notFound().build());
+    }
 }

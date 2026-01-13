@@ -8,4 +8,6 @@ import java.util.List;
 @Repository
 public interface StudentRepository extends JpaRepository<Student, Long> {
     List<Student> findByGroupId(Long groupId);
+    List<Student> findBySurnameContainingIgnoreCase(String surname);
+    boolean existsByGroupId(Long groupId);
 }

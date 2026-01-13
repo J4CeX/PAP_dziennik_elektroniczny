@@ -81,4 +81,5 @@ public class TestController {
         public ResponseEntity<List<Test>> getTestsByGroup(@PathVariable Long groupId) {
             return ResponseEntity.ok(testRepository.findByGroupId(groupId));
         }
-}
+    }
+    

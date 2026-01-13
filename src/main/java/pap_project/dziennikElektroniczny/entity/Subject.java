@@ -34,4 +34,7 @@ public class Subject {
 
     @Column(name = "day_of_week", nullable = false)
     private String dayOfWeek;
+
+    @Column(name = "room")
+    private String room;
 }
