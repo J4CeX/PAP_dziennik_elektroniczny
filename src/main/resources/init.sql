@@ -101,8 +101,6 @@ CREATE TABLE IF NOT EXISTS remarks (
     remark_id SERIAL NOT NULL CONSTRAINT pk_remarks PRIMARY KEY,
     student_id INTEGER NOT NULL,
     teacher_id INTEGER NOT NULL,
-    subject_id INTEGER,
-    type TEXT NOT NULL,
     subject_id INTEGER NOT NULL,
     type TEXT NOT NULL,
     description TEXT NOT NULL,
