@@ -29,22 +29,29 @@ const TeacherStudentsView = () => {
   const [attendanceDate, setAttendanceDate] = useState(new Date().toISOString().split('T')[0]);
 
   const handleSaveAttendance = async () => {
-      const payload = students.map(s => ({
-          studentId: s.id,
-          subjectId: selectedClass.subjectId,
-          date: attendanceDate,
-          type: attendanceData[s.id] ? 'Presence' : 'Absence'
-      }));
+    const subjectId = selectedClass?.subjectId; // Teraz to zadziała!
+    
+    if (!subjectId) {
+        alert("Błąd: Brak ID lekcji z planu.");
+        return;
+    }
 
-      try {
-          await attendanceService.saveBatch(payload);
-          alert("Lista obecności została zapisana!");
-          setIsAttendanceMode(false);
-          setAttendanceData({});
-      } catch (err) {
-          alert("Błąd zapisu obecności");
-      }
-  };
+    const payload = students.map(s => ({
+        studentId: s.id,
+        subjectId: subjectId,
+        date: attendanceDate,
+        type: attendanceData[s.id] ? 'Presence' : 'Absence'
+    }));
+
+    try {
+        await attendanceService.saveBatch(payload);
+        alert("Obecność została zapisana!");
+        setIsAttendanceMode(false);
+    } catch (err) {
+        console.error("Szczegóły błędu:", err.response?.data);
+        alert("Błąd serwera przy zapisie obecności.");
+    }
+};
 
   useEffect(() => {
     teacherService.getSubjects(user.id)
@@ -53,13 +60,14 @@ const TeacherStudentsView = () => {
   }, [user.id]);
 
   const handleClassClick = (cls, subjectName) => {
-    setSelectedClass({ ...cls, subjectName }); 
-    setIsEditMode(false);
-    
-    studentService.getWithGrades(cls.id, cls.lessonId)
-        .then(response => setStudents(response.data))
-        .catch(err => console.error("Błąd:", err));
-};
+      setSelectedClass({ ...cls, subjectName }); 
+      setIsEditMode(false);
+      console.log("Id subjectu po kliknięciu klasy:", cls.subjectId);
+      
+      studentService.getWithGrades(cls.id, cls.lessonId)
+          .then(response => setStudents(response.data))
+          .catch(err => console.error("Błąd:", err));
+  };
 
     const handleSaveTest = async (e) => {
         e.preventDefault();

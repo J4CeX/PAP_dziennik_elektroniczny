@@ -45,7 +45,8 @@ public class TeacherController {
                     "id", s.getGroup().getId(),
                     "sign", s.getGroup().getGroupSign(),
                     "number", s.getGroup().getGroupNumber(),
-                    "lessonId", lessonId
+                    "lessonId", lessonId,
+                    "subjectId", s.getId()
                 ));
             }
         }
