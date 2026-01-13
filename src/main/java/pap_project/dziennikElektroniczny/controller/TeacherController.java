@@ -29,6 +29,7 @@ public class TeacherController {
         for (Subject s : subjects) {
             Long lessonId = s.getLesson().getId();
             String lessonName = s.getLesson().getName();
+
             grouped.putIfAbsent(lessonId, new HashMap<>(Map.of(
                 "id", lessonId,
                 "name", lessonName,
@@ -39,11 +40,28 @@ public class TeacherController {
             classes.add(Map.of(
                 "id", s.getGroup().getId(),
                 "sign", s.getGroup().getGroupSign(),
-                "number", s.getGroup().getGroupNumber(),
-                "subjectId", s.getId()
+                "number", s.getGroup().getGroupNumber()
             ));
         }
+
         return ResponseEntity.ok(new ArrayList<>(grouped.values()));
+    }
+
+    @GetMapping
+    public List<Teacher> getAllteachers() {
+        return teacherRepository.findAll();
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Teacher> getTeacherById(@PathVariable Long id) {
+        return teacherRepository.findById(id)
+        .map(ResponseEntity::ok)
+        .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    public Teacher createTeacher(@RequestBody Teacher teacher) {
+        return teacherRepository.save(teacher);
     }
 
     @PutMapping("/{id}")

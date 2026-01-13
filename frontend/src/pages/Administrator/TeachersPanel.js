@@ -34,14 +34,18 @@ const TeachersPanel = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await teacherService.create(formData);
+      console.log("Wysyłane dane:", formData); // Dodaj to dla testu
+      const response = await teacherService.create(formData);
+      console.log("Odpowiedź serwera:", response.data);
+      
       setIsModalOpen(false);
-      setFormData({ name: '', surname: '', gender: 'Male', birthDate: '', degree: '' });
+      setFormData({ name: '', surname: '', gender: 'Female', birthDate: '', degree: '' });
       loadTeachers(); 
       alert("Nauczyciel został dodany pomyślnie!");
     } catch (err) {
-      console.error("Błąd dodawania nauczyciela:", err);
-      alert("Wystąpił błąd przy zapisie.");
+      // Wyświetli dokładniejszy komunikat o błędzie w konsoli F12
+      console.error("Błąd dodawania nauczyciela:", err.response?.data || err.message);
+      alert("Wystąpił błąd przy zapisie danych.");
     }
   };
 
