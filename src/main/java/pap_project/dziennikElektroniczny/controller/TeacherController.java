@@ -1,9 +1,14 @@
 package pap_project.dziennikElektroniczny.controller;
 
 import org.springframework.web.bind.annotation.*;
+
+import jakarta.transaction.Transactional;
+
 import org.springframework.http.ResponseEntity;
 
 import pap_project.dziennikElektroniczny.entity.Teacher;
+import pap_project.dziennikElektroniczny.entity.User;
+import pap_project.dziennikElektroniczny.repository.UserRepository;
 import pap_project.dziennikElektroniczny.repository.TeacherRepository;
 import pap_project.dziennikElektroniczny.repository.SubjectRepository;
 import java.util.*;
@@ -15,10 +20,12 @@ import pap_project.dziennikElektroniczny.entity.Subject;
 public class TeacherController {
     private final TeacherRepository teacherRepository;
     private final SubjectRepository subjectRepository;
+    private final UserRepository userRepository;
 
-    public TeacherController(TeacherRepository teacherRepository, SubjectRepository subjectRepository) {
+    public TeacherController(TeacherRepository teacherRepository, SubjectRepository subjectRepository, UserRepository userRepository) {
         this.teacherRepository = teacherRepository;
         this.subjectRepository = subjectRepository;
+        this.userRepository = userRepository;
     }
 
     @GetMapping("/{id}/subjects")
@@ -28,14 +35,16 @@ public class TeacherController {
 
         for (Subject s : subjects) {
             Long lessonId = s.getLesson().getId();
-            String lessonName = s.getLesson().getName();
+            // String lessonName = s.getLesson().getName();
 
-            grouped.putIfAbsent(lessonId, new HashMap<>(Map.of(
-                "id", lessonId,
-                "name", lessonName,
-                "classes", new ArrayList<Map<String, Object>>()
-            )));
-
+            // Map<String, Object> lessonData = grouped.computeIfAbsent(lessonId, k -> {
+            //     Map<String, Object> newLesson = new HashMap<>();
+            //     newLesson.put("id", lessonId);
+            //     newLesson.put("name", lessonName);
+            //     newLesson.put("classes", new ArrayList<Map<String, Object>>());
+            //     return newLesson;
+            // });
+            @SuppressWarnings("unchecked")
             List<Map<String, Object>> classes = (List<Map<String, Object>>) grouped.get(lessonId).get("classes");
             
             boolean classExists = classes.stream().anyMatch(c -> c.get("id").equals(s.getGroup().getId()));
@@ -85,10 +94,15 @@ public class TeacherController {
         }
 
     @DeleteMapping("/{id}")
+    @Transactional
     public ResponseEntity<Void> deleteTeacher(@PathVariable Long id) {
         return teacherRepository.findById(id)
         .map(teacher -> {
+            User userToDelete = teacher.getUser();
             teacherRepository.delete(teacher);
+            if (userToDelete != null) {
+                userRepository.delete(userToDelete);
+            }
             return ResponseEntity.ok().<Void>build();
         })
         .orElse(ResponseEntity.notFound().build());

@@ -38,11 +38,10 @@ public class PresenceController {
                 java.time.LocalDate date = java.time.LocalDate.parse(data.get("date").toString());
                 String type = data.get("type").toString();
 
-                // ŁATKA: Szukamy czy taki rekord już istnieje, żeby go zaktualizować (Upsert)
                 Presence presence = presenceRepository.findByStudentIdAndSubjectIdAndDate(studentId, subjectId, date)
                         .orElse(new Presence());
 
-                if (presence.getId() == 0) { // Jeśli nowy rekord, ustawiamy powiązania
+                if (presence.getId() == 0) {
                     presence.setStudent(studentRepository.findById(studentId)
                         .orElseThrow(() -> new RuntimeException("Nie znaleziono studenta " + studentId)));
                     presence.setSubject(subjectRepository.findById(subjectId)
@@ -50,7 +49,7 @@ public class PresenceController {
                     presence.setDate(date);
                 }
 
-                presence.setType(type); // Aktualizujemy tylko typ (np. Absence -> Presence)
+                presence.setType(type);
                 presencesToSave.add(presence);
             }
 

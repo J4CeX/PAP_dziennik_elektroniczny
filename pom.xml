@@ -8,7 +8,7 @@
   </parent>
 
   <groupId>pap_project.dziennikElektroniczny</groupId>
-  <artifactId>DziennikElektroniczny</artifactId>  
+  <artifactId>DziennikElektroniczny</artifactId>
   <version>0.0.1-SNAPSHOT</version>
   <name>Dziennik Elektroniczny</name>
   <description>PAP Project - Dziennik Elektroniczny</description>
@@ -44,7 +44,7 @@
         <scope>test</scope>
       </dependency>-->
       <dependency>
-        <!--Build web, including RESTful, applications using Spring MVC. 
+        <!--Build web, including RESTful, applications using Spring MVC.
         Uses Apache Tomcat as the default embedded container.-->
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-webmvc</artifactId>
@@ -54,8 +54,8 @@
         <artifactId>spring-boot-starter-webmvc-test</artifactId>
         <scope>test</scope>
       </dependency>
-      <!--Provides a fast in-memory database that supports JDBC API and R2DBC access, 
-      with a small (2mb) footprint. Supports embedded and server modes 
+      <!--Provides a fast in-memory database that supports JDBC API and R2DBC access,
+      with a small (2mb) footprint. Supports embedded and server modes
       as well as a browser based console application.-->
       <dependency>
         <!--Java annotation library which helps to reduce boilerplate code.-->
@@ -72,6 +72,15 @@
       <groupId>org.postgresql</groupId>
       <artifactId>postgresql</artifactId>
       <scope>runtime</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.security</groupId>
+        <artifactId>spring-security-test</artifactId>
+        <scope>test</scope>
     </dependency>
   </dependencies>
 
@@ -104,5 +113,5 @@
       </plugin>
     </plugins>
 </build>
-  
+
 </project>

@@ -6,9 +6,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import pap_project.dziennikElektroniczny.entity.Grade;
 import pap_project.dziennikElektroniczny.entity.Student;
+import pap_project.dziennikElektroniczny.entity.User;
 import pap_project.dziennikElektroniczny.repository.StudentRepository;
 import pap_project.dziennikElektroniczny.repository.GradeRepository;
 import pap_project.dziennikElektroniczny.repository.RemarkRepository;
+import pap_project.dziennikElektroniczny.repository.UserRepository;
 
 import java.util.List;
 import java.util.Map;
@@ -20,16 +22,22 @@ public class StudentController {
     private final StudentRepository studentRepository;
     private final GradeRepository gradeRepository;
     private final RemarkRepository remarkRepository;
+    private final UserRepository userRepository;
 
-    public StudentController(StudentRepository studentRepository, GradeRepository gradeRepository, RemarkRepository remarkRepository) {
+    public StudentController(StudentRepository studentRepository, GradeRepository gradeRepository, RemarkRepository remarkRepository, UserRepository userRepository) {
         this.studentRepository = studentRepository;
         this.gradeRepository = gradeRepository;
         this.remarkRepository = remarkRepository;
+        this.userRepository = userRepository;
     }
 
     @GetMapping("/{studentId}/grades")
     public ResponseEntity<Map<String, Object>> getStudentGrades(@PathVariable Long studentId) {
         List<Grade> grades = gradeRepository.findByStudentId(studentId);
+
+        if (grades.isEmpty()) {
+            return ResponseEntity.ok(Map.of("subjects", List.of(), "message", "No grades found"));
+        }
 
         Map<Long, List<Grade>> groupedByLessonId = grades.stream()
                 .collect(Collectors.groupingBy(g -> g.getLesson().getId()));
@@ -152,9 +160,11 @@ public class StudentController {
     public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
         return studentRepository.findById(id)
         .map(student -> {
-                studentRepository.delete(student);
-                return ResponseEntity.ok().<Void>build();
-            })
+            User userToDelete = student.getUser();
+            studentRepository.delete(student);
+            userRepository.delete(userToDelete);
+            return ResponseEntity.ok().<Void>build();
+        })
         .orElse(ResponseEntity.notFound().build());
     }
 }

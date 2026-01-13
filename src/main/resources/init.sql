@@ -1,17 +1,29 @@
+CREATE TABLE IF NOT EXISTS users (
+    user_id SERIAL NOT NULL CONSTRAINT pk_users PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL,
+    CONSTRAINT chk_role CHECK (role IN ('Admin', 'Teacher', 'Parent', 'Student'))
+);
+
 CREATE TABLE IF NOT EXISTS admins (
     admin_id SERIAL NOT NULL CONSTRAINT pk_admins PRIMARY KEY,
+    user_id INTEGER NOT NULL UNIQUE,
     name TEXT NOT NULL,
-    surname TEXT NOT NULL
+    surname TEXT NOT NULL,
+    CONSTRAINT fk_admins_users FOREIGN KEY ( user_id ) REFERENCES users ( user_id ) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS teachers (
     teacher_id SERIAL NOT NULL CONSTRAINT pk_teachers PRIMARY KEY,
+    user_id INTEGER NOT NULL UNIQUE,
     name TEXT NOT NULL,
     surname TEXT NOT NULL,
     gender TEXT NOT NULL,
     birth_date DATE NOT NULL,
     degree TEXT NOT NULL,
-    CONSTRAINT chk_gender_teachers CHECK (gender = 'Male' OR gender = 'Female')
+    CONSTRAINT chk_gender_teachers CHECK (gender = 'Male' OR gender = 'Female'),
+    CONSTRAINT fk_teachers_users FOREIGN KEY ( user_id ) REFERENCES users ( user_id ) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS groups (
@@ -21,11 +33,13 @@ CREATE TABLE IF NOT EXISTS groups (
     class_tutor_id INTEGER NOT NULL,
     establishment_date DATE NOT NULL,
     graduation_date DATE NOT NULL,
+    CONSTRAINT uq_group_sign_number UNIQUE (group_sign, group_number),
     CONSTRAINT fk_class_tutor FOREIGN KEY ( class_tutor_id ) REFERENCES teachers ( teacher_id )
 );
 
 CREATE TABLE IF NOT EXISTS students (
     student_id SERIAL NOT NULL CONSTRAINT pk_students PRIMARY KEY,
+    user_id INTEGER NOT NULL UNIQUE,
     name TEXT NOT NULL,
     surname TEXT NOT NULL,
     gender TEXT NOT NULL,
@@ -33,16 +47,19 @@ CREATE TABLE IF NOT EXISTS students (
     birth_date DATE NOT NULL,
     admission_date DATE NOT NULL,
     CONSTRAINT fk_students_group FOREIGN KEY ( group_id ) REFERENCES groups ( group_id ),
-    CONSTRAINT chk_gender_students CHECK (gender = 'Male' OR gender = 'Female')
+    CONSTRAINT chk_gender_students CHECK (gender = 'Male' OR gender = 'Female'),
+    CONSTRAINT fk_students_users FOREIGN KEY ( user_id ) REFERENCES users ( user_id ) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS parents (
     parent_id SERIAL NOT NULL CONSTRAINT pk_parents PRIMARY KEY,
+    user_id INTEGER NOT NULL UNIQUE,
     name TEXT NOT NULL,
     surname TEXT NOT NULL,
     gender TEXT NOT NULL,
     birth_date DATE NOT NULL,
-    CONSTRAINT chk_gender_parents CHECK (gender = 'Male' OR gender = 'Female')
+    CONSTRAINT chk_gender_parents CHECK (gender = 'Male' OR gender = 'Female'),
+    CONSTRAINT fk_parents_users FOREIGN KEY ( user_id ) REFERENCES users ( user_id ) ON DELETE CASCADE
 );
 
 CREATE TABLE students_parents (
@@ -119,6 +136,6 @@ CREATE TABLE IF NOT EXISTS presence (
     type TEXT NOT NULL,
     CONSTRAINT fk_presence_subjects FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ) ON DELETE CASCADE,
     CONSTRAINT fk_presence_students FOREIGN KEY ( student_id ) REFERENCES students ( student_id ) ON DELETE CASCADE,
-    CONSTRAINT chk_type_presence CHECK (type = 'Absence' OR type = 'Lateness' OR type = 'Presence'),
+    CONSTRAINT chk_type_presence CHECK (type IN ('Absence', 'Lateness', 'Presence', 'Excused_Absence')),
     CONSTRAINT uq_student_presence_per_lesson UNIQUE ( student_id, subject_id, date )
 );
