@@ -1,17 +1,29 @@
+CREATE TABLE IF NOT EXISTS users (
+    user_id SERIAL NOT NULL CONSTRAINT pk_users PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL,
+    CONSTRAINT chk_role CHECK (role IN ('Admin', 'Teacher', 'Parent', 'Student'))
+);
+
 CREATE TABLE IF NOT EXISTS admins (
     admin_id SERIAL NOT NULL CONSTRAINT pk_admins PRIMARY KEY,
+    user_id INTEGER NOT NULL UNIQUE,
     name TEXT NOT NULL,
-    surname TEXT NOT NULL
+    surname TEXT NOT NULL,
+    CONSTRAINT fk_admins_users FOREIGN KEY ( user_id ) REFERENCES users ( user_id ) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS teachers (
     teacher_id SERIAL NOT NULL CONSTRAINT pk_teachers PRIMARY KEY,
+    user_id INTEGER NOT NULL UNIQUE,
     name TEXT NOT NULL,
     surname TEXT NOT NULL,
     gender TEXT NOT NULL,
     birth_date DATE NOT NULL,
     degree TEXT NOT NULL,
-    CONSTRAINT chk_gender_teachers CHECK (gender = 'Male' OR gender = 'Female')
+    CONSTRAINT chk_gender_teachers CHECK (gender = 'Male' OR gender = 'Female'),
+    CONSTRAINT fk_teachers_users FOREIGN KEY ( user_id ) REFERENCES users ( user_id ) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS groups (
@@ -21,11 +33,13 @@ CREATE TABLE IF NOT EXISTS groups (
     class_tutor_id INTEGER NOT NULL,
     establishment_date DATE NOT NULL,
     graduation_date DATE NOT NULL,
+    CONSTRAINT uq_group_sign_number UNIQUE (group_sign, group_number),
     CONSTRAINT fk_class_tutor FOREIGN KEY ( class_tutor_id ) REFERENCES teachers ( teacher_id )
 );
 
 CREATE TABLE IF NOT EXISTS students (
     student_id SERIAL NOT NULL CONSTRAINT pk_students PRIMARY KEY,
+    user_id INTEGER NOT NULL UNIQUE,
     name TEXT NOT NULL,
     surname TEXT NOT NULL,
     gender TEXT NOT NULL,
@@ -33,23 +47,26 @@ CREATE TABLE IF NOT EXISTS students (
     birth_date DATE NOT NULL,
     admission_date DATE NOT NULL,
     CONSTRAINT fk_students_group FOREIGN KEY ( group_id ) REFERENCES groups ( group_id ),
-    CONSTRAINT chk_gender_students CHECK (gender = 'Male' OR gender = 'Female')
+    CONSTRAINT chk_gender_students CHECK (gender = 'Male' OR gender = 'Female'),
+    CONSTRAINT fk_students_users FOREIGN KEY ( user_id ) REFERENCES users ( user_id ) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS parents (
     parent_id SERIAL NOT NULL CONSTRAINT pk_parents PRIMARY KEY,
+    user_id INTEGER NOT NULL UNIQUE,
     name TEXT NOT NULL,
     surname TEXT NOT NULL,
     gender TEXT NOT NULL,
     birth_date DATE NOT NULL,
-    CONSTRAINT chk_gender_parents CHECK (gender = 'Male' OR gender = 'Female')
+    CONSTRAINT chk_gender_parents CHECK (gender = 'Male' OR gender = 'Female'),
+    CONSTRAINT fk_parents_users FOREIGN KEY ( user_id ) REFERENCES users ( user_id ) ON DELETE CASCADE
 );
 
 CREATE TABLE students_parents (
     sp_id SERIAL NOT NULL CONSTRAINT pk_students_parents PRIMARY KEY,
     parent_id INTEGER NOT NULL,
     student_id INTEGER NOT NULL,
-    CONSTRAINT fk_sp_parent FOREIGN KEY ( parent_id ) REFERENCES parents ( parent_id ),
+    CONSTRAINT fk_sp_parent FOREIGN KEY ( parent_id ) REFERENCES parents ( parent_id ) ON DELETE CASCADE,
     CONSTRAINT fk_sp_student FOREIGN KEY ( student_id ) REFERENCES students ( student_id ) ON DELETE CASCADE,
     CONSTRAINT uq_students_parents UNIQUE (student_id, parent_id)
 );
@@ -67,6 +84,7 @@ CREATE TABLE IF NOT EXISTS subjects (
     start_time TIME NOT NULL,
     end_time TIME NOT NULL,
     day_of_week TEXT NOT NULL,
+    room TEXT NOT NULL,
     CONSTRAINT fk_subjects_lesson FOREIGN KEY ( lesson_id ) REFERENCES lessons ( lesson_id ),
     CONSTRAINT fk_subjects_teacher FOREIGN KEY ( teacher_id ) REFERENCES teachers ( teacher_id ),
     CONSTRAINT fk_subjects_group FOREIGN KEY ( group_id ) REFERENCES groups ( group_id )
@@ -76,12 +94,12 @@ CREATE TABLE IF NOT EXISTS grades (
     grade_id SERIAL NOT NULL CONSTRAINT pk_grades PRIMARY KEY,
     student_id INTEGER NOT NULL,
     teacher_id INTEGER NOT NULL,
-    subject_id INTEGER NOT NULL,
+    lesson_id INTEGER NOT NULL,
     grade NUMERIC(2, 1) NOT NULL,
     weight INTEGER NOT NULL,
     CONSTRAINT fk_grades_student FOREIGN KEY ( student_id ) REFERENCES students ( student_id ) ON DELETE CASCADE,
     CONSTRAINT fk_grades_teacher FOREIGN KEY ( teacher_id ) REFERENCES teachers ( teacher_id ),
-    CONSTRAINT fk_grades_subject FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ),
+    CONSTRAINT fk_grades_lesson FOREIGN KEY ( lesson_id ) REFERENCES lessons ( lesson_id ) ON DELETE CASCADE,
     CONSTRAINT chk_grade CHECK (grade >= 1 AND grade <= 6),
     CONSTRAINT chk_weight CHECK (weight >= 1)
 );
@@ -92,7 +110,7 @@ CREATE TABLE IF NOT EXISTS tests (
     subject_id INTEGER NOT NULL,
     group_id INTEGER NOT NULL,
     test_date DATE NOT NULL,
-    CONSTRAINT fk_tests_subject FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ),
+    CONSTRAINT fk_tests_subject FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ) ON DELETE CASCADE,
     CONSTRAINT fk_tests_group FOREIGN KEY ( group_id ) REFERENCES groups ( group_id )
 );
 
@@ -106,33 +124,18 @@ CREATE TABLE IF NOT EXISTS remarks (
     date DATE NOT NULL,
     CONSTRAINT fk_remarks_student FOREIGN KEY ( student_id ) REFERENCES students ( student_id ) ON DELETE CASCADE,
     CONSTRAINT fk_remarks_teacher FOREIGN KEY ( teacher_id ) REFERENCES teachers ( teacher_id ),
-    CONSTRAINT fk_remarks_subject FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ),
+    CONSTRAINT fk_remarks_subject FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ) ON DELETE CASCADE,
     CONSTRAINT chk_type_remarks CHECK (type = 'Positive' OR type = 'Negative')
-);
-
-CREATE TABLE IF NOT EXISTS addresses (
-    address_id SERIAL NOT NULL CONSTRAINT pk_addresses PRIMARY KEY,
-    city TEXT NOT NULL,
-    city_code TEXT NOT NULL,
-    street TEXT NOT NULL,
-    department_number INTEGER NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS schools (
-    school_id SERIAL NOT NULL CONSTRAINT pk_schools PRIMARY KEY,
-    name TEXT NOT NULL,
-    principal_id INTEGER NOT NULL,
-    address_id INTEGER NOT NULL,
-    CONSTRAINT fk_schools_teachers FOREIGN KEY ( principal_id ) REFERENCES teachers ( teacher_id ),
-    CONSTRAINT fk_schools_addresses FOREIGN KEY ( address_id ) REFERENCES addresses ( address_id )
 );
 
 CREATE TABLE IF NOT EXISTS presence (
     presence_id SERIAL NOT NULL CONSTRAINT pk_presence PRIMARY KEY,
     subject_id INTEGER NOT NULL,
     student_id INTEGER NOT NULL,
+    date Date NOT NULL,
     type TEXT NOT NULL,
-    CONSTRAINT fk_presence_subjects FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ),
+    CONSTRAINT fk_presence_subjects FOREIGN KEY ( subject_id ) REFERENCES subjects ( subject_id ) ON DELETE CASCADE,
     CONSTRAINT fk_presence_students FOREIGN KEY ( student_id ) REFERENCES students ( student_id ) ON DELETE CASCADE,
-    CONSTRAINT chk_type_presence CHECK (type = 'Absence' OR type = 'Lateness' OR type = 'Presence')
+    CONSTRAINT chk_type_presence CHECK (type IN ('Absence', 'Lateness', 'Presence', 'Excused_Absence')),
+    CONSTRAINT uq_student_presence_per_lesson UNIQUE ( student_id, subject_id, date )
 );

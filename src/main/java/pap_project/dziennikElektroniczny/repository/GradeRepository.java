@@ -7,6 +7,6 @@ import java.util.List;
 
 @Repository
 public interface GradeRepository extends JpaRepository<Grade, Long> {
-    List<Grade> findByStudentIdAndSubjectId(Long studentId, Long subjectId);
+    List<Grade> findByStudentIdAndLessonId(Long studentId, Long lessonId);
     List<Grade> findByStudentId(Long studentId);
 }

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import Sidebar from '../../components/Student/Sidebar';
 
 import GradesView from './GradesView';
@@ -19,6 +20,7 @@ const TABS = [
 
 const StudentDashboard = () => {
   const [activeTabId, setActiveTabId] = useState('grades');
+  const { logout } = useAuth();
 
   const getActiveComponent = () => {
     const activeTab = TABS.find(tab => tab.id === activeTabId);
@@ -34,15 +36,37 @@ const StudentDashboard = () => {
         activeTab={activeTabId} 
         onTabChange={setActiveTabId} 
         tabs={TABS} 
+        onLogout={logout}
       />
       <div style={{ flex: 1, padding: '20px', marginLeft: '200px' }}>
-        <h1>Panel Studenta</h1>
+        <div style={styles.headerRow}>
+          <h1>Panel Studenta</h1>
+          <button onClick={logout} style={styles.logoutTopBtn}>Wyloguj się</button>
+        </div>
         {
           ActiveComponent ? <ActiveComponent /> : <p>Wybierz zakładkę.</p>
         }
       </div>
     </div>
   );
+};
+
+const styles = {
+  headerRow: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: '20px'
+  },
+  logoutTopBtn: {
+    padding: '8px 16px',
+    backgroundColor: '#dc3545',
+    color: 'white',
+    border: 'none',
+    borderRadius: '6px',
+    cursor: 'pointer',
+    fontWeight: 'bold'
+  }
 };
 
 export default StudentDashboard;

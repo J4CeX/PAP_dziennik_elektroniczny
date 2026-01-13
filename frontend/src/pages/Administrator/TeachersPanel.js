@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { teacherService } from '../../services/api';
+import { teacherService, userService } from '../../services/api';
 
 const TeachersPanel = () => {
   const [teachers, setTeachers] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const [selectedUserId, setSelectedUserId] = useState(null);
+  const [newPassword, setNewPassword] = useState('');
   
   const [formData, setFormData] = useState({
     name: '',
@@ -17,6 +21,32 @@ const TeachersPanel = () => {
   useEffect(() => {
     loadTeachers();
   }, []);
+
+  const openPasswordModal = (userId) => {
+      setSelectedUserId(userId);
+      setIsPasswordModalOpen(true);
+  };
+
+  const handleChangePassword = async (e) => {
+      e.preventDefault();
+      if (!newPassword) return;
+
+      try {
+          await userService.update(selectedUserId, { password: newPassword });
+          alert("Hasło zostało pomyślnie zmienione!");
+          setIsPasswordModalOpen(false);
+          setNewPassword('');
+      } catch (err) {
+          alert("Błąd podczas zmiany hasła.");
+      }
+  };
+
+  const generateLoginPreview = (name, surname) => {
+      if (!name || !surname) return "";
+      const cleanSurname = surname.substring(0, 7).toLowerCase().replace(/[^a-z]/g, '');
+      const cleanName = name.substring(0, 1).toLowerCase().replace(/[^a-z]/g, '');
+      return `${cleanName}${cleanSurname}@pap.com`;
+  };
 
   const loadTeachers = () => {
     setIsLoading(true);
@@ -34,14 +64,17 @@ const TeachersPanel = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await teacherService.create(formData);
+      console.log("Wysyłane dane:", formData);
+      const response = await teacherService.create(formData);
+      console.log("Odpowiedź serwera:", response.data);
+      
       setIsModalOpen(false);
-      setFormData({ name: '', surname: '', gender: 'Male', birthDate: '', degree: '' });
+      setFormData({ name: '', surname: '', gender: 'Female', birthDate: '', degree: '' });
       loadTeachers(); 
       alert("Nauczyciel został dodany pomyślnie!");
     } catch (err) {
-      console.error("Błąd dodawania nauczyciela:", err);
-      alert("Wystąpił błąd przy zapisie.");
+      console.error("Błąd dodawania nauczyciela:", err.response?.data || err.message);
+      alert("Wystąpił błąd przy zapisie danych.");
     }
   };
 
@@ -62,6 +95,8 @@ const TeachersPanel = () => {
             <th style={styles.th}>Stopień/Tytuł</th>
             <th style={styles.th}>Płeć</th>
             <th style={styles.th}>Data urodzenia</th>
+            <th style={styles.th}>Email</th>
+            <th style={styles.th}>Akcje</th>
           </tr>
         </thead>
         <tbody>
@@ -69,15 +104,23 @@ const TeachersPanel = () => {
             <tr key={t.id} style={styles.tr}>
               <td style={styles.td}>{t.id}</td>
               <td style={styles.td}><strong>{t.name} {t.surname}</strong></td>
-              <td style={styles.td}><span style={styles.degreeBadge}>{t.degree}</span></td>
+              <td style={styles.td}>{t.degree}</td>
               <td style={styles.td}>{t.gender}</td>
               <td style={styles.td}>{t.birthDate}</td>
-            </tr>
+              <td style={styles.td}>{t.user?.email}</td>
+              <td style={styles.td}>
+                  <button 
+                      onClick={() => openPasswordModal(t.user?.id)}
+                      style={{...styles.addBtn, backgroundColor: '#ffc107', color: '#000', fontSize: '0.8rem', padding: '5px 10px'}}
+                  >
+                      🔑 Hasło
+                  </button>
+              </td>
+          </tr>
           ))}
         </tbody>
       </table>
 
-      {/* MODAL FORMULARZA */}
       {isModalOpen && (
         <div style={styles.modalOverlay}>
           <div style={styles.modalContent}>
@@ -93,6 +136,10 @@ const TeachersPanel = () => {
                 value={formData.surname} onChange={e => setFormData({...formData, surname: e.target.value})}
                 style={styles.input}
               />
+              <div style={{...styles.input, backgroundColor: '#f8f9fa', color: '#666', fontSize: '0.9rem', border: '1px dashed #ccc'}}>
+                  <strong>Wygenerowany email: </strong> 
+                  {generateLoginPreview(formData.name, formData.surname)}
+              </div>
               <select 
                 value={formData.gender} onChange={e => setFormData({...formData, gender: e.target.value})}
                 style={styles.input}
@@ -117,6 +164,28 @@ const TeachersPanel = () => {
             </form>
           </div>
         </div>
+      )}
+      {isPasswordModalOpen && (
+          <div style={styles.modalOverlay}>
+              <div style={styles.modalContent}>
+                  <h3>Zmień hasło użytkownika</h3>
+                  <form onSubmit={handleChangePassword} style={styles.form}>
+                      <input 
+                          type="password" 
+                          placeholder="Wpisz nowe hasło" 
+                          required 
+                          value={newPassword} 
+                          onChange={e => setNewPassword(e.target.value)}
+                          style={styles.input}
+                          autoFocus
+                      />
+                      <div style={styles.modalActions}>
+                          <button type="button" onClick={() => setIsPasswordModalOpen(false)} style={styles.cancelBtn}>Anuluj</button>
+                          <button type="submit" style={{...styles.saveBtn, backgroundColor: '#ffc107', color: '#000'}}>Zaktualizuj hasło</button>
+                      </div>
+                  </form>
+              </div>
+          </div>
       )}
     </div>
   );

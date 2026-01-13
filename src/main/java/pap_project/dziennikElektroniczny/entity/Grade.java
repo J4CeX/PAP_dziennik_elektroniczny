@@ -21,8 +21,8 @@ public class Grade {
     private Teacher teacher;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "subject_id", nullable = false)
-    private Subject subject;
+    @JoinColumn(name = "lesson_id", nullable = false)
+    private Lesson lesson;
 
     private Double grade;
     private Long weight;

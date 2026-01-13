@@ -2,6 +2,7 @@ package pap_project.dziennikElektroniczny.controller;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 
 import pap_project.dziennikElektroniczny.entity.Subject;
 import pap_project.dziennikElektroniczny.repository.SubjectRepository;
@@ -12,6 +13,7 @@ import pap_project.dziennikElektroniczny.repository.GroupRepository;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
+
 
 @RestController
 @RequestMapping("/api/subjects")
@@ -47,42 +49,53 @@ public class SubjectController {
     }
 
     @PostMapping
+    @Transactional
     public ResponseEntity<?> createSubject(@RequestBody Map<String, Object> payload) {
         try {
-            LocalTime newStart = LocalTime.parse(payload.get("startTime").toString());
-            LocalTime newEnd = LocalTime.parse(payload.get("endTime").toString());
-            String day = payload.get("dayOfWeek").toString();
-            
-            Long lessonId = Long.valueOf(((Map)payload.get("lesson")).get("id").toString());
-            Long teacherId = Long.valueOf(((Map)payload.get("teacher")).get("id").toString());
-            Long groupId = Long.valueOf(((Map)payload.get("group")).get("id").toString());
-
-            List<Subject> daySubjects = subjectRepository.findByDayOfWeek(day);
-            for (Subject s : daySubjects) {
-                boolean timeOverlap = newStart.isBefore(s.getEndTime()) && newEnd.isAfter(s.getStartTime());
-                if (timeOverlap) {
-                    if (s.getGroup().getId().equals(groupId)) {
-                        return ResponseEntity.badRequest().body("Klasa ma już w tym czasie inne zajęcia!");
-                    }
-                    if (s.getTeacher().getId().equals(teacherId)) {
-                        return ResponseEntity.badRequest().body("Nauczyciel prowadzi już w tym czasie inną lekcję!");
-                    }
-                }
-            }
+            System.out.println("Otrzymany payload: " + payload);
 
             Subject subject = new Subject();
-            subject.setStartTime(newStart);
-            subject.setEndTime(newEnd);
-            subject.setDayOfWeek(day); 
             
+            Map<String, Object> lessonMap = (Map<String, Object>) payload.get("lesson");
+            Map<String, Object> teacherMap = (Map<String, Object>) payload.get("teacher");
+            Map<String, Object> groupMap = (Map<String, Object>) payload.get("group");
+
+            if (lessonMap == null || teacherMap == null || groupMap == null) {
+                return ResponseEntity.badRequest().body("Błąd: Brak danych lekcji, nauczyciela lub grupy w żądaniu.");
+            }
+
+            Long lessonId = Long.valueOf(lessonMap.get("id").toString());
+            Long teacherId = Long.valueOf(teacherMap.get("id").toString());
+            Long groupId = Long.valueOf(groupMap.get("id").toString());
+
+            if (payload.get("startTime") == null || payload.get("endTime") == null) {
+                return ResponseEntity.badRequest().body("Błąd: Brak godziny startu lub końca.");
+            }
+            
+            boolean exists = subjectRepository.existsByGroupIdAndDayOfWeekAndStartTime(
+                groupId, 
+                payload.get("dayOfWeek").toString(), 
+                LocalTime.parse(payload.get("startTime").toString())
+            );
+
+            if (exists) {
+                return ResponseEntity.status(409).body("Taka lekcja już istnieje w planie!");
+            }
+            subject.setStartTime(LocalTime.parse(payload.get("startTime").toString()));
+            subject.setEndTime(LocalTime.parse(payload.get("endTime").toString()));
+            subject.setDayOfWeek(payload.get("dayOfWeek").toString());
+            
+            Object roomObj = payload.get("room");
+            subject.setRoom(roomObj != null ? roomObj.toString() : "Sala ?");
+
             subject.setLesson(lessonRepository.findById(lessonId).orElseThrow());
             subject.setTeacher(teacherRepository.findById(teacherId).orElseThrow());
             subject.setGroup(groupRepository.findById(groupId).orElseThrow());
 
             return ResponseEntity.ok(subjectRepository.save(subject));
-            
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Błąd: " + e.getMessage());
+            e.printStackTrace(); 
+            return ResponseEntity.badRequest().body("Błąd serwera: " + e.getMessage());
         }
     }
 
@@ -99,6 +112,7 @@ public class SubjectController {
     }
 
     @PutMapping("/{id}")
+    @Transactional
     public ResponseEntity<Subject> updateSubject(
             @PathVariable Long id,
             @RequestParam Long lessonId,
@@ -106,28 +120,31 @@ public class SubjectController {
             @RequestParam Long groupId,
             @RequestParam LocalTime startTime,
             @RequestParam LocalTime endTime,
-            @RequestParam String dayOfWeek) {
+            @RequestParam String dayOfWeek,
+            @RequestParam String room) {
 
         return subjectRepository.findById(id)
                 .map(existing -> {
-                    existing.setLesson(lessonRepository.getReferenceById(lessonId));
-                    existing.setTeacher(teacherRepository.getReferenceById(teacherId));
-                    existing.setGroup(groupRepository.getReferenceById(groupId));
+                    existing.setLesson(lessonRepository.findById(lessonId).orElseThrow());
+                    existing.setTeacher(teacherRepository.findById(teacherId).orElseThrow());
+                    existing.setGroup(groupRepository.findById(groupId).orElseThrow());
                     existing.setStartTime(startTime);
                     existing.setEndTime(endTime);
-                    existing.setEndTime(endTime);
+                    existing.setDayOfWeek(dayOfWeek);
+                    existing.setRoom(room);
                     return ResponseEntity.ok(subjectRepository.save(existing));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
+    @Transactional
     public ResponseEntity<Void> deleteSubject(@PathVariable Long id) {
-        return subjectRepository.findById(id)
-                .map(subject -> {
-                    subjectRepository.delete(subject);
-                    return ResponseEntity.ok().<Void>build();
-                })
-                .orElse(ResponseEntity.notFound().build());
+        if (subjectRepository.existsById(id)) {
+            subjectRepository.deleteById(id);
+            return ResponseEntity.noContent().build();
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
 }

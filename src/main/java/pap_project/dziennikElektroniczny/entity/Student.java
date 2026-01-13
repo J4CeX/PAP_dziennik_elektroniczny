@@ -16,6 +16,10 @@ public class Student {
     @Column(name = "student_id")
     private Long id;
 
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "user_id", referencedColumnName = "user_id", nullable = false)
+    private User user;
+
     @ManyToOne
     @JoinColumn(name = "group_id", nullable = false)
     private Group group;

@@ -7,20 +7,20 @@ import java.time.LocalDate;
 import java.util.List;
 import pap_project.dziennikElektroniczny.entity.Test;
 import pap_project.dziennikElektroniczny.repository.GroupRepository;
-import pap_project.dziennikElektroniczny.repository.SubjectRepository;
 import pap_project.dziennikElektroniczny.repository.TestRepository;
+import pap_project.dziennikElektroniczny.repository.LessonRepository;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/tests")
 public class TestController {
         private final TestRepository testRepository;
-        private final SubjectRepository subjectRepository;
+        private final LessonRepository lessonRepository;
         private final GroupRepository groupRepository;
 
-        public TestController(TestRepository testRepository, SubjectRepository subjectRepository, GroupRepository groupRepository) {
+        public TestController(TestRepository testRepository, LessonRepository lessonRepository, GroupRepository groupRepository) {
             this.testRepository = testRepository;
-            this.subjectRepository = subjectRepository;
+            this.lessonRepository = lessonRepository;
             this.groupRepository = groupRepository;
         }
 
@@ -43,10 +43,10 @@ public class TestController {
                 test.setName(payload.get("name").toString());
                 test.setTestDate(LocalDate.parse(payload.get("testDate").toString()));
 
-                Long subjectId = Long.valueOf(payload.get("subjectId").toString());
+                Long lessonId = Long.valueOf(payload.get("lessonId").toString());
                 Long groupId = Long.valueOf(payload.get("groupId").toString());
 
-                test.setSubject(subjectRepository.findById(subjectId).orElseThrow());
+                test.setLesson(lessonRepository.findById(lessonId).orElseThrow());
                 test.setGroup(groupRepository.findById(groupId).orElseThrow());
 
                 return ResponseEntity.ok(testRepository.save(test));
@@ -60,7 +60,7 @@ public class TestController {
             return testRepository.findById(id)
             .map(existingTest -> {
                 existingTest.setName(testDetails.getName());
-                existingTest.setSubject(testDetails.getSubject());
+                existingTest.setLesson(testDetails.getLesson());
                 existingTest.setGroup(testDetails.getGroup());
                 existingTest.setTestDate(testDetails.getTestDate());
                 return ResponseEntity.ok(testRepository.save(existingTest));
@@ -81,4 +81,5 @@ public class TestController {
         public ResponseEntity<List<Test>> getTestsByGroup(@PathVariable Long groupId) {
             return ResponseEntity.ok(testRepository.findByGroupId(groupId));
         }
-}
+    }
+    

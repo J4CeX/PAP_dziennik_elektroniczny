@@ -3,10 +3,9 @@ package pap_project.dziennikElektroniczny.controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 
-import java.time.LocalDate;
-import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
+
 import java.util.Map;
 
 import pap_project.dziennikElektroniczny.entity.Presence;
@@ -18,102 +17,118 @@ import pap_project.dziennikElektroniczny.repository.SubjectRepository;
 @RequestMapping("/api/presence")
 public class PresenceController {
     private final PresenceRepository presenceRepository;
-    private final SubjectRepository subjectRepository;
     private final StudentRepository studentRepository;
+    private final SubjectRepository subjectRepository;
 
-        public PresenceController(PresenceRepository presenceRepository, SubjectRepository subjectRepository, StudentRepository studentRepository) {
-            this.presenceRepository = presenceRepository;
-            this.subjectRepository = subjectRepository;
-            this.studentRepository = studentRepository;
-        }
+    public PresenceController(PresenceRepository presenceRepository, StudentRepository studentRepository, SubjectRepository subjectRepository) {
+        this.presenceRepository = presenceRepository;
+        this.studentRepository = studentRepository;
+        this.subjectRepository = subjectRepository;
+    }
 
-        @GetMapping
-        public List<Presence> getAllPresences() {
-            return presenceRepository.findAll();
-        }
+    @PostMapping("/batch")
+    @org.springframework.transaction.annotation.Transactional
+    public ResponseEntity<?> savePresenceBatch(@RequestBody List<Map<String, Object>> presenceData) {
+        try {
+            List<Presence> presencesToSave = new java.util.ArrayList<>();
 
-        @GetMapping("/{id}")
-        public ResponseEntity<Presence> getPresenceById(@PathVariable Long id) {
-            return presenceRepository.findById(id)
-            .map(ResponseEntity::ok)
-            .orElse(ResponseEntity.notFound().build());
-        }
+            for (Map<String, Object> data : presenceData) {
+                Long studentId = Long.valueOf(data.get("studentId").toString());
+                Long subjectId = Long.valueOf(data.get("subjectId").toString());
+                java.time.LocalDate date = java.time.LocalDate.parse(data.get("date").toString());
+                String type = data.get("type").toString();
 
-        @PostMapping
-        public Presence createPresence(@RequestBody Presence presence) {
-            return presenceRepository.save(presence);
-        }
-        
-        @PostMapping("/batch")
-        public ResponseEntity<?> savePresenceBatch(@RequestBody List<Map<String, Object>> payload) {
-            try {
-                List<Presence> presences = payload.stream().map(data -> {
-                    Presence p = new Presence();
-                    p.setSubject(subjectRepository.findById(Long.valueOf(data.get("subjectId").toString())).orElseThrow());
-                    p.setStudent(studentRepository.findById(Long.valueOf(data.get("studentId").toString())).orElseThrow());
-                    p.setDate(LocalDate.parse(data.get("date").toString()));
-                    p.setType(data.get("type").toString());
-                    return p;
-                }).collect(Collectors.toList());
-                
-                presenceRepository.saveAll(presences);
-                return ResponseEntity.ok("Obecność zapisana");
-            } catch (Exception e) {
-                return ResponseEntity.badRequest().body(e.getMessage());
+                Presence presence = presenceRepository.findByStudentIdAndSubjectIdAndDate(studentId, subjectId, date)
+                        .orElse(new Presence());
+
+                if (presence.getId() == 0) {
+                    presence.setStudent(studentRepository.findById(studentId)
+                        .orElseThrow(() -> new RuntimeException("Nie znaleziono studenta " + studentId)));
+                    presence.setSubject(subjectRepository.findById(subjectId)
+                        .orElseThrow(() -> new RuntimeException("Nie znaleziono przedmiotu " + subjectId)));
+                    presence.setDate(date);
+                }
+
+                presence.setType(type);
+                presencesToSave.add(presence);
             }
+
+            presenceRepository.saveAll(presencesToSave);
+            return ResponseEntity.ok().build();
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            return ResponseEntity.status(409).body("Błąd: Obecność została już wcześniej wpisana w innym żądaniu.");
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("Błąd serwera: " + e.getMessage());
         }
-        
-        @GetMapping("/student/{studentId}/summary")
-        public ResponseEntity<?> getStudentAttendanceSummary(@PathVariable Long studentId) {
-            List<Presence> allPresence = presenceRepository.findByStudentId(studentId);
-            
-            long total = allPresence.size();
-            long presences = allPresence.stream().filter(p -> "Presence".equals(p.getType())).count();
-            long absences = allPresence.stream().filter(p -> "Absence".equals(p.getType())).count();
+    }
 
-            Map<String, Object> stats = new HashMap<>();
-            stats.put("totalClasses", total);
-            stats.put("presences", presences);
-            stats.put("absences", absences);
+    @GetMapping
+    public List<Presence> getAllPresences() {
+        return presenceRepository.findAll();
+    }
 
-            List<Map<String, Object>> history = allPresence.stream()
-                .filter(p -> "Absence".equals(p.getType())) 
-                .map(p -> {
-                    Map<String, Object> item = new HashMap<>();
-                    item.put("id", p.getId());
-                    item.put("date", p.getDate());
-                    item.put("subjectName", p.getSubject().getLesson().getName());
-                    item.put("type", p.getType());
-                    return item;
-                })
+    @GetMapping("/student/{studentId}/summary")
+    public ResponseEntity<Map<String, Object>> getStudentPresenceSummary(@PathVariable Long studentId) {
+        List<Presence> allPresences = presenceRepository.findAll()
+                .stream()
+                .filter(p -> p.getStudent().getId() == studentId)
                 .collect(Collectors.toList());
 
-            Map<String, Object> response = new HashMap<>();
-            response.put("stats", stats);
-            response.put("history", history);
+        long totalClasses = allPresences.size();
+        long presences = allPresences.stream().filter(p -> "Presence".equalsIgnoreCase(p.getType())).count();
+        long absences = allPresences.stream().filter(p -> "Absence".equalsIgnoreCase(p.getType())).count();
 
-            return ResponseEntity.ok(response);
-        }
+        List<Map<String, Object>> history = allPresences.stream()
+                .filter(p -> "Absence".equalsIgnoreCase(p.getType()))
+                .map(p -> Map.<String, Object>of(
+                    "id", p.getId(),
+                    "date", p.getDate().toString(),
+                    "subjectName", p.getSubject().getLesson().getName() 
+                ))
+                .collect(Collectors.toList());
 
-        @PutMapping("/{id}")
-        public ResponseEntity<Presence> updateLesson(@PathVariable Long id, @RequestBody Presence presenceDetails) {
-            return presenceRepository.findById(id)
+        Map<String, Object> stats = Map.of(
+            "totalClasses", totalClasses,
+            "presences", presences,
+            "absences", absences
+        );
+
+        return ResponseEntity.ok(Map.of(
+            "stats", stats,
+            "history", history
+        ));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Presence> getPresenceById(@PathVariable Long id) {
+        return presenceRepository.findById(id)
+        .map(ResponseEntity::ok)
+        .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    public Presence createPresence(@RequestBody Presence presence) {
+        return presenceRepository.save(presence);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Presence> updatePresence(@PathVariable Long id, @RequestBody Presence presenceDetails) {
+        return presenceRepository.findById(id)
             .map(existingPresence -> {
-                existingPresence.setSubject(presenceDetails.getSubject());
-                existingPresence.setStudent(presenceDetails.getStudent());
-                existingPresence.setType(presenceDetails.getType());
+                if (presenceDetails.getType() != null) existingPresence.setType(presenceDetails.getType());
+                if (presenceDetails.getDate() != null) existingPresence.setDate(presenceDetails.getDate());
                 return ResponseEntity.ok(presenceRepository.save(existingPresence));
             })
             .orElse(ResponseEntity.notFound().build());
-            }
+    }
 
-            @DeleteMapping("/{id}")
-            public ResponseEntity<Void> deletePresence(@PathVariable Long id) {
-                return presenceRepository.findById(id)
-                .map(presence -> {
-                    presenceRepository.delete(presence);
-                    return ResponseEntity.ok().<Void>build();
-                })
-                .orElse(ResponseEntity.notFound().build());
-            }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletePresence(@PathVariable Long id) {
+        return presenceRepository.findById(id)
+        .map(presence -> {
+            presenceRepository.delete(presence);
+            return ResponseEntity.ok().<Void>build();
+        })
+        .orElse(ResponseEntity.notFound().build());
+    }
 }

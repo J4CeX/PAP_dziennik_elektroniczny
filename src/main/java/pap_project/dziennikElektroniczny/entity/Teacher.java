@@ -13,6 +13,9 @@ public class Teacher {
     @Column(name = "teacher_id")
     private Long id;
 
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "user_id", referencedColumnName = "user_id", nullable = false)
+    private User user;
     @Column(nullable = false)
     private String name;
     @Column(nullable = false)

@@ -29,22 +29,29 @@ const TeacherStudentsView = () => {
   const [attendanceDate, setAttendanceDate] = useState(new Date().toISOString().split('T')[0]);
 
   const handleSaveAttendance = async () => {
-      const payload = students.map(s => ({
-          studentId: s.id,
-          subjectId: selectedClass.subjectId,
-          date: attendanceDate,
-          type: attendanceData[s.id] ? 'Presence' : 'Absence'
-      }));
+    const subjectId = selectedClass?.subjectId; // Teraz to zadziała!
+    
+    if (!subjectId) {
+        alert("Błąd: Brak ID lekcji z planu.");
+        return;
+    }
 
-      try {
-          await attendanceService.saveBatch(payload);
-          alert("Lista obecności została zapisana!");
-          setIsAttendanceMode(false);
-          setAttendanceData({});
-      } catch (err) {
-          alert("Błąd zapisu obecności");
-      }
-  };
+    const payload = students.map(s => ({
+        studentId: s.id,
+        subjectId: subjectId,
+        date: attendanceDate,
+        type: attendanceData[s.id] ? 'Presence' : 'Absence'
+    }));
+
+    try {
+        await attendanceService.saveBatch(payload);
+        alert("Obecność została zapisana!");
+        setIsAttendanceMode(false);
+    } catch (err) {
+        console.error("Szczegóły błędu:", err.response?.data);
+        alert("Błąd serwera przy zapisie obecności.");
+    }
+};
 
   useEffect(() => {
     teacherService.getSubjects(user.id)
@@ -53,91 +60,72 @@ const TeacherStudentsView = () => {
   }, [user.id]);
 
   const handleClassClick = (cls, subjectName) => {
-      setSelectedClass({ ...cls, subjectName, subjectId: cls.subjectId });
+      setSelectedClass({ ...cls, subjectName }); 
       setIsEditMode(false);
-
-      const subjectId = cls.subjectId;
-      setSelectedSubjectId(subjectId);
-
-      console.log("Kliknięto klasę:", cls.number + cls.sign);
-      console.log("Ustawione ID Subjectu (wpisu w planie):", subjectId);
-
-      if (subjectId) {
-          studentService.getWithGrades(cls.id, subjectId)
-              .then(response => {
-                  setStudents(response.data);
-              })
-              .catch(err => {
-                  console.error("Błąd pobierania uczniów z ocenami:", err);
-                  setStudents([]);
-              });
-      } else {
-          console.error("Błąd: Wybrana klasa nie posiada przypisanego subjectId!");
-      }
-    };
+      console.log("Id subjectu po kliknięciu klasy:", cls.subjectId);
+      
+      studentService.getWithGrades(cls.id, cls.lessonId)
+          .then(response => setStudents(response.data))
+          .catch(err => console.error("Błąd:", err));
+  };
 
     const handleSaveTest = async (e) => {
-      e.preventDefault();
-      if (!testFormData.name.trim()) return alert("Podaj nazwę sprawdzianu");
+        e.preventDefault();
+        if (!testFormData.name.trim()) return alert("Podaj nazwę sprawdzianu");
 
-      const payload = {
-        name: testFormData.name,
-        testDate: testFormData.testDate,
-        subjectId: selectedSubjectId, 
-        groupId: selectedClass.id
-      };
+        const payload = {
+          name: testFormData.name,
+          testDate: testFormData.testDate,
+          lessonId: selectedClass.lessonId,
+          groupId: selectedClass.id
+        };
 
-      try {
-        await testService.create(payload);
-        alert("Sprawdzian został zaplanowany!");
-        setIsTestModalOpen(false);
-        setTestFormData({ name: '', testDate: new Date().toISOString().split('T')[0] });
-      } catch (err) {
-        console.error("Błąd dodawania sprawdzianu:", err);
-        alert("Wystąpił błąd podczas dodawania sprawdzianu.");
-      }
+        console.log("Wysyłany payload testu:", payload);
+
+        try {
+          await testService.create(payload);
+          alert("Sprawdzian został zaplanowany!");
+          setIsTestModalOpen(false);
+          setTestFormData({ name: '', testDate: new Date().toISOString().split('T')[0] });
+        } catch (err) {
+          console.error("Błąd dodawania sprawdzianu:", err.response?.data);
+          alert("Wystąpił błąd podczas dodawania sprawdzianu: " + (err.response?.data || "Błąd serwera"));
+        }
     };
 
     const handleSaveGrades = async () => {
-        const subjectId = selectedSubjectId;
-        console.log("Zapisywanie ocen dla subjectId:", subjectId);
+      const lessonId = selectedClass.lessonId; 
 
-        const toSave = Object.entries(newGrades)
-            .filter(([_, val]) => val.trim() !== '')
-            .map(([sId, val]) => ({
-            studentId: parseInt(sId),
-            teacherId: user.id,
-            subjectId: subjectId,
-            value: val.replace(',', '.'),
-            weight: gradeDetails.weight,
-            description: gradeDetails.description,
-            category: gradeDetails.category
-            }));
+      const toSave = Object.entries(newGrades)
+          .filter(([_, val]) => val.trim() !== '')
+          .map(([sId, val]) => ({
+              studentId: parseInt(sId),
+              teacherId: user.id,
+              lessonId: lessonId, 
+              value: val.replace(',', '.'),
+              weight: gradeDetails.weight,
+              description: gradeDetails.description,
+              category: gradeDetails.category
+          }));
 
-        if (toSave.length === 0) return alert("Brak ocen do zapisu.");
+      if (toSave.length === 0) return;
 
-        try {
-            await gradeService.saveBatch(toSave);
-            
-            alert("Oceny zostały zapisane!");
-            console.log("Oceny z przedmiotu ID", subjectId, "zapisane:", toSave);
-            
-            setIsEditMode(false);
-            setNewGrades({});
-            
-            const response = await studentService.getWithGrades(selectedClass.id, subjectId);
-            setStudents(response.data);
-            
-        } catch (err) {
-            console.error("Błąd zapisu ocen:", err);
-            alert("Wystąpił błąd podczas zapisywania ocen.");
-        }
-    };
+      try {
+          await gradeService.saveBatch(toSave);
+          alert("Oceny zostały zapisane!");
+          setIsEditMode(false);
+          setNewGrades({});
+          const response = await studentService.getWithGrades(selectedClass.id, lessonId);
+          setStudents(response.data);
+      } catch (err) {
+          alert("Błąd zapisu ocen.");
+      }
+  };
 
     const handleAddRemark = async (selectedType) => { 
         if (!remarkInput.trim()) return;
 
-        const subjectId = selectedSubjectId;
+        const subjectId = selectedClass?.subjectId;
 
         const remarkData = {
             studentId: activeStudent.id,
@@ -151,12 +139,12 @@ const TeacherStudentsView = () => {
             await remarkService.create(remarkData);
             setRemarkInput('');
             
-            const response = await studentService.getWithGrades(selectedClass.id, subjectId);
+            const response = await studentService.getWithGrades(selectedClass.id, selectedClass.lessonId);
             setStudents(response.data);
             const updatedStudent = response.data.find(s => s.id === activeStudent.id);
             setActiveStudent(updatedStudent);
         } catch (err) {
-            console.error("Błąd:", err);
+            console.error("Błąd zapisu uwagi:", err);
         }
     };
 

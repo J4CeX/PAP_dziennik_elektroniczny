@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface StudentParentRepository extends JpaRepository<StudentParent, Long> {
+    boolean existsByStudentIdAndParentId(Long studentId, Long parentId);
 }

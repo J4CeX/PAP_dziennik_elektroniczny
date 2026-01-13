@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Data;
 import java.time.LocalDate;
 
+// pap_project/dziennikElektroniczny/entity/Test.java
+
 @Entity
 @Data
 @Table(name = "tests")
@@ -14,8 +16,8 @@ public class Test {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "subject_id", nullable = false)
-    private Subject subject;
+    @JoinColumn(name = "lesson_id", nullable = false)
+    private Lesson lesson;
 
     @ManyToOne
     @JoinColumn(name = "group_id", nullable = false)
@@ -23,6 +25,7 @@ public class Test {
 
     @Column(name = "test_date", nullable = false)
     private LocalDate testDate;
+
     @Column(nullable = false)
     private String name;
 }
