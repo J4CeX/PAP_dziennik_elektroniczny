@@ -1,11 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { teacherService } from '../../services/api';
+import { teacherService, userService } from '../../services/api';
 
 const TeacherProfileView = () => {
   const { user } = useAuth();
   const [profile, setProfile] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Stany dla modala zmiany hasła
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (user?.id) {
@@ -21,12 +26,36 @@ const TeacherProfileView = () => {
     }
   }, [user.id]);
 
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    if (!newPassword || newPassword.length < 4) {
+      alert("Hasło musi mieć co najmniej 4 znaki.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const userId = profile.user?.id;
+      if (!userId) throw new Error("Nie znaleziono ID użytkownika.");
+
+      await userService.update(userId, { password: newPassword });
+      alert("Twoje hasło zostało pomyślnie zmienione!");
+      setIsPasswordModalOpen(false);
+      setNewPassword('');
+    } catch (err) {
+      console.error("Błąd zmiany hasła:", err);
+      alert("Nie udało się zmienić hasła.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   if (isLoading) return <div style={styles.container}>Ładowanie profilu...</div>;
   if (!profile) return <div style={styles.container}>Nie znaleziono danych nauczyciela.</div>;
 
-  const genderText = profile.gender === 'K'
+  const genderText = profile.gender === 'Female' || profile.gender === 'K'
     ? 'Kobieta'
-    : profile.gender === 'M'
+    : profile.gender === 'Male' || profile.gender === 'M'
     ? 'Mężczyzna'
     : profile.gender;
 
@@ -56,15 +85,64 @@ const TeacherProfileView = () => {
             <p style={styles.value}>{profile.birthDate}</p>
           </div>
           <div style={styles.infoItem}>
-            <label style={styles.label}>Tytuł / Stopień naukowy</label>
-            <p style={styles.value}>{profile.degree}</p>
+            <label style={styles.label}>Email (Login)</label>
+            <p style={{...styles.value, color: '#6f42c1'}}>{profile.user?.email || 'Brak konta'}</p>
           </div>
           <div style={styles.infoItem}>
             <label style={styles.label}>ID Pracownika</label>
             <p style={styles.value}>{profile.id}</p>
           </div>
         </div>
+
+        <div style={{ marginTop: '40px', width: '100%', textAlign: 'center' }}>
+          <button 
+            onClick={() => setIsPasswordModalOpen(true)}
+            style={styles.passwordBtn}
+          >
+            🔑 Zmień hasło dostępu
+          </button>
+        </div>
       </div>
+
+      {/* MODAL ZMIANY HASŁA */}
+      {isPasswordModalOpen && (
+        <div style={styles.modalOverlay}>
+          <div style={styles.modalContent}>
+            <h3 style={{ marginTop: 0 }}>Zabezpieczenia konta</h3>
+            <p style={{ fontSize: '0.9rem', color: '#666', marginBottom: '20px' }}>
+                Wprowadź nowe hasło dla konta nauczyciela.
+            </p>
+            <form onSubmit={handleChangePassword} style={styles.form}>
+              <input 
+                type="password" 
+                placeholder="Nowe hasło" 
+                required 
+                value={newPassword} 
+                onChange={e => setNewPassword(e.target.value)}
+                style={styles.input}
+                autoFocus
+              />
+              <div style={styles.modalActions}>
+                <button 
+                  type="button" 
+                  onClick={() => setIsPasswordModalOpen(false)} 
+                  style={styles.cancelBtn}
+                  disabled={isSubmitting}
+                >
+                  Anuluj
+                </button>
+                <button 
+                  type="submit" 
+                  style={styles.saveBtn}
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? "Zapisywanie..." : "Zapisz hasło"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -116,7 +194,68 @@ const styles = {
   },
   infoItem: { display: 'flex', flexDirection: 'column' },
   label: { fontSize: '0.85em', color: '#888', textTransform: 'uppercase', marginBottom: '5px' },
-  value: { fontSize: '1.1em', color: '#222', fontWeight: '500', margin: 0 }
+  value: { fontSize: '1.1em', color: '#222', fontWeight: '500', margin: 0 },
+  
+  // Przycisk i Modal
+  passwordBtn: {
+    padding: '12px 25px',
+    backgroundColor: '#6f42c1',
+    color: 'white',
+    border: 'none',
+    borderRadius: '8px',
+    cursor: 'pointer',
+    fontWeight: 'bold',
+    fontSize: '1rem',
+    transition: '0.3s opacity',
+    boxShadow: '0 4px 10px rgba(111, 66, 193, 0.2)'
+  },
+  modalOverlay: {
+    position: 'fixed',
+    top: 0, left: 0, right: 0, bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1000
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    padding: '30px',
+    borderRadius: '12px',
+    width: '380px',
+    boxShadow: '0 10px 30px rgba(0,0,0,0.2)'
+  },
+  form: { display: 'flex', flexDirection: 'column', gap: '15px' },
+  input: {
+    padding: '12px',
+    borderRadius: '8px',
+    border: '1px solid #ddd',
+    fontSize: '1rem',
+    outlineColor: '#6f42c1'
+  },
+  modalActions: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    gap: '10px',
+    marginTop: '15px'
+  },
+  saveBtn: {
+    padding: '10px 20px',
+    backgroundColor: '#28a745',
+    color: 'white',
+    border: 'none',
+    borderRadius: '8px',
+    cursor: 'pointer',
+    fontWeight: 'bold'
+  },
+  cancelBtn: {
+    padding: '10px 20px',
+    backgroundColor: '#6c757d',
+    color: 'white',
+    border: 'none',
+    borderRadius: '8px',
+    cursor: 'pointer'
+  }
 };
 
 export default TeacherProfileView;
