@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS groups (
     class_tutor_id INTEGER NOT NULL,
     establishment_date DATE NOT NULL,
     graduation_date DATE NOT NULL,
+    CONSTRAINT uq_group_sign_number UNIQUE (group_sign, group_number),
     CONSTRAINT fk_class_tutor FOREIGN KEY ( class_tutor_id ) REFERENCES teachers ( teacher_id )
 );
 
