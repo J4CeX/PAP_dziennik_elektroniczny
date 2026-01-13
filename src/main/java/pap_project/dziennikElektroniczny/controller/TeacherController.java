@@ -37,14 +37,18 @@ public class TeacherController {
             Long lessonId = s.getLesson().getId();
             String lessonName = s.getLesson().getName();
 
-            grouped.putIfAbsent(lessonId, new HashMap<>(Map.of(
-                "id", lessonId,
-                "name", lessonName,
-                "classes", new ArrayList<Map<String, Object>>()
-            )));
+            Map<String, Object> lessonData = grouped.computeIfAbsent(lessonId, k -> {
+                Map<String, Object> newLesson = new HashMap<>();
+                newLesson.put("id", lessonId);
+                newLesson.put("name", lessonName);
+                newLesson.put("classes", new ArrayList<Map<String, Object>>());
+                return newLesson;
+            });
 
-            List<Map<String, Object>> classes = (List<Map<String, Object>>) grouped.get(lessonId).get("classes");
-            classes.add(Map.of(
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> classesList = (List<Map<String, Object>>) lessonData.get("classes");
+
+            classesList.add(Map.of(
                 "id", s.getGroup().getId(),
                 "sign", s.getGroup().getGroupSign(),
                 "number", s.getGroup().getGroupNumber()
