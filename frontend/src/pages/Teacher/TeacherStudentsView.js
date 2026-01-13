@@ -125,7 +125,7 @@ const TeacherStudentsView = () => {
     const handleAddRemark = async (selectedType) => { 
         if (!remarkInput.trim()) return;
 
-        const subjectId = selectedSubjectId;
+        const subjectId = selectedClass?.subjectId;
 
         const remarkData = {
             studentId: activeStudent.id,
@@ -139,12 +139,12 @@ const TeacherStudentsView = () => {
             await remarkService.create(remarkData);
             setRemarkInput('');
             
-            const response = await studentService.getWithGrades(selectedClass.id, subjectId);
+            const response = await studentService.getWithGrades(selectedClass.id, selectedClass.lessonId);
             setStudents(response.data);
             const updatedStudent = response.data.find(s => s.id === activeStudent.id);
             setActiveStudent(updatedStudent);
         } catch (err) {
-            console.error("Błąd:", err);
+            console.error("Błąd zapisu uwagi:", err);
         }
     };
 

@@ -63,18 +63,16 @@ public class StudentController {
 
     // StudentController.java
 
-    @GetMapping("/group/{groupId}/subject/{lessonId}") // Zmieniamy 'lesson' na 'subject', bo tak wysyła frontend
+    @GetMapping("/group/{groupId}/subject/{lessonId}")
     public ResponseEntity<List<Map<String, Object>>> getStudentsWithGradesForLesson(
             @PathVariable Long groupId,
             @PathVariable Long lessonId) {
 
-        // Log dla debugowania - zobaczysz w konsoli czy zapytanie dochodzi
         System.out.println("Pobieranie uczniów dla grupy: " + groupId + " i lekcji: " + lessonId);
 
         List<Student> students = studentRepository.findByGroupId(groupId);
 
         List<Map<String, Object>> response = students.stream().map(student -> {
-            // Pobieramy oceny przypisane do konkretnego LessonID (nie SubjectID)
             List<Double> gradesList = gradeRepository.findByStudentIdAndLessonId(student.getId(), lessonId)
                     .stream()
                     .map(g -> g.getGrade().doubleValue())
@@ -82,13 +80,21 @@ public class StudentController {
 
             // Pobieramy uwagi
             List<Map<String, Object>> remarksList = remarkRepository.findByStudentId(student.getId())
-                    .stream()
-                    .map(r -> Map.<String, Object>of(
+                .stream()
+                .map(r -> {
+                    String subjectName = "Brak przedmiotu";
+                    if (r.getSubject() != null && r.getSubject().getLesson() != null) {
+                        subjectName = r.getSubject().getLesson().getName();
+                    }
+
+                    return Map.<String, Object>of(
                         "id", r.getId(),
                         "type", r.getType(),
                         "description", r.getDescription(),
-                        "date", r.getDate().toString()
-                    )).collect(Collectors.toList());
+                        "date", r.getDate() != null ? r.getDate().toString() : "",
+                        "subjectName", subjectName 
+                    );
+                }).collect(Collectors.toList());
 
             return Map.<String, Object>of(
                 "id", student.getId(),

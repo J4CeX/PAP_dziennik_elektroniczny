@@ -68,7 +68,8 @@ public class RemarkController {
             remark.setStudent(studentRepository.findById(((Number) payload.get("studentId")).longValue()).orElseThrow());
             remark.setTeacher(teacherRepository.findById(((Number) payload.get("teacherId")).longValue()).orElseThrow());
             if (payload.get("subjectId") != null) {
-                remark.setSubject(subjectRepository.findById(((Number) payload.get("subjectId")).longValue()).orElseThrow());
+                Long subId = Long.valueOf(payload.get("subjectId").toString());
+                remark.setSubject(subjectRepository.findById(subId).orElse(null));
             }
             remark.setType((String) payload.get("type"));
             remark.setDescription((String) payload.get("description"));
