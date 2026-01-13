@@ -50,25 +50,57 @@ public class SubjectController {
 
     @PostMapping
     @Transactional
-    public ResponseEntity<Subject> createSubject(
-            @RequestParam Long lessonId,
-            @RequestParam Long teacherId,
-            @RequestParam Long groupId,
-            @RequestParam LocalTime startTime,
-            @RequestParam LocalTime endTime,
-            @RequestParam String dayOfWeek,
-            @RequestParam String room) {
+    public ResponseEntity<?> createSubject(@RequestBody Map<String, Object> payload) {
+        try {
+            // Logowanie dla debugowania - zobaczysz w konsoli co przyszło z frontendu
+            System.out.println("Otrzymany payload: " + payload);
 
-        Subject subject = new Subject();
-        subject.setLesson(lessonRepository.findById(lessonId).orElseThrow(() -> new RuntimeException("Lesson not found")));
-        subject.setTeacher(teacherRepository.findById(teacherId).orElseThrow(() -> new RuntimeException("Teacher not found")));
-        subject.setGroup(groupRepository.findById(groupId).orElseThrow(() -> new RuntimeException("Group not found")));
-        subject.setStartTime(startTime);
-        subject.setEndTime(endTime);
-        subject.setDayOfWeek(dayOfWeek);
-        subject.setRoom(room);
+            Subject subject = new Subject();
+            
+            // Bezpieczne pobieranie ID z obiektów zagnieżdżonych
+            Map<String, Object> lessonMap = (Map<String, Object>) payload.get("lesson");
+            Map<String, Object> teacherMap = (Map<String, Object>) payload.get("teacher");
+            Map<String, Object> groupMap = (Map<String, Object>) payload.get("group");
 
-        return ResponseEntity.ok(subjectRepository.save(subject));
+            if (lessonMap == null || teacherMap == null || groupMap == null) {
+                return ResponseEntity.badRequest().body("Błąd: Brak danych lekcji, nauczyciela lub grupy w żądaniu.");
+            }
+
+            Long lessonId = Long.valueOf(lessonMap.get("id").toString());
+            Long teacherId = Long.valueOf(teacherMap.get("id").toString());
+            Long groupId = Long.valueOf(groupMap.get("id").toString());
+
+            // Bezpieczne pobieranie pól tekstowych i czasu
+            if (payload.get("startTime") == null || payload.get("endTime") == null) {
+                return ResponseEntity.badRequest().body("Błąd: Brak godziny startu lub końca.");
+            }
+            
+            boolean exists = subjectRepository.existsByGroupIdAndDayOfWeekAndStartTime(
+                groupId, 
+                payload.get("dayOfWeek").toString(), 
+                LocalTime.parse(payload.get("startTime").toString())
+            );
+
+            if (exists) {
+                return ResponseEntity.status(409).body("Taka lekcja już istnieje w planie!");
+            }
+            subject.setStartTime(LocalTime.parse(payload.get("startTime").toString()));
+            subject.setEndTime(LocalTime.parse(payload.get("endTime").toString()));
+            subject.setDayOfWeek(payload.get("dayOfWeek").toString());
+            
+            // Obsługa pokoju - jeśli null, ustawiamy "Sala ?"
+            Object roomObj = payload.get("room");
+            subject.setRoom(roomObj != null ? roomObj.toString() : "Sala ?");
+
+            subject.setLesson(lessonRepository.findById(lessonId).orElseThrow());
+            subject.setTeacher(teacherRepository.findById(teacherId).orElseThrow());
+            subject.setGroup(groupRepository.findById(groupId).orElseThrow());
+
+            return ResponseEntity.ok(subjectRepository.save(subject));
+        } catch (Exception e) {
+            e.printStackTrace(); // To wypisze dokładny błąd w konsoli IntelliJ/Eclipse
+            return ResponseEntity.badRequest().body("Błąd serwera: " + e.getMessage());
+        }
     }
 
     @GetMapping("/group/{groupId}")

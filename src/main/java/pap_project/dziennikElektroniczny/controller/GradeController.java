@@ -28,16 +28,19 @@ public class GradeController {
             for (Map<String, Object> data : gradesData) {
                 Grade grade = new Grade();
 
+                // Pobieranie ID z kluczy wysyłanych przez frontend
                 Long sId = Long.valueOf(data.get("studentId").toString());
                 Long tId = Long.valueOf(data.get("teacherId").toString());
-                Long subId = Long.valueOf(data.get("subjectId").toString());
+                Long lessonId = Long.valueOf(data.get("lessonId").toString()); // Zmienione z subjectId
 
                 grade.setStudent(studentRepository.findById(sId)
-                    .orElseThrow(() -> new RuntimeException("Nie znaleziono studenta o ID: " + sId)));
+                    .orElseThrow(() -> new RuntimeException("Nie znaleziono studenta: " + sId)));
                 grade.setTeacher(teacherRepository.findById(tId)
-                    .orElseThrow(() -> new RuntimeException("Nie znaleziono nauczyciela o ID: " + tId)));
-                grade.setLesson(lessonRepository.findById(subId)
-                    .orElseThrow(() -> new RuntimeException("Nie znaleziono przedmiotu o ID: " + subId)));
+                    .orElseThrow(() -> new RuntimeException("Nie znaleziono nauczyciela: " + tId)));
+                grade.setLesson(lessonRepository.findById(lessonId)
+                    .orElseThrow(() -> new RuntimeException("Nie znaleziono lekcji: " + lessonId)));
+
+                // Frontend wysyła klucz 'value', encja ma 'grade'
                 grade.setGrade(Double.valueOf(data.get("value").toString()));
                 grade.setWeight(Long.valueOf(data.get("weight").toString()));
 
@@ -45,8 +48,8 @@ public class GradeController {
             }
             return ResponseEntity.ok().build();
         } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.internalServerError().body("Błąd serwera: " + e.getMessage());
+            e.printStackTrace(); // Zobaczysz dokładny błąd w konsoli serwera
+            return ResponseEntity.status(500).body("Błąd serwera: " + e.getMessage());
         }
     }
 

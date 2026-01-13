@@ -12,6 +12,7 @@ const LessonsPanel = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAddingNewLesson, setIsAddingNewLesson] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [newLessonName, setNewLessonName] = useState('');
   const [formData, setFormData] = useState({
     lessonId: '',
@@ -74,6 +75,8 @@ const LessonsPanel = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    setIsSubmitting(true);
 
     const newStart = formData.startTime;
     const newEnd = formData.endTime;
@@ -112,18 +115,22 @@ const LessonsPanel = () => {
         lesson: { id: parseInt(formData.lessonId) },
         teacher: { id: teacherId },
         group: { id: groupId },
-        startTime: newStart + ":00",
-        endTime: newEnd + ":00",
-        dayOfWeek: newDay
+        startTime: newStart,
+        endTime: newEnd,
+        dayOfWeek: newDay,
+        room: "Sala XXX" 
       };
 
       await subjectService.create(payload);
+      
       alert("Lekcja dodana!");
       setIsModalOpen(false);
       loadTimetable(selectedGroupId);
     } catch (err) {
       console.error("Błąd API:", err.response?.data);
       alert("Błąd: " + (err.response?.data || "Błąd serwera"));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -227,7 +234,9 @@ const LessonsPanel = () => {
 
               <div style={styles.modalActions}>
                 <button type="button" onClick={() => setIsModalOpen(false)} style={styles.cancelBtn}>Anuluj</button>
-                <button type="submit" style={styles.saveBtn}>Dodaj do planu</button>
+                <button type="submit" disabled={isSubmitting} style={styles.saveBtn}>
+                  {isSubmitting ? "Zapisywanie..." : "Dodaj do planu"}
+                </button>
               </div>
             </form>
           </div>

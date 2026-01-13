@@ -53,28 +53,13 @@ const TeacherStudentsView = () => {
   }, [user.id]);
 
   const handleClassClick = (cls, subjectName) => {
-      setSelectedClass({ ...cls, subjectName, subjectId: cls.subjectId });
-      setIsEditMode(false);
-
-      const subjectId = cls.subjectId;
-      setSelectedSubjectId(subjectId);
-
-      console.log("Kliknięto klasę:", cls.number + cls.sign);
-      console.log("Ustawione ID Subjectu (wpisu w planie):", subjectId);
-
-      if (subjectId) {
-          studentService.getWithGrades(cls.id, subjectId)
-              .then(response => {
-                  setStudents(response.data);
-              })
-              .catch(err => {
-                  console.error("Błąd pobierania uczniów z ocenami:", err);
-                  setStudents([]);
-              });
-      } else {
-          console.error("Błąd: Wybrana klasa nie posiada przypisanego subjectId!");
-      }
-    };
+    setSelectedClass({ ...cls, subjectName }); 
+    setIsEditMode(false);
+    
+    studentService.getWithGrades(cls.id, cls.lessonId)
+        .then(response => setStudents(response.data))
+        .catch(err => console.error("Błąd:", err));
+};
 
     const handleSaveTest = async (e) => {
       e.preventDefault();
@@ -99,40 +84,33 @@ const TeacherStudentsView = () => {
     };
 
     const handleSaveGrades = async () => {
-        const subjectId = selectedSubjectId;
-        console.log("Zapisywanie ocen dla subjectId:", subjectId);
+      const lessonId = selectedClass.lessonId; 
 
-        const toSave = Object.entries(newGrades)
-            .filter(([_, val]) => val.trim() !== '')
-            .map(([sId, val]) => ({
-            studentId: parseInt(sId),
-            teacherId: user.id,
-            subjectId: subjectId,
-            value: val.replace(',', '.'),
-            weight: gradeDetails.weight,
-            description: gradeDetails.description,
-            category: gradeDetails.category
-            }));
+      const toSave = Object.entries(newGrades)
+          .filter(([_, val]) => val.trim() !== '')
+          .map(([sId, val]) => ({
+              studentId: parseInt(sId),
+              teacherId: user.id,
+              lessonId: lessonId, 
+              value: val.replace(',', '.'),
+              weight: gradeDetails.weight,
+              description: gradeDetails.description,
+              category: gradeDetails.category
+          }));
 
-        if (toSave.length === 0) return alert("Brak ocen do zapisu.");
+      if (toSave.length === 0) return;
 
-        try {
-            await gradeService.saveBatch(toSave);
-            
-            alert("Oceny zostały zapisane!");
-            console.log("Oceny z przedmiotu ID", subjectId, "zapisane:", toSave);
-            
-            setIsEditMode(false);
-            setNewGrades({});
-            
-            const response = await studentService.getWithGrades(selectedClass.id, subjectId);
-            setStudents(response.data);
-            
-        } catch (err) {
-            console.error("Błąd zapisu ocen:", err);
-            alert("Wystąpił błąd podczas zapisywania ocen.");
-        }
-    };
+      try {
+          await gradeService.saveBatch(toSave);
+          alert("Oceny zostały zapisane!");
+          setIsEditMode(false);
+          setNewGrades({});
+          const response = await studentService.getWithGrades(selectedClass.id, lessonId);
+          setStudents(response.data);
+      } catch (err) {
+          alert("Błąd zapisu ocen.");
+      }
+  };
 
     const handleAddRemark = async (selectedType) => { 
         if (!remarkInput.trim()) return;

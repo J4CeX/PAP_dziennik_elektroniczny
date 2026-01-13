@@ -10,4 +10,5 @@ public interface SubjectRepository extends JpaRepository<Subject, Long> {
     List<Subject> findByTeacherId(Long teacherId);
     List<Subject> findByGroupId(Long groupId);
     List<Subject> findByDayOfWeek(String dayOfWeek);
+    boolean existsByGroupIdAndDayOfWeekAndStartTime(Long groupId, String dayOfWeek, java.time.LocalTime startTime);
 }

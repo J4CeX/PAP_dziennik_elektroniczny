@@ -15,7 +15,7 @@ const SubjectsSidebar = ({ subjects, expandedSubject, onToggleSubject, onClassCl
           <div style={styles.classList}>
             {sub.classes.map(cls => (
               <div 
-                key={cls.id} 
+                key={`${sub.id}-${cls.id}`}
                 onClick={() => onClassClick(cls, sub.name)} 
                 style={{
                     ...styles.classItem, 

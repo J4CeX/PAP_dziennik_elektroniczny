@@ -11,7 +11,7 @@ const SubjectTable = ({ subject }) => {
         alignItems: 'center',
         borderBottom: '1px solid #ddd' 
       }}>
-        <h3 style={{ margin: 0, color: '#333' }}>{subject.name}</h3>
+        <h3 style={{ margin: 0, color: '#333' }}>{subject.lessonName}</h3>
         <span style={{ 
           backgroundColor: '#007bff', 
           color: 'white', 

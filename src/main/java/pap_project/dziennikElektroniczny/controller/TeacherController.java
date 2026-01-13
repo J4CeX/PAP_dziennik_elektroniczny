@@ -37,13 +37,18 @@ public class TeacherController {
             )));
 
             List<Map<String, Object>> classes = (List<Map<String, Object>>) grouped.get(lessonId).get("classes");
-            classes.add(Map.of(
-                "id", s.getGroup().getId(),
-                "sign", s.getGroup().getGroupSign(),
-                "number", s.getGroup().getGroupNumber()
-            ));
+            
+            boolean classExists = classes.stream().anyMatch(c -> c.get("id").equals(s.getGroup().getId()));
+            
+            if (!classExists) {
+                classes.add(Map.of(
+                    "id", s.getGroup().getId(),
+                    "sign", s.getGroup().getGroupSign(),
+                    "number", s.getGroup().getGroupNumber(),
+                    "lessonId", lessonId
+                ));
+            }
         }
-
         return ResponseEntity.ok(new ArrayList<>(grouped.values()));
     }
 
