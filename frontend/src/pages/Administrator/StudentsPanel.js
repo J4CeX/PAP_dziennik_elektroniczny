@@ -24,7 +24,7 @@ const StudentsPanel = () => {
     name: '', surname: '', gender: 'Male', birthDate: '',
     admissionDate: new Date().toISOString().split('T')[0], groupId: ''
   });
-  const { showError } = useNotification();
+  const { showError, showWarning, showSuccess, askConfirm } = useNotification();
 
   useEffect(() => {
     loadData();
@@ -57,11 +57,11 @@ const StudentsPanel = () => {
 
       try {
           await userService.update(selectedUserId, { password: newPassword });
-          alert("Hasło zostało pomyślnie zmienione!");
+          showSuccess("Sukces", "Hasło zostało pomyślnie zmienione!");
           setIsPasswordModalOpen(false);
           setNewPassword('');
       } catch (err) {
-          alert("Błąd podczas zmiany hasła.");
+          showError("Błąd", "Błąd podczas zmiany hasła.");
       }
   };
 
@@ -72,14 +72,15 @@ const StudentsPanel = () => {
   };
 
   const handleDeleteStudent = async (studentId) => {
-  if (window.confirm(`Czy na pewno chcesz usunąć ucznia o ID ${studentId}?`)) {
+  const confirmed = await askConfirm("Usuwanie ucznia", `Czy jesteś pewien ze chcesz usunąć ucznia o ID ${studentId}?`);
+  if (confirmed) {
     try {
       await studentService.delete(studentId);
-      alert("Uczeń został usunięty.");
+      showSuccess("Usunięto", "Uczeń został usunięty.");
       loadData(); 
     } catch (err) {
       console.error("Błąd usuwania:", err);
-      alert("Nie udało się usunąć ucznia.");
+      showError("Błąd", "Nie udało się usunąć ucznia.");
     }
   }
 };
@@ -92,18 +93,19 @@ const StudentsPanel = () => {
         return;
       }
 
-      if (window.confirm(`Czy na pewno chcesz usunąć klasę ${className}?`)) {
+      const confirmed = await askConfirm("Usuwanie klasy", `Czy na pewno chcesz usunąć klasę ${className}?`);
+      if (confirmed) {
           try {
               const dbGroup = allGroupsFromDb.find(g => `${g.groupNumber}${g.groupSign}` === className);
               
               if (dbGroup) {
                   await groupService.delete(dbGroup.id);
-                  alert("Klasa została usunięta.");
+                  showSuccess("Usunięto", "Klasa została usunięta.");
                   loadData();
               }
           } catch (err) {
               console.error("Błąd usuwania klasy:", err);
-              alert("Nie udało się usunąć klasy. Upewnij się, że nie jest ona powiązana z planem lekcji.");
+              showError("Błąd", "Nie udało się usunąć klasy. Upewnij się, że nie jest ona powiązana z planem lekcji.");
           }
       }
   };
@@ -168,22 +170,26 @@ const StudentsPanel = () => {
     e.preventDefault();
     try {
       await groupService.create(groupFormData);
-      alert("Klasa została utworzona!");
+      showSuccess("Sukces", "Klasa została utworzona!");
       setIsModalOpen(false);
       setGroupFormData({ groupNumber: '', groupSign: '', tutorId: '', establishmentDate: '', graduationDate: '' });
       loadData();
-    } catch (err) { alert("Błąd: " + (err.response?.data || "Nie udało się utworzyć klasy")); }
+    } catch (err) { 
+      showError("Błąd", "Nie udało się utworzyć klasy: " + (err.response?.data || "Błąd serwera")); 
+    }
   };
 
   const handleCreateStudent = async (e) => {
     e.preventDefault();
     try {
       await studentService.create({ ...studentFormData, group: { id: parseInt(studentFormData.groupId) } });
-      alert("Uczeń dodany!");
+      showSuccess("Sukces", "Uczeń dodany!");
       setIsStudentModalOpen(false);
       setStudentFormData({ name: '', surname: '', gender: 'Male', birthDate: '', admissionDate: new Date().toISOString().split('T')[0], groupId: '' });
       loadData();
-    } catch (err) { alert("Błąd zapisu ucznia"); }
+    } catch (err) { 
+      showError("Błąd", "Błąd zapisu ucznia"); 
+    }
   };
 
   if (loading) return <div style={{ padding: 20 }}>Ładowanie danych...</div>;
