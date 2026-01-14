@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { userService } from '../services/api'; 
+import { useNotification } from '../context/NotificationContext';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const { login } = useAuth();
+  const { showError } = useNotification();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -23,7 +25,7 @@ const LoginPage = () => {
       const errorMsg = err.response?.status === 401 
         ? "Błędny e-mail lub hasło" 
         : "Błąd połączenia z serwerem";
-      alert(errorMsg);
+      showError("Błąd logowania", errorMsg);
     } finally {
       setIsLoading(false);
     }

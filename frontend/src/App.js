@@ -4,6 +4,8 @@ import TeacherDashboard from './pages/Teacher/TeacherDashboard';
 import AdministratorView from './pages/Administrator/AdministratorView';
 import LoginPage from './pages/LoginPage';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { NotificationProvider } from './context/NotificationContext';
+import './index.css';
 
 const AppContent = () => {
   const { user } = useAuth();
@@ -21,7 +23,9 @@ const AppContent = () => {
 function App() {
   return (
     <AuthProvider>
-      <AppContent />
+      <NotificationProvider>
+        <AppContent />
+      </NotificationProvider>
     </AuthProvider>
   );
 }
