@@ -13,24 +13,21 @@ export const setupInterceptors = (showError) => {
   api.interceptors.response.use(
     (response) => response, 
     (error) => {
-      let title = "Błąd serwera";
+      let title = "Błąd";
       let message = "Wystąpił nieoczekiwany problem.";
 
-      if (!error.response) {
-        title = "Błąd połączenia";
-        message = "Nie można połączyć się z serwerem. Sprawdź, czy backend jest uruchomiony.";
+      if (error.response) {
+        title = `Błąd ${error.response.status}`;
+        if (error.response.data && typeof error.response.data === 'object') {
+          message = error.response.data.message || error.response.data.error || JSON.stringify(error.response.data);
+        } else if (typeof error.response.data === 'string') {
+          message = error.response.data;
+        }
       } else {
-        const status = error.response.status;
-        if (status === 400) title = "Nieprawidłowe żądanie";
-        if (status === 401) title = "Brak autoryzacji";
-        if (status === 403) title = "Brak uprawnień";
-        if (status === 404) title = "Nie znaleziono zasobu";
-        if (status >= 500) title = "Błąd krytyczny";
-        
-        message = error.response.data?.message || error.response.data || message;
+        message = "Błąd połączenia z serwerem.";
       }
 
-      showError(title, message); 
+      showError(title, message);
       return Promise.reject(error);
     }
   );

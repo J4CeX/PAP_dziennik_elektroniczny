@@ -12,8 +12,12 @@ export const NotificationProvider = ({ children }) => {
   });
 
   const showError = (title, message) => {
-    setNotification({ isOpen: true, title, message, type: 'error' });
-  };
+  const cleanMessage = typeof message === 'object' 
+    ? (message.message || JSON.stringify(message)) 
+    : message;
+    
+  setNotification({ isOpen: true, title, message: cleanMessage, type: 'error' });
+};
 
   const showWarning = (title, message) => {
     setNotification({ isOpen: true, title, message, type: 'warning' });
@@ -23,7 +27,6 @@ export const NotificationProvider = ({ children }) => {
     setNotification(prev => ({ ...prev, isOpen: false }));
   };
 
-  // Opcjonalne: automatyczne zamykanie po 5 sekundach
   useEffect(() => {
     if (notification.isOpen) {
       const timer = setTimeout(closeNotification, 5000);
@@ -34,16 +37,12 @@ export const NotificationProvider = ({ children }) => {
   return (
     <NotificationContext.Provider value={{ showError, showWarning }}>
       {children}
-      
-      {/* Usunęliśmy warunek notification.isOpen && */}
       <div style={{
         ...styles.container,
         backgroundColor: notification.type === 'error' ? '#d32f2f' : '#ffa000',
-        // Dynamicznie zmieniamy animację w zależności od stanu isOpen
         animation: notification.isOpen 
           ? 'slideUp 0.4s ease-out forwards' 
           : 'slideDown 0.4s ease-in forwards',
-        // Na starcie, gdy aplikacja się ładuje, okienko musi być ukryte
         visibility: notification.title ? 'visible' : 'hidden' 
       }}>
         <div style={styles.content}>

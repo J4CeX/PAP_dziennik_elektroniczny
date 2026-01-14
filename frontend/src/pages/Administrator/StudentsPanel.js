@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { studentService, teacherService, groupService, userService } from '../../services/api';
 import StudentsList from '../../components/Administrator/StudentsList';
+import { useNotification } from '../../context/NotificationContext';
 
 const StudentsPanel = () => {
   const [groups, setGroups] = useState([]);
@@ -23,10 +24,19 @@ const StudentsPanel = () => {
     name: '', surname: '', gender: 'Male', birthDate: '',
     admissionDate: new Date().toISOString().split('T')[0], groupId: ''
   });
+  const { showError } = useNotification();
 
   useEffect(() => {
     loadData();
   }, []);
+
+  const handleOpenAddGroup = () => {
+    if (teachers.length === 0) {
+      showError("Brak nauczycieli", "Najpierw dodaj nauczyciela, aby móc utworzyć klasę i przypisać jej wychowawcę.");
+    } else {
+      setIsModalOpen(true);
+    }
+  };
 
   const openPasswordModal = (userId) => {
       setSelectedUserId(userId);
@@ -38,7 +48,6 @@ const StudentsPanel = () => {
       if (!newPassword) return;
 
       try {
-          // Wykorzystujemy istniejący serwis userService (pamiętaj o dodaniu go do api.js)
           await userService.update(selectedUserId, { password: newPassword });
           alert("Hasło zostało pomyślnie zmienione!");
           setIsPasswordModalOpen(false);
@@ -82,7 +91,7 @@ const StudentsPanel = () => {
               if (dbGroup) {
                   await groupService.delete(dbGroup.id);
                   alert("Klasa została usunięta.");
-                  loadData(); // Odśwież dane
+                  loadData();
               }
           } catch (err) {
               console.error("Błąd usuwania klasy:", err);
@@ -174,7 +183,7 @@ const StudentsPanel = () => {
   return (
     <div style={{ padding: 20 }}>
       <div style={{ display: 'flex', gap: '10px', marginBottom: 20 }}>
-        <button onClick={() => setIsModalOpen(true)} style={styles.addBtn}>+ Dodaj Klasę</button>
+        <button onClick={handleOpenAddGroup} style={styles.addBtn}>+ Dodaj Klasę</button>
         <button onClick={() => setIsStudentModalOpen(true)} style={{...styles.addBtn, backgroundColor: '#28a745'}}>+ Dodaj Ucznia</button>
       </div>
 
