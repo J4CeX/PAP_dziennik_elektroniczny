@@ -6,13 +6,13 @@ const StudentDetailsDrawer = ({ student, onClose, remarkInput, onRemarkChange, o
   if (!student) return null;
 
   const getRemarkBgColor = (type) => {
-    if (type === 'Pozytywna') return '#d4edda'; 
-    if (type === 'Negatywna') return '#f8d7da'; 
+    if (type === 'Positive') return '#d4edda'; 
+    if (type === 'Negative') return '#f8d7da'; 
     return '#fff9e6'; 
   };
 
   const getRemarkBorderColor = (type) => {
-    return type === 'Pozytywna' ? '#28a745' : '#dc3545';
+    return type === 'Positive' ? '#28a745' : '#dc3545';
   };
 
   const handleAddClick = () => {
@@ -52,13 +52,13 @@ const StudentDetailsDrawer = ({ student, onClose, remarkInput, onRemarkChange, o
         <div style={styles.toggleContainer}>
           <button 
             onClick={() => setRemarkType('Pozytywna')}
-            style={{...styles.toggleBtn, backgroundColor: remarkType === 'Pozytywna' ? '#28a745' : '#eee', color: remarkType === 'Pozytywna' ? 'white' : 'black'}}
+            style={{...styles.toggleBtn, backgroundColor: remarkType === 'Pozytywna' ? '#28a745' : '#eee', color: remarkType === 'Positive' ? 'white' : 'black'}}
           >
             Pozytywna
           </button>
           <button 
             onClick={() => setRemarkType('Negatywna')}
-            style={{...styles.toggleBtn, backgroundColor: remarkType === 'Negatywna' ? '#dc3545' : '#eee', color: remarkType === 'Negatywna' ? 'white' : 'black'}}
+            style={{...styles.toggleBtn, backgroundColor: remarkType === 'Negatywna' ? '#dc3545' : '#eee', color: remarkType === 'Negative' ? 'white' : 'black'}}
           >
             Negatywna
           </button>

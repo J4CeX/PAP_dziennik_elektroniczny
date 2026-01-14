@@ -126,12 +126,16 @@ const TeacherStudentsView = () => {
         if (!remarkInput.trim()) return;
 
         const subjectId = selectedClass?.subjectId;
+        const typeMap = {
+            "Pozytywna": "Positive",
+            "Negatywna": "Negative"
+        };
 
         const remarkData = {
             studentId: activeStudent.id,
             teacherId: user.id,
             subjectId: subjectId,
-            type: selectedType, 
+            type: typeMap[selectedType] || selectedType,
             description: remarkInput
         };
 

@@ -2,10 +2,9 @@ import React from 'react';
 
 const getHeaderColor = (type) => {
     switch (type) {
-        case 'Pozytywna':
-        case 'Pochwała':
+        case 'Positive':
             return '#d4edda'; 
-        case 'Negatywna':
+        case 'Negative':
             return '#f8d7da'; 
         default:
             return '#f8f9fa'; 
