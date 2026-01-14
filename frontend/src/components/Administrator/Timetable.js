@@ -1,7 +1,7 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
 
-const Timetable = ({ subjects, onDeleteSubject }) => {
+const Timetable = ({ subjects, onDeleteSubject, onAttendanceClick }) => {
   const { user } = useAuth(); 
   const days = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek'];
   const hours = ['8:00', '9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00'];
@@ -70,6 +70,15 @@ const Timetable = ({ subjects, onDeleteSubject }) => {
                             ×
                           </button>
                         )}
+                        {user?.role === 'teacher' && (
+                          <button 
+                            onClick={(e) => { e.stopPropagation(); onAttendanceClick(sub); }} 
+                            style={styles.attendanceSmallBtn}
+                            title="Sprawdź obecność"
+                          >
+                            ✅
+                          </button>
+                        )}
                         <div style={styles.subjectName}>{sub.lesson.name}</div>
                         <div style={styles.subjectInfo}>
                           {user?.role === 'teacher' ? (
@@ -127,6 +136,23 @@ const styles = {
     fontWeight: 'bold',
     zIndex: 100,
     transition: 'background 0.2s'
+  },
+  attendanceSmallBtn: {
+  position: 'absolute',
+  top: '2px',
+  right: '5px',
+  background: 'white',
+  border: 'none',
+  borderRadius: '50%',
+  width: '22px',
+  height: '22px',
+  cursor: 'pointer',
+  fontSize: '12px',
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
+  zIndex: 100
   }
 };
 

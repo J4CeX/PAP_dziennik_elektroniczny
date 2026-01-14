@@ -35,12 +35,6 @@ const StudentsGradeTable = ({
           <p style={{color: '#666'}}>Zarządzanie klasą: {selectedClass.number + selectedClass.sign}</p>
         </div>
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-          <button 
-            onClick={() => setIsAttendanceMode(!isAttendanceMode)} 
-            style={isAttendanceMode ? styles.cancelBtn : styles.attendanceBtn}
-          >
-            {isAttendanceMode ? 'Anuluj obecność' : '✅ Sprawdź obecność'}
-          </button>
 
           <button onClick={onOpenTestModal} style={styles.testBtn}>
             📝 Zaplanuj sprawdzian
@@ -55,32 +49,11 @@ const StudentsGradeTable = ({
         </div>
       </div>
 
-      {isAttendanceMode && (
-        <div style={styles.attendanceBar}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-            <label style={{ fontWeight: 'bold' }}>Data zajęć:</label>
-            <input 
-              type="date" 
-              style={styles.dateInput}
-              value={attendanceDate}
-              onChange={(e) => setAttendanceDate(e.target.value)}
-            />
-            <span style={{ color: '#666', fontSize: '0.9em' }}>
-              (Zaznacz uczniów obecnych na lekcji)
-            </span>
-          </div>
-          <button onClick={onSaveAttendance} style={styles.saveAttendanceBtn}>
-            Zapisz listę obecności
-          </button>
-        </div>
-      )}
-
       <table style={styles.table}>
         <thead>
           <tr>
             <th style={styles.th}>Uczeń</th>
             <th style={styles.th}>Oceny</th>
-            {isAttendanceMode && <th style={{...styles.th, textAlign: 'center'}}>Obecność</th>}
             {isEditMode && <th style={styles.th}>Nowa ocena</th>}
           </tr>
         </thead>
@@ -99,20 +72,6 @@ const StudentsGradeTable = ({
                   ))}
                 </div>
               </td>
-
-              {isAttendanceMode && (
-                <td style={{...styles.td, textAlign: 'center'}}>
-                  <input 
-                    type="checkbox"
-                    style={styles.checkbox}
-                    checked={attendanceData[s.id] || false}
-                    onChange={(e) => setAttendanceData({
-                      ...attendanceData, 
-                      [s.id]: e.target.checked
-                    })}
-                  />
-                </td>
-              )}
 
               {isEditMode && (
                 <td style={styles.td}>
