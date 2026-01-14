@@ -38,6 +38,14 @@ const StudentsPanel = () => {
     }
   };
 
+  const handleOpenAddStudent = () => {
+    if (allGroupsFromDb.length === 0) {
+      showError("Brak klas", "Najpierw musisz utworzyć przynajmniej jedną klasę, aby móc przypisać do niej ucznia.");
+    } else {
+      setIsStudentModalOpen(true);
+    }
+  };
+
   const openPasswordModal = (userId) => {
       setSelectedUserId(userId);
       setIsPasswordModalOpen(true);
@@ -80,8 +88,8 @@ const StudentsPanel = () => {
       const groupToDelete = groups.find(g => g.className === className);
       
       if (groupToDelete && groupToDelete.students.length > 0) {
-          alert("Nie można usunąć klasy, która zawiera uczniów. Najpierw usuń lub przenieś uczniów.");
-          return;
+        showError("Klasa nie jest pusta", "Nie można usunąć klasy, która zawiera uczniów. Najpierw przenieś ich do innej grupy lub usuń z systemu.");
+        return;
       }
 
       if (window.confirm(`Czy na pewno chcesz usunąć klasę ${className}?`)) {
@@ -184,7 +192,12 @@ const StudentsPanel = () => {
     <div style={{ padding: 20 }}>
       <div style={{ display: 'flex', gap: '10px', marginBottom: 20 }}>
         <button onClick={handleOpenAddGroup} style={styles.addBtn}>+ Dodaj Klasę</button>
-        <button onClick={() => setIsStudentModalOpen(true)} style={{...styles.addBtn, backgroundColor: '#28a745'}}>+ Dodaj Ucznia</button>
+        <button 
+          onClick={handleOpenAddStudent} 
+          style={{...styles.addBtn, backgroundColor: '#28a745'}}
+        >
+          + Dodaj Ucznia
+        </button>
       </div>
 
       {error && <p style={{color: 'red'}}>{error}</p>}
