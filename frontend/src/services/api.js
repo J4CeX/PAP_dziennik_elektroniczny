@@ -40,7 +40,8 @@ export const gradeService = {
 
 export const groupService = {
   getAll: () => api.get('/groups'),
-  create: (data) => api.post('/groups', data)
+  create: (data) => api.post('/groups', data),
+  delete: (id) => api.delete(`/groups/${id}`) 
 };
 
 export const lessonService = {

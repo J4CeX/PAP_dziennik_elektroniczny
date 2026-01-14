@@ -67,6 +67,30 @@ const StudentsPanel = () => {
   }
 };
 
+  const handleDeleteGroup = async (className) => {
+      const groupToDelete = groups.find(g => g.className === className);
+      
+      if (groupToDelete && groupToDelete.students.length > 0) {
+          alert("Nie można usunąć klasy, która zawiera uczniów. Najpierw usuń lub przenieś uczniów.");
+          return;
+      }
+
+      if (window.confirm(`Czy na pewno chcesz usunąć klasę ${className}?`)) {
+          try {
+              const dbGroup = allGroupsFromDb.find(g => `${g.groupNumber}${g.groupSign}` === className);
+              
+              if (dbGroup) {
+                  await groupService.delete(dbGroup.id);
+                  alert("Klasa została usunięta.");
+                  loadData(); // Odśwież dane
+              }
+          } catch (err) {
+              console.error("Błąd usuwania klasy:", err);
+              alert("Nie udało się usunąć klasy. Upewnij się, że nie jest ona powiązana z planem lekcji.");
+          }
+      }
+  };
+
   const loadData = () => {
     setLoading(true);
     Promise.all([
@@ -156,7 +180,7 @@ const StudentsPanel = () => {
 
       {error && <p style={{color: 'red'}}>{error}</p>}
       
-      <StudentsList groups={groups} onDelete={handleDeleteStudent} onPasswordClick={openPasswordModal} />
+      <StudentsList groups={groups} onDelete={handleDeleteStudent} onPasswordClick={openPasswordModal} onDeleteGroup={handleDeleteGroup}/>
 
       {isModalOpen && (
         <div style={styles.modalOverlay}>

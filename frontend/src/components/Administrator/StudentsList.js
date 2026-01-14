@@ -5,7 +5,7 @@ const getField = (obj, ...keys) => {
   return '';
 };
 
-const StudentsList = ({ groups, onDelete, onPasswordClick }) => {
+const StudentsList = ({ groups, onDelete, onPasswordClick, onDeleteGroup}) => {
   return (
     <div>
       {groups.map(({ className, tutor, students }) => (
@@ -13,6 +13,13 @@ const StudentsList = ({ groups, onDelete, onPasswordClick }) => {
           <div style={styles.header}>
             <h3 style={styles.classTitle}>Klasa {className}</h3>
             <span style={styles.tutorLabel}>Wychowawca: <strong>{tutor}</strong></span>
+            <button 
+                onClick={() => onDeleteGroup(className)}
+                style={styles.deleteGroupBtn}
+                title="Usuń pustą klasę"
+              >
+                Usuń Klasę
+              </button>
           </div>
 
           <div style={{ overflowX: 'auto' }}>
@@ -23,14 +30,14 @@ const StudentsList = ({ groups, onDelete, onPasswordClick }) => {
                     <th style={styles.th}>ID</th>
                     <th style={styles.th}>Imię</th>
                     <th style={styles.th}>Nazwisko</th>
-                    <th style={styles.th}>Email (Login)</th> {/* NOWA KOLUMNA */}
+                    <th style={styles.th}>Email (Login)</th>
                     <th style={{...styles.th, textAlign: 'right'}}>Akcje</th> 
                   </tr>
                 </thead>
                 <tbody>
                   {students.map((s) => {
                     const studentId = getField(s, 'id', 'studentId', 'student_id');
-                    const userId = s.user?.id; // Pobieramy ID z relacji User
+                    const userId = s.user?.id; 
 
                     return (
                       <tr key={studentId} style={styles.tr}>
@@ -38,19 +45,17 @@ const StudentsList = ({ groups, onDelete, onPasswordClick }) => {
                         <td style={styles.td}>{getField(s, 'firstName', 'first_name', 'name')}</td>
                         <td style={styles.td}>{getField(s, 'lastName', 'last_name', 'surname')}</td>
                         
-                        {/* WYŚWIETLANIE EMAILA */}
                         <td style={{...styles.td, color: '#007bff', fontWeight: '500'}}>
                           {s.user?.email || <span style={{color: '#ccc'}}>Brak konta</span>}
                         </td>
 
                         <td style={{...styles.td, textAlign: 'right'}}>
                           <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                            {/* PRZYCISK ZMIANY HASŁA */}
                             <button 
                               onClick={() => onPasswordClick(userId)}
                               style={styles.passwordBtn}
                               title="Zmień hasło"
-                              disabled={!userId} // Wyłączone, jeśli uczeń nie ma Usera
+                              disabled={!userId} 
                             >
                               🔑
                             </button>
@@ -120,6 +125,17 @@ const styles = {
     borderRadius: '4px',
     cursor: 'pointer',
     fontSize: '0.8rem'
+  },
+  deleteGroupBtn: {
+    padding: '5px 10px',
+    backgroundColor: '#fff',
+    color: '#dc3545',
+    border: '1px solid #dc3545',
+    borderRadius: '4px',
+    cursor: 'pointer',
+    fontSize: '0.8rem',
+    fontWeight: 'bold',
+    transition: 'all 0.2s'
   }
 };
 
