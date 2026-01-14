@@ -9,6 +9,33 @@ const api = axios.create({
   } 
 }); 
 
+export const setupInterceptors = (showError) => {
+  api.interceptors.response.use(
+    (response) => response, 
+    (error) => {
+      let title = "Błąd serwera";
+      let message = "Wystąpił nieoczekiwany problem.";
+
+      if (!error.response) {
+        title = "Błąd połączenia";
+        message = "Nie można połączyć się z serwerem. Sprawdź, czy backend jest uruchomiony.";
+      } else {
+        const status = error.response.status;
+        if (status === 400) title = "Nieprawidłowe żądanie";
+        if (status === 401) title = "Brak autoryzacji";
+        if (status === 403) title = "Brak uprawnień";
+        if (status === 404) title = "Nie znaleziono zasobu";
+        if (status >= 500) title = "Błąd krytyczny";
+        
+        message = error.response.data?.message || error.response.data || message;
+      }
+
+      showError(title, message); 
+      return Promise.reject(error);
+    }
+  );
+};
+
 export const studentService = { 
   getAll: () => api.get('/students'), 
   getById: (id) => api.get(`/students/${id}`), 
