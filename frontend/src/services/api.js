@@ -62,6 +62,7 @@ export const testService = {
     create: (data) => api.post('/tests', data),
     getAll: () => api.get('/tests'),
     getByGroupId: (groupId) => api.get(`/tests/group/${groupId}`), 
+    delete: (id) => api.delete(`/tests/${id}`),
 };
 
 export const attendanceService = {

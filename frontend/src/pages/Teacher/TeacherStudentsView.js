@@ -7,91 +7,120 @@ import StudentsGradeTable from '../../components/Teacher/StudentsGradeTable';
 import StudentDetailsDrawer from '../../components/Teacher/StudentDetailsDrawer';
 
 const TeacherStudentsView = () => {
-  const { user } = useAuth();
-  
-  const [subjects, setSubjects] = useState([]);
-  const [expandedSubject, setExpandedSubject] = useState(null);
-  const [selectedClass, setSelectedClass] = useState(null);
-  const [students, setStudents] = useState([]);
-  const [selectedSubjectId, setSelectedSubjectId] = useState(null);
-  
-  const [isEditMode, setIsEditMode] = useState(false);
-  const [newGrades, setNewGrades] = useState({});
-  const [gradeDetails, setGradeDetails] = useState({ description: '', weight: 1, category: '' });
-  const [activeStudent, setActiveStudent] = useState(null);
-  const [remarkInput, setRemarkInput] = useState('');
-
-  const [isTestModalOpen, setIsTestModalOpen] = useState(false);
-  const [testFormData, setTestFormData] = useState({ name: '', testDate: new Date().toISOString().split('T')[0] });
-
-  const [isAttendanceMode, setIsAttendanceMode] = useState(false);
-  const [attendanceData, setAttendanceData] = useState({}); 
-  const [attendanceDate, setAttendanceDate] = useState(new Date().toISOString().split('T')[0]);
-
-  const handleSaveAttendance = async () => {
-    const subjectId = selectedClass?.subjectId; // Teraz to zadziała!
+    const { user } = useAuth();
     
-    if (!subjectId) {
-        alert("Błąd: Brak ID lekcji z planu.");
-        return;
-    }
+    const [subjects, setSubjects] = useState([]);
+    const [expandedSubject, setExpandedSubject] = useState(null);
+    const [selectedClass, setSelectedClass] = useState(null);
+    const [students, setStudents] = useState([]);
+    const [upcomingTests, setUpcomingTests] = useState([]);
+    
+    const [isEditMode, setIsEditMode] = useState(false);
+    const [newGrades, setNewGrades] = useState({});
+    const [gradeDetails, setGradeDetails] = useState({ description: '', weight: 1, category: '' });
+    const [activeStudent, setActiveStudent] = useState(null);
+    const [remarkInput, setRemarkInput] = useState('');
 
-    const payload = students.map(s => ({
-        studentId: s.id,
-        subjectId: subjectId,
-        date: attendanceDate,
-        type: attendanceData[s.id] ? 'Presence' : 'Absence'
-    }));
+    const [isTestModalOpen, setIsTestModalOpen] = useState(false);
+    const [testFormData, setTestFormData] = useState({ name: '', testDate: new Date().toISOString().split('T')[0] });
 
-    try {
-        await attendanceService.saveBatch(payload);
-        alert("Obecność została zapisana!");
-        setIsAttendanceMode(false);
-    } catch (err) {
-        console.error("Szczegóły błędu:", err.response?.data);
-        alert("Błąd serwera przy zapisie obecności.");
-    }
-};
+    const [isAttendanceMode, setIsAttendanceMode] = useState(false);
+    const [attendanceData, setAttendanceData] = useState({}); 
+    const [attendanceDate, setAttendanceDate] = useState(new Date().toISOString().split('T')[0]);
 
-  useEffect(() => {
-    teacherService.getSubjects(user.id)
-      .then(response => setSubjects(response.data))
-      .catch(err => console.error("Błąd pobierania przedmiotów:", err));
-  }, [user.id]);
+    const handleSaveAttendance = async () => {
+        const subjectId = selectedClass?.subjectId; // Teraz to zadziała!
+        
+        if (!subjectId) {
+            alert("Błąd: Brak ID lekcji z planu.");
+            return;
+        }
 
-  const handleClassClick = (cls, subjectName) => {
-      setSelectedClass({ ...cls, subjectName }); 
-      setIsEditMode(false);
-      console.log("Id subjectu po kliknięciu klasy:", cls.subjectId);
-      
-      studentService.getWithGrades(cls.id, cls.lessonId)
-          .then(response => setStudents(response.data))
-          .catch(err => console.error("Błąd:", err));
-  };
+        const payload = students.map(s => ({
+            studentId: s.id,
+            subjectId: subjectId,
+            date: attendanceDate,
+            type: attendanceData[s.id] ? 'Presence' : 'Absence'
+        }));
+
+        try {
+            await attendanceService.saveBatch(payload);
+            alert("Obecność została zapisana!");
+            setIsAttendanceMode(false);
+        } catch (err) {
+            console.error("Szczegóły błędu:", err.response?.data);
+            alert("Błąd serwera przy zapisie obecności.");
+        }
+    };
+
+    useEffect(() => {
+      teacherService.getSubjects(user.id)
+        .then(response => setSubjects(response.data))
+        .catch(err => console.error("Błąd pobierania przedmiotów:", err));
+    }, [user.id]);
+
+    const handleClassClick = (cls, subjectName) => {
+        setSelectedClass({ ...cls, subjectName }); 
+        setIsEditMode(false);
+        
+        studentService.getWithGrades(cls.id, cls.lessonId)
+            .then(response => setStudents(response.data))
+            .catch(err => console.error("Błąd:", err));
+        
+        refreshTests(cls.id, cls.lessonId); 
+    };
+
+    const refreshTests = (groupId, lessonId) => {
+        testService.getByGroupId(groupId)
+            .then(res => {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                const filteredTests = res.data.filter(test => {
+                    const testDate = new Date(test.testDate);
+                    return test.lesson.id === lessonId && testDate >= today;
+                });
+                
+                const sortedTests = filteredTests.sort((a, b) => new Date(a.testDate) - new Date(b.testDate));
+                setUpcomingTests(sortedTests);
+            })
+            .catch(err => console.error("Błąd pobierania sprawdzianów:", err));
+    };
 
     const handleSaveTest = async (e) => {
         e.preventDefault();
         if (!testFormData.name.trim()) return alert("Podaj nazwę sprawdzianu");
 
         const payload = {
-          name: testFormData.name,
-          testDate: testFormData.testDate,
-          lessonId: selectedClass.lessonId,
-          groupId: selectedClass.id
+            name: testFormData.name,
+            testDate: testFormData.testDate,
+            lessonId: selectedClass.lessonId,
+            groupId: selectedClass.id
         };
 
-        console.log("Wysyłany payload testu:", payload);
-
         try {
-          await testService.create(payload);
-          alert("Sprawdzian został zaplanowany!");
-          setIsTestModalOpen(false);
-          setTestFormData({ name: '', testDate: new Date().toISOString().split('T')[0] });
+            await testService.create(payload);
+            alert("Sprawdzian został zaplanowany!");
+            setIsTestModalOpen(false);
+            setTestFormData({ name: '', testDate: new Date().toISOString().split('T')[0] });
+            
+            // AUTOMATYCZNE ODŚWIEŻANIE
+            refreshTests(selectedClass.id, selectedClass.lessonId);
         } catch (err) {
-          console.error("Błąd dodawania sprawdzianu:", err.response?.data);
-          alert("Wystąpił błąd podczas dodawania sprawdzianu: " + (err.response?.data || "Błąd serwera"));
+            alert("Błąd dodawania sprawdzianu.");
         }
     };
+
+    const handleRemoveTest = async (testId) => {
+          if (window.confirm("Czy na pewno chcesz usunąć ten sprawdzian?")) {
+              try {
+                  await testService.delete(testId);
+                  refreshTests(selectedClass.id, selectedClass.lessonId);
+              } catch (err) {
+                  alert("Błąd podczas usuwania sprawdzianu.");
+              }
+          }
+      };
 
     const handleSaveGrades = async () => {
       const lessonId = selectedClass.lessonId; 
@@ -175,13 +204,8 @@ const TeacherStudentsView = () => {
           onSaveGrades={handleSaveGrades}
           onStudentClick={setActiveStudent}
           onOpenTestModal={() => setIsTestModalOpen(true)}
-          isAttendanceMode={isAttendanceMode}
-          setIsAttendanceMode={setIsAttendanceMode}
-          attendanceData={attendanceData}
-          setAttendanceData={setAttendanceData}
-          attendanceDate={attendanceDate}
-          setAttendanceDate={setAttendanceDate}
-          onSaveAttendance={handleSaveAttendance}
+          upcomingTests={upcomingTests}
+          onRemoveTest={handleRemoveTest}
         />
       </div>
 

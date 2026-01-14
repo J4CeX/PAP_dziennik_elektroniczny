@@ -12,14 +12,15 @@ const StudentsGradeTable = ({
   onSaveGrades, 
   onStudentClick, 
   onOpenTestModal,
-  isAttendanceMode,
-  setIsAttendanceMode,
-  attendanceData,
-  setAttendanceData,
-  attendanceDate,
-  setAttendanceDate,
-  onSaveAttendance
+  upcomingTests,
+  onRemoveTest
 }) => {
+  const isToday = (dateString) => {
+      const today = new Date();
+      const testDate = new Date(dateString);
+      return today.toDateString() === testDate.toDateString();
+    };
+
   if (!selectedClass) return (
     <div style={styles.emptyState}>
       <h2>Witaj w panelu zarządzania</h2>
@@ -86,6 +87,40 @@ const StudentsGradeTable = ({
           ))}
         </tbody>
       </table>
+      
+      <div style={styles.testSection}>
+        <h3 style={styles.testHeader}>📅 Zaplanowane sprawdziany dla tej klasy</h3>
+        {upcomingTests && upcomingTests.length > 0 ? (
+          <div style={styles.testGrid}>
+            {upcomingTests.map(test => (
+              <div 
+                key={test.id} 
+                style={{
+                  ...styles.testCard, 
+                  backgroundColor: isToday(test.testDate) ? '#e9dffc' : '#f8f4ff', // Punkt 3: Ciemniejszy fiolet na dziś
+                  borderColor: isToday(test.testDate) ? '#6f42c1' : '#e1d5f5'
+                }}
+              >
+                {/* Punkt 1: Przycisk X */}
+                <button 
+                  onClick={() => onRemoveTest(test.id)} 
+                  style={styles.deleteTestBtn}
+                  title="Usuń sprawdzian"
+                >
+                  ×
+                </button>
+
+                <div style={styles.testDate}>
+                  {isToday(test.testDate) ? "DZISIAJ" : new Date(test.testDate).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' })}
+                </div>
+                <div style={styles.testTitle}>{test.name}</div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p style={{ color: '#888', fontStyle: 'italic' }}>Brak zaplanowanych sprawdzianów w najbliższym czasie.</p>
+        )}
+      </div>
 
       {isEditMode && (
         <div style={styles.formFooter}>
@@ -122,7 +157,62 @@ const styles = {
   formFooter: { marginTop: '25px', padding: '20px', backgroundColor: '#f0f7ff', borderRadius: '10px', border: '1px solid #cce5ff' },
   formRow: { display: 'flex', gap: '12px', marginBottom: '15px' },
   saveBtn: { width: '100%', padding: '12px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '1rem' },
-  emptyState: { textAlign: 'center', marginTop: '100px', color: '#888' }
+  emptyState: { textAlign: 'center', marginTop: '100px', color: '#888' },
+  testSection: {
+    marginTop: '30px',
+    padding: '20px',
+    backgroundColor: '#fff',
+    borderRadius: '10px',
+    boxShadow: '0 2px 8px rgba(0,0,0,0.05)'
+  },
+  testHeader:{
+    marginTop: 0,
+    marginBottom: '15px',
+    fontSize: '1.1rem',
+    color: '#333',
+    borderBottom: '2px solid #6f42c1',
+    display: 'inline-block',
+    paddingBottom: '5px'
+  },
+  testGrid:{
+    display: 'flex',
+    gap: '15px',
+    flexWrap: 'wrap'
+  },
+  testCard: {
+    position: 'relative',
+    border: '1px solid #e1d5f5',
+    borderRadius: '8px',
+    padding: '12px 15px',
+    minWidth: '200px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '5px',
+    transition: 'all 0.2s'
+  },
+  deleteTestBtn: {
+    position: 'absolute',
+    top: '5px',
+    right: '8px',
+    border: 'none',
+    background: 'transparent',
+    color: '#6f42c1',
+    fontSize: '18px',
+    cursor: 'pointer',
+    fontWeight: 'bold',
+    padding: '0 5px'
+  },
+  testDate: {
+    fontSize: '0.85rem',
+    fontWeight: 'bold',
+    color: '#6f42c1',
+    textTransform: 'uppercase'
+  },
+  testTitle: {
+    fontSize: '1rem',
+    fontWeight: '500',
+    color: '#333'
+  }
 };
 
 export default StudentsGradeTable;
