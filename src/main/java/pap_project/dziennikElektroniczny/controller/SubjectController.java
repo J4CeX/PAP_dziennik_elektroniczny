@@ -9,6 +9,10 @@ import pap_project.dziennikElektroniczny.repository.SubjectRepository;
 import pap_project.dziennikElektroniczny.repository.LessonRepository;
 import pap_project.dziennikElektroniczny.repository.TeacherRepository;
 import pap_project.dziennikElektroniczny.repository.GroupRepository;
+import pap_project.dziennikElektroniczny.repository.GradeRepository;
+import pap_project.dziennikElektroniczny.repository.RemarkRepository;
+import pap_project.dziennikElektroniczny.repository.PresenceRepository;
+import pap_project.dziennikElektroniczny.repository.TestRepository;
 
 import java.time.LocalTime;
 import java.util.List;
@@ -23,17 +27,29 @@ public class SubjectController {
     private final LessonRepository lessonRepository;
     private final TeacherRepository teacherRepository;
     private final GroupRepository groupRepository;
+    private final GradeRepository gradeRepository;
+    private final RemarkRepository remarkRepository;
+    private final PresenceRepository presenceRepository;
+    private final TestRepository testRepository;
 
     public SubjectController(
             SubjectRepository subjectRepository,
             LessonRepository lessonRepository,
             TeacherRepository teacherRepository,
-            GroupRepository groupRepository) {
+            GroupRepository groupRepository,
+            GradeRepository gradeRepository,
+            RemarkRepository remarkRepository,
+            PresenceRepository presenceRepository,
+            TestRepository testRepository) {
 
         this.subjectRepository = subjectRepository;
         this.lessonRepository = lessonRepository;
         this.teacherRepository = teacherRepository;
         this.groupRepository = groupRepository;
+        this.gradeRepository = gradeRepository;
+        this.remarkRepository = remarkRepository;
+        this.presenceRepository = presenceRepository;
+        this.testRepository = testRepository;
     }
 
     @GetMapping
@@ -139,12 +155,44 @@ public class SubjectController {
 
     @DeleteMapping("/{id}")
     @Transactional
-    public ResponseEntity<Void> deleteSubject(@PathVariable Long id) {
-        if (subjectRepository.existsById(id)) {
-            subjectRepository.deleteById(id);
-            return ResponseEntity.noContent().build();
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<?> deleteSubject(@PathVariable Long id) {
+        return subjectRepository.findById(id).map(subject -> {
+            Long groupId = subject.getGroup().getId();
+            Long lessonId = subject.getLesson().getId();
+
+            long otherOccurrences = subjectRepository.countByGroupIdAndLessonIdAndIdNot(groupId, lessonId, id);
+
+            if (otherOccurrences == 0) {
+                System.out.println("Ostatnia lekcja " + subject.getLesson().getName() + " dla grupy " + groupId + ". Usuwanie powiązanych danych...");
+                
+                gradeRepository.deleteByStudentGroupIdAndLessonId(groupId, lessonId);
+                testRepository.deleteByGroupIdAndLessonId(groupId, lessonId);
+                
+                remarkRepository.deleteBySubjectId(id);
+                
+                presenceRepository.deleteBySubjectId(id);
+            } else {
+                System.out.println("Pozostały jeszcze inne lekcje " + subject.getLesson().getName() + ". Oceny i testy zostają.");
+                
+                remarkRepository.deleteBySubjectId(id);
+                presenceRepository.deleteBySubjectId(id);
+            }
+
+            subjectRepository.delete(subject);
+            
+            return ResponseEntity.ok().build();
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/{id}/check-last")
+    public ResponseEntity<Map<String, Boolean>> isLastOccurrence(@PathVariable Long id) {
+        return subjectRepository.findById(id).map(subject -> {
+            long others = subjectRepository.countByGroupIdAndLessonIdAndIdNot(
+                subject.getGroup().getId(), 
+                subject.getLesson().getId(), 
+                id
+            );
+            return ResponseEntity.ok(Map.of("isLast", others == 0));
+        }).orElse(ResponseEntity.notFound().build());
     }
 }

@@ -13,4 +13,5 @@ public interface PresenceRepository extends JpaRepository<Presence, Long> {
     List<Presence> findBySubjectIdAndDate(Long subjectId, java.time.LocalDate date);
     List<Presence> findByStudentIdAndDate(Long studentId, java.time.LocalDate date);
     java.util.Optional<Presence> findByStudentIdAndSubjectIdAndDate(Long studentId, Long subjectId, java.time.LocalDate date);
+    void deleteBySubjectId(Long subjectId);
 }

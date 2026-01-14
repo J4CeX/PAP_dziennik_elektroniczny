@@ -43,6 +43,34 @@ const LessonsPanel = () => {
     }
   };
 
+  const handleDeleteSubject = async (subjectId, lessonName) => {
+    try {
+      // 1. Sprawdź, czy to ostatnie wystąpienie przedmiotu
+      const checkRes = await subjectService.checkIfLast(subjectId);
+      const isLast = checkRes.data.isLast;
+
+      // 2. Przygotuj dynamiczny komunikat
+      const confirmMsg = isLast 
+        ? `UWAGA: To ostatnia godzina "${lessonName}" w planie tej klasy.\n\nUsunięcie jej spowoduje całkowite i nieodwracalne USUNIĘCIE WSZYSTKICH OCEN i TESTÓW z tego przedmiotu dla tej klasy!`
+        : `Czy chcesz usunąć tę godzinę "${lessonName}" z planu?\n\nOceny i testy zostaną zachowane, ponieważ klasa ma ten przedmiot również w inne dni.`;
+
+      // 3. Potwierdzenie i usunięcie
+      if (window.confirm(confirmMsg)) {
+        await subjectService.delete(subjectId);
+        
+        const successMsg = isLast 
+          ? "Przedmiot wraz ze wszystkimi danymi został całkowicie usunięty."
+          : "Godzina lekcyjna została usunięta z planu. Oceny pozostały nienaruszone.";
+        
+        alert(successMsg);
+        loadTimetable(selectedGroupId);
+      }
+    } catch (err) {
+      console.error("Błąd podczas operacji usuwania:", err);
+      alert("Wystąpił błąd komunikacji z serwerem.");
+    }
+  };
+
   const loadTimetable = async (groupId) => {
     setLoading(true);
     try {
@@ -160,7 +188,7 @@ const LessonsPanel = () => {
         <div style={{ textAlign: 'center', padding: '50px' }}>Ładowanie planu zajęć...</div>
       ) : (
         selectedGroupId ? (
-          <Timetable subjects={subjects} />
+          <Timetable subjects={subjects} onDeleteSubject={handleDeleteSubject} />
         ) : (
           <div style={styles.emptyInfo}>Wybierz klasę z listy powyżej, aby zarządzać jej lekcjami.</div>
         )

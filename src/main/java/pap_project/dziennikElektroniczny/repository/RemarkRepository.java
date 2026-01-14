@@ -8,4 +8,5 @@ import java.util.List;
 @Repository
 public interface RemarkRepository extends JpaRepository<Remark, Long> {
     List<Remark> findByStudentId(Long studentId);
+    void deleteBySubjectId(Long subjectId);
 }

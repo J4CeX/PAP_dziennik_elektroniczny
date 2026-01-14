@@ -9,4 +9,5 @@ import java.util.List;
 public interface GradeRepository extends JpaRepository<Grade, Long> {
     List<Grade> findByStudentIdAndLessonId(Long studentId, Long lessonId);
     List<Grade> findByStudentId(Long studentId);
+    void deleteByStudentGroupIdAndLessonId(Long groupId, Long lessonId);
 }

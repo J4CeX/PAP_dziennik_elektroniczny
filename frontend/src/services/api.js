@@ -54,6 +54,8 @@ export const subjectService = {
   getByGroupId: (groupId) => api.get(`/subjects/group/${groupId}`),
   getByTeacherId: (teacherId) => api.get(`/subjects/teacher/${teacherId}`),
   create: (data) => api.post('/subjects', data),
+  delete: (id) => api.delete(`/subjects/${id}`),
+  checkIfLast: (id) => api.get(`/subjects/${id}/check-last`),
 };
 
 export const testService = {
