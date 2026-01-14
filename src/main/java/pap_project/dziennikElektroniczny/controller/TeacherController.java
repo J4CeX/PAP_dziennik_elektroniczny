@@ -12,6 +12,7 @@ import pap_project.dziennikElektroniczny.entity.User;
 import pap_project.dziennikElektroniczny.repository.UserRepository;
 import pap_project.dziennikElektroniczny.repository.TeacherRepository;
 import pap_project.dziennikElektroniczny.repository.SubjectRepository;
+import pap_project.dziennikElektroniczny.repository.GroupRepository;
 import java.util.*;
 import pap_project.dziennikElektroniczny.entity.Subject;
 
@@ -23,12 +24,14 @@ public class TeacherController {
     private final SubjectRepository subjectRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final GroupRepository groupRepository;
 
-    public TeacherController(TeacherRepository teacherRepository, SubjectRepository subjectRepository, UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public TeacherController(TeacherRepository teacherRepository, SubjectRepository subjectRepository, UserRepository userRepository, PasswordEncoder passwordEncoder, GroupRepository groupRepository) {
         this.teacherRepository = teacherRepository;
         this.subjectRepository = subjectRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.groupRepository = groupRepository;
     }
 
     @GetMapping("/{id}/subjects")
@@ -38,7 +41,6 @@ public class TeacherController {
             Map<Long, Map<String, Object>> grouped = new HashMap<>();
 
             for (Subject s : subjects) {
-                // Zabezpieczenie przed nullami
                 if (s.getLesson() == null || s.getGroup() == null) continue;
 
                 Long lessonId = s.getLesson().getId();
@@ -68,7 +70,7 @@ public class TeacherController {
             }
             return ResponseEntity.ok(new ArrayList<>(grouped.values()));
         } catch (Exception e) {
-            e.printStackTrace(); // To wypisze DOKŁADNY błąd w konsoli IntelliJ/Eclipse
+            e.printStackTrace(); 
             return ResponseEntity.internalServerError().build();
         }
     }
@@ -126,16 +128,24 @@ public class TeacherController {
 
     @DeleteMapping("/{id}")
     @Transactional
-    public ResponseEntity<Void> deleteTeacher(@PathVariable Long id) {
+    public ResponseEntity<?> deleteTeacher(@PathVariable Long id) {
+        if (groupRepository.existsByClassTutorId(id)) {
+            return ResponseEntity.status(409).body("Nie można usunąć nauczyciela, który jest wychowawcą grupy.");
+        }
+        
+        if (subjectRepository.existsByTeacherId(id)) {
+            return ResponseEntity.status(409).body("Nie można usunąć nauczyciela, który ma przypisane przedmioty w planie lekcji.");
+        }
+
         return teacherRepository.findById(id)
-        .map(teacher -> {
-            User userToDelete = teacher.getUser();
-            teacherRepository.delete(teacher);
-            if (userToDelete != null) {
-                userRepository.delete(userToDelete);
-            }
-            return ResponseEntity.ok().<Void>build();
-        })
-        .orElse(ResponseEntity.notFound().build());
+            .map(teacher -> {
+                User user = teacher.getUser();
+                teacherRepository.delete(teacher);
+                if (user != null) {
+                    userRepository.delete(user);
+                }
+                return ResponseEntity.ok().build();
+            })
+            .orElse(ResponseEntity.notFound().build());
     }
 }

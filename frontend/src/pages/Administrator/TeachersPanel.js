@@ -78,6 +78,20 @@ const TeachersPanel = () => {
     }
   };
 
+  const handleDeleteTeacher = async (teacherId) => {
+    if (window.confirm(`Czy na pewno chcesz usunąć nauczyciela o ID ${teacherId} oraz jego konto użytkownika?`)) {
+      try {
+        await teacherService.delete(teacherId);
+        alert("Nauczyciel został usunięty.");
+        loadTeachers(); // Odświeżenie listy
+      } catch (err) {
+        console.error("Błąd usuwania:", err);
+        const errorMsg = err.response?.data || "Nie udało się usunąć nauczyciela. Upewnij się, że nie jest wychowawcą i nie prowadzi lekcji.";
+        alert(errorMsg);
+      }
+    }
+  };
+
   if (isLoading) return <p>Ładowanie listy nauczycieli...</p>;
 
   return (
@@ -114,6 +128,12 @@ const TeachersPanel = () => {
                       style={{...styles.addBtn, backgroundColor: '#ffc107', color: '#000', fontSize: '0.8rem', padding: '5px 10px'}}
                   >
                       🔑 Hasło
+                  </button>
+                  <button 
+                      onClick={() => handleDeleteTeacher(t.id)}
+                      style={{...styles.actionBtn, backgroundColor: '#dc3545', color: '#fff'}}
+                  >
+                      Usuń
                   </button>
               </td>
           </tr>
@@ -199,6 +219,14 @@ const styles = {
   th: { textAlign: 'left', padding: '12px', borderBottom: '2px solid #eee', color: '#666' },
   td: { padding: '12px', borderBottom: '1px solid #eee' },
   degreeBadge: { backgroundColor: '#e9ecef', padding: '4px 8px', borderRadius: '4px', fontSize: '0.85em' },
+  actionBtn: { 
+    padding: '5px 10px', 
+    border: 'none', 
+    borderRadius: '4px', 
+    cursor: 'pointer', 
+    fontSize: '0.8rem',
+    fontWeight: 'bold'
+  },
   
   // Style Modala
   modalOverlay: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 2000 },
