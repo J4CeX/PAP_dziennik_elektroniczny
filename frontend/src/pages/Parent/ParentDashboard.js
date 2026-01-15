@@ -28,13 +28,13 @@ const ParentDashboard = () => {
     const hasFetched = useRef(false);
 
     useEffect(() => {
-        if (!user?.internalUserId) {
-            console.log("DEBUG: Brak internalUserId w AuthContext. Obiekt user:", user);
+        if (!user?.userId) {
+            console.log("DEBUG: Brak userId w AuthContext. Obiekt user:", user);
             return;
         }
 
         setLoading(true);
-        parentService.getChildrenByUserId(user.internalUserId)
+        parentService.getChildrenByUserId(user.userId)
             .then(res => {
                 console.log("DEBUG: Sukces, dzieci:", res.data);
                 setChildren(res.data || []);
@@ -47,7 +47,7 @@ const ParentDashboard = () => {
             .finally(() => {
                 setLoading(false);
             });
-    }, [user?.internalUserId]);
+    }, [user?.userId]);
 
     if (loading) return <div style={{ padding: '50px' }}>Ładowanie danych rodzica...</div>;
 
