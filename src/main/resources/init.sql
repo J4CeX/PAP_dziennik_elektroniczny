@@ -139,3 +139,13 @@ CREATE TABLE IF NOT EXISTS presence (
     CONSTRAINT chk_type_presence CHECK (type IN ('Absence', 'Lateness', 'Presence', 'Excused_Absence')),
     CONSTRAINT uq_student_presence_per_lesson UNIQUE ( student_id, subject_id, date )
 );
+
+INSERT INTO users (email, password_hash, role)
+SELECT 'admin@pap.com', '$2a$12$YV.puxfQmyk8j1l/uaGArOaJ0TMqwL5sOnqgiY9ooeRZLqDQ.rp7K', 'Admin'
+WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'admin@pap.com');
+
+INSERT INTO admins (user_id, name, surname)
+SELECT user_id, 'Admin', 'Admin'
+FROM users
+WHERE email = 'admin@pap.com'
+AND NOT EXISTS (SELECT 1 FROM admins a JOIN users u ON a.user_id = u.user_id WHERE u.email = 'admin@pap.com');

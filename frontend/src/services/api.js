@@ -100,4 +100,10 @@ export const userService = {
     update: (id, data) => api.put(`/users/${id}`, data),
 };
 
+export const adminService = {
+  getAll: () => api.get('/admins'),
+  getById: (id) => api.get(`/admins/${id}`),
+  getByUserId: (userId) => api.get(`/admins/user/${userId}`),
+};
+
 export default api;

@@ -30,6 +30,13 @@ public class AdminController {
         return adminRepository.findById(id)
         .map(ResponseEntity::ok)
         .orElse(ResponseEntity.notFound().build());
+    }  
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<Admin> getAdminByUserId(@PathVariable Long userId) {
+        return adminRepository.findByUserId(userId)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping

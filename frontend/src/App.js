@@ -22,7 +22,7 @@ const AppContent = () => {
   }
 
   if (user.role === 'teacher') return <TeacherDashboard />;
-  if (user.role === 'admin') return <AdministratorView />;
+  if (user.role === 'admin' || user.role === 'Admin') return <AdministratorView />;
 
   return <StudentDashboard />;
 };

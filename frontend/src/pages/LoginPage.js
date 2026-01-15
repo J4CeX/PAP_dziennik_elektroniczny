@@ -31,19 +31,8 @@ const LoginPage = () => {
     }
   };
 
-  const handleAdminLogin = (e) => {
-    e.preventDefault();
-    login({ personId: null, role: 'admin', email: 'admin@pap.com', userId: 0 });
-  };
-
   return (
     <div style={styles.container}>
-      <div style={styles.adminCorner}>
-        <button onClick={handleAdminLogin} style={styles.adminButton}>
-          Panel Administratora (Demo)
-        </button>
-      </div>
-
       <div style={styles.card}>
         <div style={styles.logoSection}>
           <h1 style={styles.mainTitle}>Dziennik PAP</h1>

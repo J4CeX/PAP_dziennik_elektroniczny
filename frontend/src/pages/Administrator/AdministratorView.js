@@ -4,8 +4,10 @@ import Sidebar from '../../components/Student/Sidebar';
 import StudentsPanel from './StudentsPanel';
 import TeachersPanel from './TeachersPanel';
 import LessonsPanel from './LessonsPanel';
+import AdminProfileView from './AdminProfileView';
 
 const ADMIN_TABS = [
+  { id: 'overview', label: 'Mój Profil', component: AdminProfileView },
   { id: 'students', label: 'Uczniowie', component: StudentsPanel },
   { id: 'teachers', label: 'Nauczyciele', component: TeachersPanel },
   { id: 'lessons', label: 'Lekcje', component: LessonsPanel },
