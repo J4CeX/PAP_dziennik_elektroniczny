@@ -17,6 +17,10 @@ const StudentsPanel = () => {
   const [selectedUserId, setSelectedUserId] = useState(null);
   const [newPassword, setNewPassword] = useState('');
 
+  const [isMoveModalOpen, setIsMoveModalOpen] = useState(false);
+  const [selectedStudentForMove, setSelectedStudentForMove] = useState(null);
+  const [targetGroupId, setTargetGroupId] = useState('');
+
   const [groupFormData, setGroupFormData] = useState({
     groupNumber: '', groupSign: '', tutorId: '', establishmentDate: '', graduationDate: ''
   });
@@ -29,6 +33,29 @@ const StudentsPanel = () => {
   useEffect(() => {
     loadData();
   }, []);
+
+  const openMoveModal = (studentId) => {
+    setSelectedStudentForMove(studentId);
+    setIsMoveModalOpen(true);
+  };
+
+  const handleMoveStudent = async (e) => {
+    e.preventDefault();
+    if (!targetGroupId) return;
+
+    try {
+      await studentService.update(selectedStudentForMove, { 
+        group: { id: parseInt(targetGroupId) } 
+      });
+      
+      showSuccess("Przeniesiono", "Uczeń został pomyślnie przeniesiony do nowej klasy.");
+      setIsMoveModalOpen(false);
+      setTargetGroupId('');
+      loadData(); 
+    } catch (err) {
+      showError("Błąd", "Nie udało się przenieść ucznia.");
+    }
+  };
 
   const handleOpenAddGroup = () => {
     if (teachers.length === 0) {
@@ -86,7 +113,7 @@ const StudentsPanel = () => {
   };
 
   const handleDeleteStudent = async (studentId) => {
-  const confirmed = await askConfirm("Usuwanie ucznia", `Czy jesteś pewien ze chcesz usunąć ucznia o ID ${studentId}?`);
+  const confirmed = await askConfirm("Usuwanie ucznia", "Czy jesteś pewien ze chcesz usunąć ucznia o ID ${studentId}?");
   if (confirmed) {
     try {
       await studentService.delete(studentId);
@@ -103,7 +130,7 @@ const StudentsPanel = () => {
       const groupToDelete = groups.find(g => g.className === className);
       
       if (groupToDelete && groupToDelete.students.length > 0) {
-        showError("Klasa nie jest pusta", "Nie można usunąć klasy, która zawiera uczniów. Najpierw przenieś ich do innej grupy lub usuń z systemu.");
+        showError("Klasa nie jest pusta", "Nie można usunąć klasy, która zawiera uczniów. Najpierw usuń ich z systemu.");
         return;
       }
 
@@ -222,7 +249,13 @@ const StudentsPanel = () => {
 
       {error && <p style={{color: 'red'}}>{error}</p>}
       
-      <StudentsList groups={groups} onDelete={handleDeleteStudent} onPasswordClick={openPasswordModal} onDeleteGroup={handleDeleteGroup}/>
+      <StudentsList
+        groups={groups}
+        onDelete={handleDeleteStudent}
+        onPasswordClick={openPasswordModal}
+        onDeleteGroup={handleDeleteGroup}
+        onMoveClick={openMoveModal}
+      />
 
       {isModalOpen && (
         <div style={styles.modalOverlay}>
@@ -317,6 +350,33 @@ const StudentsPanel = () => {
               <div style={styles.modalActions}>
                 <button type="button" onClick={() => setIsPasswordModalOpen(false)} style={styles.cancelBtn}>Anuluj</button>
                 <button type="submit" style={{...styles.saveBtn, backgroundColor: '#ffc107', color: '#000'}}>Zaktualizuj hasło</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {isMoveModalOpen && (
+        <div style={styles.modalOverlay}>
+          <div style={styles.modalContent}>
+            <h3>Przenieś ucznia</h3>
+            <p style={{fontSize: '0.9rem', color: '#666', marginBottom: '15px'}}>
+              Wybierz klasę docelową dla ucznia (ID: {selectedStudentForMove}):
+            </p>
+            <form onSubmit={handleMoveStudent} style={styles.form}>
+              <select 
+                required 
+                value={targetGroupId} 
+                onChange={e => setTargetGroupId(e.target.value)} 
+                style={styles.input}
+              >
+                <option value="">-- Wybierz klasę docelową --</option>
+                {allGroupsFromDb.map(g => (
+                  <option key={g.id} value={g.id}>{g.groupNumber}{g.groupSign}</option>
+                ))}
+              </select>
+              <div style={styles.modalActions}>
+                <button type="button" onClick={() => setIsMoveModalOpen(false)} style={styles.cancelBtn}>Anuluj</button>
+                <button type="submit" style={{...styles.saveBtn, backgroundColor: '#17a2b8'}}>Zatwierdź przeniesienie</button>
               </div>
             </form>
           </div>

@@ -5,7 +5,7 @@ const getField = (obj, ...keys) => {
   return '';
 };
 
-const StudentsList = ({ groups, onDelete, onPasswordClick, onDeleteGroup}) => {
+const StudentsList = ({ groups, onDelete, onPasswordClick, onDeleteGroup, onMoveClick}) => {
   return (
     <div>
       {groups.map(({ className, tutor, students }) => (
@@ -51,6 +51,13 @@ const StudentsList = ({ groups, onDelete, onPasswordClick, onDeleteGroup}) => {
 
                         <td style={{...styles.td, textAlign: 'right'}}>
                           <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                            <button 
+                              onClick={() => onMoveClick(studentId)}
+                              style={styles.moveBtn}
+                              title="Przenieś do innej klasy"
+                            >
+                              🔄
+                            </button>
                             <button 
                               onClick={() => onPasswordClick(userId)}
                               style={styles.passwordBtn}
@@ -136,7 +143,16 @@ const styles = {
     fontSize: '0.8rem',
     fontWeight: 'bold',
     transition: 'all 0.2s'
-  }
+  },
+  moveBtn: {
+    padding: '4px 8px',
+    backgroundColor: '#17a2b8',
+    color: 'white',
+    border: 'none',
+    borderRadius: '4px',
+    cursor: 'pointer',
+    fontSize: '0.9rem'
+  },
 };
 
 export default StudentsList;
