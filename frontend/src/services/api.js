@@ -107,8 +107,11 @@ export const adminService = {
 };
 
 export const parentService = {
+    getAll: () => api.get('/parents'),
+    getById: (id) => api.get(`/parents/${id}`),
     getByStudentId: (studentId) => api.get(`/parents/student/${studentId}`),
     create: (data) => api.post('/parents', data),
+    delete: (id) => api.delete(`/parents/${id}`),
 };
 
 export default api;
