@@ -1,7 +1,7 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
 
-const Timetable = ({ subjects, onDeleteSubject, onAttendanceClick }) => {
+const Timetable = ({ subjects, onDeleteSubject, onAttendanceClick, weekDates }) => {
   const { user } = useAuth(); 
   const days = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek'];
   const hours = ['8:00', '9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00'];
@@ -46,7 +46,27 @@ const Timetable = ({ subjects, onDeleteSubject, onAttendanceClick }) => {
         <thead>
           <tr>
             <th style={styles.timeCol}></th>
-            {days.map(day => <th key={day} style={styles.headerCell}>{day}</th>)}
+            {days.map((day, index) => {
+              const dateObj = weekDates && weekDates[index];
+              let formattedDate = null;
+              
+              if (dateObj instanceof Date && !isNaN(dateObj)) {
+                formattedDate = dateObj.toLocaleDateString('pl-PL');
+              } else if (typeof dateObj === 'string') {
+                formattedDate = new Date(dateObj).toLocaleDateString('pl-PL');
+              }
+
+              return (
+                <th key={day} style={styles.headerCell}>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <span>{day}</span>
+                    {formattedDate && (
+                      <span style={styles.dateSubtitle}>{formattedDate}</span>
+                    )}
+                  </div>
+                </th>
+              );
+            })}
           </tr>
         </thead>
         <tbody>
@@ -110,7 +130,19 @@ const Timetable = ({ subjects, onDeleteSubject, onAttendanceClick }) => {
 const styles = {
   container: { overflowX: 'auto', marginTop: '20px', paddingBottom: '60px' },
   table: { width: '100%', borderCollapse: 'collapse', backgroundColor: '#fff', tableLayout: 'fixed' },
-  headerCell: { border: '2px solid #000', padding: '15px', textAlign: 'center', fontWeight: 'bold' },
+  headerCell: { 
+    border: '2px solid #000', 
+    padding: '12px 5px',
+    textAlign: 'center', 
+    fontWeight: 'bold',
+    backgroundColor: '#f8f9fa' 
+  },
+  dateSubtitle: { 
+    fontSize: '0.75rem',
+    fontWeight: 'normal', 
+    marginTop: '4px', 
+    color: '#666'
+  },
   timeCol: { width: '80px' },
   timeCell: { border: '2px solid #000', padding: '5px', textAlign: 'center', fontWeight: 'bold', verticalAlign: 'top', backgroundColor: '#fafafa' },
   cell: { border: '1px solid #000', width: '18%', padding: '5px', verticalAlign: 'top', position: 'relative' },
