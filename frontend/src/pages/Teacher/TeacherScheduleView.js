@@ -54,21 +54,29 @@ const TeacherScheduleView = () => {
   };
 
   const handleOpenAttendance = async (sub) => {
-    setSelectedSubject(sub);
-    const dayMap = {
-        'Niedziela': 0, 'Poniedziałek': 1, 'Wtorek': 2, 'Środa': 3, 
-        'Czwartek': 4, 'Piątek': 5, 'Sobota': 6
-    };
-    const targetDay = dayMap[sub.dayOfWeek];
-    const now = new Date();
-    const currentDay = now.getDay();
-    const diff = (currentDay >= targetDay) ? (currentDay - targetDay) : (7 - (targetDay - currentDay));
-    
-    const dateIdx = dayMap[sub.dayOfWeek];
-    const autoDate = weekDates[dateIdx].toISOString().split('T')[0];
-    
-    setAttendanceDate(autoDate);
-    setIsModalOpen(true);
+      setSelectedSubject(sub);
+      
+      // Mapujemy dni tak, aby odpowiadały indeksom w Twojej tablicy weekDates (0 = Poniedziałek)
+      const dayMap = {
+          'Poniedziałek': 0, 
+          'Wtorek': 1, 
+          'Środa': 2, 
+          'Czwartek': 3, 
+          'Piątek': 4, 
+          'Sobota': 5,
+          'Niedziela': 6
+      };
+
+      // Teraz dateIdx dla Poniedziałku wyniesie 0, co poprawnie wskaże na weekDates[0]
+      const dateIdx = dayMap[sub.dayOfWeek];
+      
+      // Dodatkowe zabezpieczenie: sprawdź czy indeks istnieje w tablicy
+      if (weekDates[dateIdx]) {
+        const autoDate = weekDates[dateIdx].toISOString().split('T')[0];
+        setAttendanceDate(autoDate);
+      }
+      
+      setIsModalOpen(true);
 
     try {
       const res = await teacherService.getClassStudents(sub.group.id);
