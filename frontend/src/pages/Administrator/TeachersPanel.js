@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { teacherService, userService } from '../../services/api';
+import { useNotification } from '../../context/NotificationContext';
 
 const TeachersPanel = () => {
   const [teachers, setTeachers] = useState([]);
@@ -18,6 +19,8 @@ const TeachersPanel = () => {
     degree: ''
   });
 
+  const { showError, showSuccess, askConfirm } = useNotification();
+
   useEffect(() => {
     loadTeachers();
   }, []);
@@ -33,19 +36,34 @@ const TeachersPanel = () => {
 
       try {
           await userService.update(selectedUserId, { password: newPassword });
-          alert("Hasło zostało pomyślnie zmienione!");
+          showSuccess("Sukces", "Hasło zostało pomyślnie zmienione!");
           setIsPasswordModalOpen(false);
           setNewPassword('');
       } catch (err) {
-          alert("Błąd podczas zmiany hasła.");
+          showError("Błąd", "Błąd podczas zmiany hasła.");
       }
+  };
+
+  const removePolishChars = (str) => {
+      const map = {
+          'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z',
+          'Ą': 'a', 'Ć': 'c', 'Ę': 'e', 'Ł': 'l', 'Ń': 'n', 'Ó': 'o', 'Ś': 's', 'Ź': 'z', 'Ż': 'z'
+      };
+      return str.replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/g, m => map[m]);
   };
 
   const generateLoginPreview = (name, surname) => {
       if (!name || !surname) return "";
-      const cleanSurname = surname.substring(0, 7).toLowerCase().replace(/[^a-z]/g, '');
-      const cleanName = name.substring(0, 1).toLowerCase().replace(/[^a-z]/g, '');
-      return `${cleanName}${cleanSurname}@pap.com`;
+      
+      // Najpierw zamieniamy polskie znaki na angielskie
+      const cleanName = removePolishChars(name.substring(0, 1).toLowerCase());
+      const cleanSurname = removePolishChars(surname.substring(0, 7).toLowerCase());
+      
+      // Usuwamy wszystko, co nie jest literą a-z (na wszelki wypadek)
+      const safeName = cleanName.replace(/[^a-z]/g, '');
+      const safeSurname = cleanSurname.replace(/[^a-z]/g, '');
+      
+      return `${safeName}${safeSurname}@pap.com`;
   };
 
   const loadTeachers = () => {
@@ -71,23 +89,24 @@ const TeachersPanel = () => {
       setIsModalOpen(false);
       setFormData({ name: '', surname: '', gender: 'Female', birthDate: '', degree: '' });
       loadTeachers(); 
-      alert("Nauczyciel został dodany pomyślnie!");
+      showSuccess("Sukces", "Nauczyciel został dodany pomyślnie!");
     } catch (err) {
       console.error("Błąd dodawania nauczyciela:", err.response?.data || err.message);
-      alert("Wystąpił błąd przy zapisie danych.");
+      showError("Błąd", "Wystąpił błąd przy zapisie danych.");
     }
   };
 
   const handleDeleteTeacher = async (teacherId) => {
-    if (window.confirm(`Czy na pewno chcesz usunąć nauczyciela o ID ${teacherId} oraz jego konto użytkownika?`)) {
+    const confirmed = await askConfirm("Potwierdzenie", `Czy na pewno chcesz usunąć nauczyciela o ID ${teacherId} oraz jego konto użytkownika?`);
+    if (confirmed) {
       try {
         await teacherService.delete(teacherId);
-        alert("Nauczyciel został usunięty.");
+        showSuccess("Sukces", "Nauczyciel został usunięty.");
         loadTeachers(); // Odświeżenie listy
       } catch (err) {
         console.error("Błąd usuwania:", err);
         const errorMsg = err.response?.data || "Nie udało się usunąć nauczyciela. Upewnij się, że nie jest wychowawcą i nie prowadzi lekcji.";
-        alert(errorMsg);
+        showError("Błąd", errorMsg);
       }
     }
   };

@@ -65,10 +65,24 @@ const StudentsPanel = () => {
       }
   };
 
+  const removePolishChars = (str) => {
+      const map = {
+          'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z',
+          'Ą': 'a', 'Ć': 'c', 'Ę': 'e', 'Ł': 'l', 'Ń': 'n', 'Ó': 'o', 'Ś': 's', 'Ź': 'z', 'Ż': 'z'
+      };
+      return str.replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/g, m => map[m]);
+  };
+
   const generateLoginPreview = (name, surname) => {
       if (!name || !surname) return "";
-      const base = (name.substring(0, 1) + surname.substring(0, 7)).toLowerCase();
-      return `${base}@pap.com`;   
+      
+      const cleanName = removePolishChars(name.substring(0, 1).toLowerCase());
+      const cleanSurname = removePolishChars(surname.substring(0, 7).toLowerCase());
+      
+      const safeName = cleanName.replace(/[^a-z]/g, '');
+      const safeSurname = cleanSurname.replace(/[^a-z]/g, '');
+      
+      return `${safeName}${safeSurname}@pap.com`;
   };
 
   const handleDeleteStudent = async (studentId) => {

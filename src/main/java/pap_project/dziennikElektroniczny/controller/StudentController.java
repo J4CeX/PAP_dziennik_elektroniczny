@@ -137,13 +137,23 @@ public class StudentController {
         .orElse(ResponseEntity.notFound().build());
     }
 
+    private String convertPolishChars(String str) {
+        if (str == null) return "";
+        return str.toLowerCase()
+                .replace("ą", "a").replace("ć", "c").replace("ę", "e")
+                .replace("ł", "l").replace("ń", "n").replace("ó", "o")
+                .replace("ś", "s").replace("ź", "z").replace("ż", "z");
+    }
+
     @PostMapping
     @Transactional
     public ResponseEntity<Student> createStudent(@RequestBody Student student) {
-        String baseEmail = (student.getName().substring(0, 1) + 
-                        (student.getSurname().length() > 7 ? student.getSurname().substring(0, 7) : student.getSurname()))
-                        .toLowerCase()
-                        .replaceAll("[^a-z]", ""); 
+        String convertedName = convertPolishChars(student.getName());
+        String convertedSurname = convertPolishChars(student.getSurname());
+        
+        String baseEmail = (convertedName.substring(0, 1) + 
+                        (convertedSurname.length() > 7 ? convertedSurname.substring(0, 7) : convertedSurname))
+                        .replaceAll("[^a-z]", "");
 
         String finalEmail = baseEmail + "@pap.com";
         int counter = 1;

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { groupService, subjectService, teacherService, lessonService } from '../../services/api';
 import Timetable from '../../components/Administrator/Timetable';
+import { useNotification } from '../../context/NotificationContext';
 
 const LessonsPanel = () => {
   const [groups, setGroups] = useState([]);
@@ -22,6 +23,7 @@ const LessonsPanel = () => {
     dayOfWeek: 'Poniedziałek'
   });
 
+  const { showError, showSuccess, showWarning, askConfirm } = useNotification();
   const days = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek'];
 
   useEffect(() => {
@@ -50,24 +52,27 @@ const LessonsPanel = () => {
       const isLast = checkRes.data.isLast;
 
       // 2. Przygotuj dynamiczny komunikat
+      const confirmTitle = isLast ? "OSTRZEŻENIE: Ostatnia godzina" : "Potwierdzenie usunięcia";
       const confirmMsg = isLast 
-        ? `UWAGA: To ostatnia godzina "${lessonName}" w planie tej klasy.\n\nUsunięcie jej spowoduje całkowite i nieodwracalne USUNIĘCIE WSZYSTKICH OCEN i TESTÓW z tego przedmiotu dla tej klasy!`
-        : `Czy chcesz usunąć tę godzinę "${lessonName}" z planu?\n\nOceny i testy zostaną zachowane, ponieważ klasa ma ten przedmiot również w inne dni.`;
+        ? `UWAGA: To ostatnia godzina "${lessonName}" w planie tej klasy. Usunięcie jej spowoduje całkowite i nieodwracalne USUNIĘCIE WSZYSTKICH OCEN i TESTÓW z tego przedmiotu dla tej klasy!`
+        : `Czy chcesz usunąć tę godzinę "${lessonName}" z planu? Oceny i testy zostaną zachowane, ponieważ klasa ma ten przedmiot również w inne dni.`;
 
       // 3. Potwierdzenie i usunięcie
-      if (window.confirm(confirmMsg)) {
+      const confirmed = await askConfirm(confirmTitle, confirmMsg);
+      
+      if (confirmed) {
         await subjectService.delete(subjectId);
         
         const successMsg = isLast 
           ? "Przedmiot wraz ze wszystkimi danymi został całkowicie usunięty."
           : "Godzina lekcyjna została usunięta z planu. Oceny pozostały nienaruszone.";
         
-        alert(successMsg);
+        showSuccess("Sukces", successMsg);
         loadTimetable(selectedGroupId);
       }
     } catch (err) {
       console.error("Błąd podczas operacji usuwania:", err);
-      alert("Wystąpił błąd komunikacji z serwerem.");
+      showError("Błąd", "Wystąpił błąd komunikacji z serwerem.");
     }
   };
 
@@ -96,8 +101,9 @@ const LessonsPanel = () => {
       setFormData({ ...formData, lessonId: res.data.id });
       setIsAddingNewLesson(false);
       setNewLessonName('');
+      showSuccess("Sukces", "Dodano nową nazwę przedmiotu.");
     } catch (err) {
-      alert("Błąd: Nie udało się dodać nowej nazwy przedmiotu.");
+      showError("Błąd", "Nie udało się dodać nowej nazwy przedmiotu.");
     }
   };
 
@@ -126,18 +132,21 @@ const LessonsPanel = () => {
 
         if (isTimeOverlap) {
           if (s.group.id === groupId) {
-            alert(`KOLIZJA: Klasa ma już w tym czasie lekcję: ${s.lesson.name}`);
+            showError("KOLIZJA", `Klasa ma już w tym czasie lekcję: ${s.lesson.name}`);
             return true;
           }
           if (s.teacher.id === teacherId) {
-            alert(`KOLIZJA: Nauczyciel ${s.teacher.name} ${s.teacher.surname} ma już wtedy zajęcia z klasą ${s.group.groupNumber}${s.group.groupSign}`);
+            showError("KOLIZJA", `Nauczyciel ${s.teacher.name} ${s.teacher.surname} ma już wtedy zajęcia z klasą ${s.group.groupNumber}${s.group.groupSign}`);
             return true;
           }
         }
         return false;
       });
 
-      if (collision) return; 
+      if (collision) {
+        setIsSubmitting(false);
+        return; 
+      }
 
       const payload = {
         lesson: { id: parseInt(formData.lessonId) },
@@ -151,12 +160,12 @@ const LessonsPanel = () => {
 
       await subjectService.create(payload);
       
-      alert("Lekcja dodana!");
+      showSuccess("Sukces", "Lekcja dodana!");
       setIsModalOpen(false);
       loadTimetable(selectedGroupId);
     } catch (err) {
       console.error("Błąd API:", err.response?.data);
-      alert("Błąd: " + (err.response?.data || "Błąd serwera"));
+      showError("Błąd", err.response?.data || "Wystąpił błąd serwera");
     } finally {
       setIsSubmitting(false);
     }
