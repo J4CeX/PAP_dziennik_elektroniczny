@@ -27,11 +27,21 @@ const StudentDetailsDrawer = ({ student, onClose, remarkInput, onRemarkChange, o
       </div>
       <div style={styles.drawerBody}>
         <div style={styles.card}>
-          <p><strong>{student.firstName} {student.lastName}</strong></p>
-          <p>Data urodzenia: {student.birthDate || 'Brak danych'}</p>
+          <p style={styles.studentName}>
+            👤 {student.firstName} {student.lastName}
+          </p>
+          <hr style={styles.separator} />
+          <div style={styles.infoGrid}>
+            <p><strong>ID:</strong> {student.id}</p>
+            <p><strong>Email:</strong> <span style={{color: '#007bff'}}>{student.email}</span></p> 
+            <p><strong>Klasa:</strong> {student.className}</p>
+            <p><strong>Płeć:</strong> {student.gender === 'Male' ? 'Mężczyzna' : 'Kobieta'}</p>
+            <p><strong>Data urodzenia:</strong> {student.birthDate}</p>
+            <p><strong>Data rozpoczęcia:</strong> {student.admissionDate}</p>
+          </div>
         </div>
         
-        <h4 style={{borderBottom: '1px solid #eee', paddingBottom: '5px'}}>Uwagi</h4>
+        <h4 style={styles.sectionTitle}>Uwagi</h4>
         <div style={styles.remarksList}>
           {(student.remarks || []).length > 0 ? (
             student.remarks.map(r => (
@@ -112,7 +122,31 @@ const styles = {
   textarea: { width: '100%', height: '80px', padding: '10px', boxSizing: 'border-box', borderRadius: '4px', border: '1px solid #ddd', flexShrink: 0 },
   actionBtn: { width: '100%', marginTop: '10px', padding: '10px', backgroundColor: '#6f42c1', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', flexShrink: 0 },
   toggleContainer: { display: 'flex', gap: '5px', marginBottom: '10px', flexShrink: 0 },
-  toggleBtn: { flex: 1, padding: '8px', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.85em' }
+  toggleBtn: { flex: 1, padding: '8px', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.85em' },
+  studentName: { 
+    fontSize: '1.2rem', 
+    fontWeight: 'bold', 
+    margin: '0 0 10px 0', 
+    color: '#333' 
+  },
+  separator: { 
+    border: '0', 
+    borderTop: '1px solid #eee', 
+    margin: '10px 0' 
+  },
+  infoGrid: { 
+    display: 'flex', 
+    flexDirection: 'column', 
+    gap: '8px', 
+    fontSize: '0.95rem', 
+    color: '#555' 
+  },
+  sectionTitle: { 
+    borderBottom: '2px solid #6f42c1', 
+    paddingBottom: '5px', 
+    display: 'inline-block', 
+    marginBottom: '15px' 
+  },
 };
 
 export default StudentDetailsDrawer;

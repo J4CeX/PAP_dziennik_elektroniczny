@@ -106,11 +106,18 @@ public class StudentController {
                         "subjectName", subjectName 
                     );
                 }).collect(Collectors.toList());
+            
+            String userEmail = (student.getUser() != null) ? student.getUser().getEmail() : "Brak konta";
 
             return Map.<String, Object>of(
                 "id", student.getId(),
                 "firstName", student.getName(),
                 "lastName", student.getSurname(),
+                "email", userEmail,
+                "birthDate", student.getBirthDate() != null ? student.getBirthDate().toString() : "Brak danych", 
+                "gender", student.getGender() != null ? student.getGender() : "Brak danych", 
+                "admissionDate", student.getAdmissionDate() != null ? student.getAdmissionDate().toString() : "Brak danych", 
+                "className", student.getGroup() != null ? (student.getGroup().getGroupNumber() + student.getGroup().getGroupSign()) : "Brak", // DODANE
                 "grades", gradesList,
                 "remarks", remarksList
             );
