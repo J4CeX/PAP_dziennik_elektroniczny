@@ -11,8 +11,8 @@ const ADMIN_TABS = [
   { id: 'overview', label: 'Mój Profil', component: AdminProfileView },
   { id: 'students', label: 'Uczniowie', component: StudentsPanel },
   { id: 'teachers', label: 'Nauczyciele', component: TeachersPanel },
-  { id: 'lessons', label: 'Lekcje', component: LessonsPanel },
   { id: 'parents', label: 'Rodzice', component: ParentsPanel },
+  { id: 'lessons', label: 'Lekcje', component: LessonsPanel },
 ];
 
 const AdministratorView = () => {
