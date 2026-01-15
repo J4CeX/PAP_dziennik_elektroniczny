@@ -24,33 +24,19 @@ const TeacherStudentsView = () => {
     const [isTestModalOpen, setIsTestModalOpen] = useState(false);
     const [testFormData, setTestFormData] = useState({ name: '', testDate: new Date().toISOString().split('T')[0] });
 
-    const [isAttendanceMode, setIsAttendanceMode] = useState(false);
-    const [attendanceData, setAttendanceData] = useState({}); 
-    const [attendanceDate, setAttendanceDate] = useState(new Date().toISOString().split('T')[0]);
-
-    const handleSaveAttendance = async () => {
-        const subjectId = selectedClass?.subjectId; // Teraz to zadziała!
-        
-        if (!subjectId) {
-            alert("Błąd: Brak ID lekcji z planu.");
-            return;
+    const handleSubjectToggle = (subjectId) => {
+        if (expandedSubject === subjectId) {
+            setExpandedSubject(null);
+        } else {
+            setExpandedSubject(subjectId);
         }
 
-        const payload = students.map(s => ({
-            studentId: s.id,
-            subjectId: subjectId,
-            date: attendanceDate,
-            type: attendanceData[s.id] ? 'Presence' : 'Absence'
-        }));
-
-        try {
-            await attendanceService.saveBatch(payload);
-            alert("Obecność została zapisana!");
-            setIsAttendanceMode(false);
-        } catch (err) {
-            console.error("Szczegóły błędu:", err.response?.data);
-            alert("Błąd serwera przy zapisie obecności.");
-        }
+        // 2. Czyścimy widok środkowy i boczny przy zmianie folderu
+        setSelectedClass(null);
+        setStudents([]);
+        setUpcomingTests([]);
+        setActiveStudent(null); // Zamyka StudentDetailsDrawer
+        setIsEditMode(false);
     };
 
     useEffect(() => {
@@ -60,6 +46,8 @@ const TeacherStudentsView = () => {
     }, [user.id]);
 
     const handleClassClick = (cls, subjectName) => {
+        setActiveStudent(null); 
+        
         setSelectedClass({ ...cls, subjectName }); 
         setIsEditMode(false);
         
@@ -186,7 +174,7 @@ const TeacherStudentsView = () => {
       <SubjectsSidebar 
         subjects={subjects}
         expandedSubject={expandedSubject}
-        onToggleSubject={setExpandedSubject}
+        onToggleSubject={handleSubjectToggle}
         onClassClick={handleClassClick}
         selectedClassId={selectedClass?.id}
       />

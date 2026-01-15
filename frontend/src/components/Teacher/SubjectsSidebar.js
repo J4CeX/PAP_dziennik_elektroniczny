@@ -13,19 +13,23 @@ const SubjectsSidebar = ({ subjects, expandedSubject, onToggleSubject, onClassCl
         </div>
         {expandedSubject === sub.id && (
           <div style={styles.classList}>
-            {sub.classes.map(cls => (
-              <div 
-                key={`${sub.id}-${cls.id}`}
-                onClick={() => onClassClick(cls, sub.name)} 
-                style={{
-                    ...styles.classItem, 
-                    backgroundColor: selectedClassId === cls.id ? '#007bff' : 'transparent',
-                    color: selectedClassId === cls.id ? 'white' : 'black'
-                }}
-              >
-                Klasa {cls.number + cls.sign}
-              </div>
-            ))}
+            {sub.classes.map(cls => {
+              const isActuallySelected = selectedClassId === cls.id && expandedSubject === sub.id;
+
+              return (
+                <div 
+                  key={`${sub.id}-${cls.id}`}
+                  onClick={() => onClassClick(cls, sub.name)} 
+                  style={{
+                      ...styles.classItem, 
+                      backgroundColor: isActuallySelected ? '#007bff' : 'transparent',
+                      color: isActuallySelected ? 'white' : 'black'
+                  }}
+                >
+                  Klasa {cls.number + cls.sign}
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
