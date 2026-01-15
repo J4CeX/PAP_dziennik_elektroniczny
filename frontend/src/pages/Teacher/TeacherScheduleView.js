@@ -30,7 +30,7 @@ const TeacherScheduleView = () => {
   };
 
   const weekDates = useMemo(() => {
-    return Array.from({ length: 5 }, (_, i) => {
+    return Array.from({ length: 6 }, (_, i) => {
       const d = new Date(currentMonday);
       d.setDate(d.getDate() + i);
       return d;
