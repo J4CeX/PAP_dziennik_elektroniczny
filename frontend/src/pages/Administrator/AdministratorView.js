@@ -131,6 +131,7 @@ const styles = {
     flex: 1,
     overflowY: 'auto',
     padding: '30px 40px',
+    backgroundColor: '#0a0a0c'
   },
   contentContainer: {
     maxWidth: '1400px',
@@ -151,6 +152,7 @@ const styles = {
     marginTop: '100px',
     fontSize: '1.1rem',
   },
+  
 };
 
 export default AdministratorView;
