@@ -56,7 +56,6 @@ const TeacherScheduleView = () => {
   const handleOpenAttendance = async (sub) => {
       setSelectedSubject(sub);
       
-      // Mapujemy dni tak, aby odpowiadały indeksom w Twojej tablicy weekDates (0 = Poniedziałek)
       const dayMap = {
           'Poniedziałek': 0, 
           'Wtorek': 1, 
@@ -67,10 +66,8 @@ const TeacherScheduleView = () => {
           'Niedziela': 6
       };
 
-      // Teraz dateIdx dla Poniedziałku wyniesie 0, co poprawnie wskaże na weekDates[0]
       const dateIdx = dayMap[sub.dayOfWeek];
       
-      // Dodatkowe zabezpieczenie: sprawdź czy indeks istnieje w tablicy
       if (weekDates[dateIdx]) {
         const autoDate = weekDates[dateIdx].toISOString().split('T')[0];
         setAttendanceDate(autoDate);
