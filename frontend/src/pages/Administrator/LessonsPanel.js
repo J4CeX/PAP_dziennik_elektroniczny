@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { groupService, subjectService, teacherService, lessonService } from '../../services/api';
 import Timetable from '../../components/Administrator/Timetable';
 import { useNotification } from '../../context/NotificationContext';
+
 
 const LessonsPanel = () => {
   const [groups, setGroups] = useState([]);
@@ -22,6 +23,26 @@ const LessonsPanel = () => {
     endTime: '08:45',
     dayOfWeek: 'Poniedziałek'
   });
+
+  const currentMonday = useMemo(() => {
+      const d = new Date();
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      return new Date(d.setDate(diff));
+  }, []);
+
+  const weekDates = useMemo(() => {
+      const d = new Date();
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1); // Get Monday
+      const monday = new Date(d.setDate(diff));
+      
+      return Array.from({ length: 5 }, (_, i) => {
+          const date = new Date(monday);
+          date.setDate(date.getDate() + i);
+          return date;
+      });
+  }, []);
 
   const { showError, showSuccess, showWarning, askConfirm } = useNotification();
   const days = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek'];
@@ -197,7 +218,11 @@ const LessonsPanel = () => {
         <div style={{ textAlign: 'center', padding: '50px' }}>Ładowanie planu zajęć...</div>
       ) : (
         selectedGroupId ? (
-          <Timetable subjects={subjects} onDeleteSubject={handleDeleteSubject} />
+          <Timetable 
+            subjects={subjects} 
+            onDeleteSubject={handleDeleteSubject} 
+            weekDates={weekDates} 
+          />
         ) : (
           <div style={styles.emptyInfo}>Wybierz klasę z listy powyżej, aby zarządzać jej lekcjami.</div>
         )
