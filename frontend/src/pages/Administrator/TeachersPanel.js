@@ -36,11 +36,11 @@ const TeachersPanel = () => {
 
       try {
           await userService.update(selectedUserId, { password: newPassword });
-          showSuccess("Sukces", "Hasło zostało pomyślnie zmienione!");
+          showSuccess("Zaktualizowano", "Klucz dostępu został zmieniony.");
           setIsPasswordModalOpen(false);
           setNewPassword('');
       } catch (err) {
-          showError("Błąd", "Błąd podczas zmiany hasła.");
+          showError("Błąd", "Nie udało się zresetować hasła.");
       }
   };
 
@@ -54,16 +54,9 @@ const TeachersPanel = () => {
 
   const generateLoginPreview = (name, surname) => {
       if (!name || !surname) return "";
-      
-      // Najpierw zamieniamy polskie znaki na angielskie
-      const cleanName = removePolishChars(name.substring(0, 1).toLowerCase());
-      const cleanSurname = removePolishChars(surname.substring(0, 7).toLowerCase());
-      
-      // Usuwamy wszystko, co nie jest literą a-z (na wszelki wypadek)
-      const safeName = cleanName.replace(/[^a-z]/g, '');
-      const safeSurname = cleanSurname.replace(/[^a-z]/g, '');
-      
-      return `${safeName}${safeSurname}@pap.com`;
+      const cleanName = removePolishChars(name.substring(0, 1).toLowerCase()).replace(/[^a-z]/g, '');
+      const cleanSurname = removePolishChars(surname.substring(0, 7).toLowerCase()).replace(/[^a-z]/g, '');
+      return `${cleanName}${cleanSurname}@pap.com`;
   };
 
   const loadTeachers = () => {
@@ -74,7 +67,6 @@ const TeachersPanel = () => {
         setIsLoading(false);
       })
       .catch(err => {
-        console.error("Błąd pobierania nauczycieli:", err);
         setIsLoading(false);
       });
   };
@@ -82,179 +74,226 @@ const TeachersPanel = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      console.log("Wysyłane dane:", formData);
-      const response = await teacherService.create(formData);
-      console.log("Odpowiedź serwera:", response.data);
-      
+      await teacherService.create(formData);
       setIsModalOpen(false);
       setFormData({ name: '', surname: '', gender: 'Female', birthDate: '', degree: '' });
       loadTeachers(); 
-      showSuccess("Sukces", "Nauczyciel został dodany pomyślnie!");
+      showSuccess("Zatwierdzono", "Nowy członek kadry został dodany.");
     } catch (err) {
-      console.error("Błąd dodawania nauczyciela:", err.response?.data || err.message);
-      showError("Błąd", "Wystąpił błąd przy zapisie danych.");
+      showError("Błąd zapisu", "Sprawdź poprawność danych formularza.");
     }
   };
 
   const handleDeleteTeacher = async (teacherId) => {
-    const confirmed = await askConfirm("Potwierdzenie", `Czy na pewno chcesz usunąć nauczyciela o ID ${teacherId} oraz jego konto użytkownika?`);
+    const confirmed = await askConfirm("Procedura usuwania", `Czy na pewno chcesz usunąć nauczyciela o ID ${teacherId}? Operacja jest nieodwracalna.`);
     if (confirmed) {
       try {
         await teacherService.delete(teacherId);
-        showSuccess("Sukces", "Nauczyciel został usunięty.");
-        loadTeachers(); // Odświeżenie listy
+        showSuccess("Usunięto", "Dane zostały wymazane z bazy.");
+        loadTeachers();
       } catch (err) {
-        console.error("Błąd usuwania:", err);
-        const errorMsg = err.response?.data || "Nie udało się usunąć nauczyciela. Upewnij się, że nie jest wychowawcą i nie prowadzi lekcji.";
-        showError("Błąd", errorMsg);
+        showError("Odmowa dostępu", "Nauczyciel posiada aktywne relacje (wychowawstwo/lekcje).");
       }
     }
   };
 
-  if (isLoading) return <p>Ładowanie listy nauczycieli...</p>;
+  if (isLoading) return <div style={styles.loading}>Inicjalizacja bazy kadrowej...</div>;
 
   return (
     <div style={styles.container}>
       <div style={styles.header}>
-        <h3>Zarządzanie Nauczycielami</h3>
-        <button onClick={() => setIsModalOpen(true)} style={styles.addBtn}>+ Dodaj Nauczyciela</button>
+        <h3 style={styles.title}>Kadra Nauczycielska</h3>
+        <button onClick={() => setIsModalOpen(true)} style={styles.glassAddBtn}>
+          <span style={{marginRight: '8px'}}>+</span> Dodaj Nauczyciela
+        </button>
       </div>
 
-      <table style={styles.table}>
-        <thead>
-          <tr>
-            <th style={styles.th}>ID</th>
-            <th style={styles.th}>Imię i Nazwisko</th>
-            <th style={styles.th}>Stopień/Tytuł</th>
-            <th style={styles.th}>Płeć</th>
-            <th style={styles.th}>Data urodzenia</th>
-            <th style={styles.th}>Email</th>
-            <th style={styles.th}>Akcje</th>
-          </tr>
-        </thead>
-        <tbody>
-          {teachers.map(t => (
-            <tr key={t.id} style={styles.tr}>
-              <td style={styles.td}>{t.id}</td>
-              <td style={styles.td}><strong>{t.name} {t.surname}</strong></td>
-              <td style={styles.td}>{t.degree}</td>
-              <td style={styles.td}>{t.gender}</td>
-              <td style={styles.td}>{t.birthDate}</td>
-              <td style={styles.td}>{t.user?.email}</td>
-              <td style={styles.td}>
-                  <button 
-                      onClick={() => openPasswordModal(t.user?.id)}
-                      style={{...styles.addBtn, backgroundColor: '#ffc107', color: '#000', fontSize: '0.8rem', padding: '5px 10px'}}
-                  >
-                      🔑 Hasło
-                  </button>
-                  <button 
-                      onClick={() => handleDeleteTeacher(t.id)}
-                      style={{...styles.actionBtn, backgroundColor: '#dc3545', color: '#fff'}}
-                  >
-                      Usuń
-                  </button>
-              </td>
-          </tr>
-          ))}
-        </tbody>
-      </table>
+      <div style={styles.listWrapper}>
+        <table style={styles.table}>
+          <thead>
+            <tr>
+              <th style={styles.th}>ID</th>
+              <th style={styles.th}>Dane Personalne</th>
+              <th style={styles.th}>Stopień</th>
+              <th style={styles.th}>Email / Login</th>
+              <th style={{...styles.th, textAlign: 'right'}}>Zarządzanie</th>
+            </tr>
+          </thead>
+          <tbody>
+            {teachers.map(t => (
+              <tr key={t.id} style={styles.tr}>
+                <td style={{...styles.td, color: 'rgba(255,255,255,0.3)', fontWeight: 'bold'}}>#{t.id}</td>
+                <td style={{...styles.td, color: '#fff'}}>
+                  <strong>{t.name} {t.surname}</strong>
+                  <div style={{fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)'}}>{t.gender === 'Female' ? 'Kobieta' : 'Mężczyzna'} • {t.birthDate}</div>
+                </td>
+                <td style={styles.td}>
+                   <span style={styles.degreeBadge}>{t.degree}</span>
+                </td>
+                <td style={styles.td}>
+                   <span style={styles.emailText}>{t.user?.email || 'Brak konta'}</span>
+                </td>
+                <td style={{...styles.td, textAlign: 'right'}}>
+                  <div style={styles.actionGroup}>
+                    <button 
+                        onClick={() => openPasswordModal(t.user?.id)}
+                        style={styles.actionBtnPass}
+                        title="Zmień klucz dostępu"
+                        disabled={!t.user?.id}
+                    >
+                        🔑
+                    </button>
+                    <button 
+                        onClick={() => handleDeleteTeacher(t.id)}
+                        style={styles.actionBtnDelete}
+                        title="Usuń z bazy"
+                    >
+                        ✕
+                    </button>
+                  </div>
+                </td>
+            </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
-      {isModalOpen && (
+      {/* MODAL SYSTEM */}
+      {(isModalOpen || isPasswordModalOpen) && (
         <div style={styles.modalOverlay}>
-          <div style={styles.modalContent}>
-            <h3>Dodaj Nowego Nauczyciela</h3>
-            <form onSubmit={handleSubmit} style={styles.form}>
-              <input 
-                type="text" placeholder="Imię" required 
-                value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})}
-                style={styles.input}
-              />
-              <input 
-                type="text" placeholder="Nazwisko" required 
-                value={formData.surname} onChange={e => setFormData({...formData, surname: e.target.value})}
-                style={styles.input}
-              />
-              <div style={{...styles.input, backgroundColor: '#f8f9fa', color: '#666', fontSize: '0.9rem', border: '1px dashed #ccc'}}>
-                  <strong>Wygenerowany email: </strong> 
-                  {generateLoginPreview(formData.name, formData.surname)}
-              </div>
-              <select 
-                value={formData.gender} onChange={e => setFormData({...formData, gender: e.target.value})}
-                style={styles.input}
-              >
-                <option value="Female">Kobieta</option>
-                <option value="Male">Mężczyzna</option>
-              </select>
-              <input 
-                type="date" required 
-                value={formData.birthDate} onChange={e => setFormData({...formData, birthDate: e.target.value})}
-                style={styles.input}
-              />
-              <input 
-                type="text" placeholder="Stopień naukowy (np. mgr inż.)" required 
-                value={formData.degree} onChange={e => setFormData({...formData, degree: e.target.value})}
-                style={styles.input}
-              />
+          <div style={styles.glassModal}>
+            <h3 style={styles.modalTitle}>{isModalOpen ? "Nowy Profil Nauczyciela" : "Reset Poświadczeń"}</h3>
+            
+            <form onSubmit={isModalOpen ? handleSubmit : handleChangePassword} style={styles.form}>
+              {isModalOpen && (
+                <>
+                  <div style={styles.row}>
+                    <input type="text" placeholder="Imię" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} style={styles.input} />
+                    <input type="text" placeholder="Nazwisko" required value={formData.surname} onChange={e => setFormData({...formData, surname: e.target.value})} style={styles.input} />
+                  </div>
+                  
+                  <div style={styles.previewBox}>
+                    <label style={styles.miniLabel}>Wygenerowany identyfikator</label>
+                    <div style={styles.previewValue}>{generateLoginPreview(formData.name, formData.surname)}</div>
+                  </div>
+
+                  <div style={styles.row}>
+                    <select value={formData.gender} onChange={e => setFormData({...formData, gender: e.target.value})} style={styles.input}>
+                      <option value="Female">Kobieta</option>
+                      <option value="Male">Mężczyzna</option>
+                    </select>
+                    <input type="date" required value={formData.birthDate} onChange={e => setFormData({...formData, birthDate: e.target.value})} style={styles.input} />
+                  </div>
+                  <input type="text" placeholder="Stopień naukowy (mgr, inż...)" required value={formData.degree} onChange={e => setFormData({...formData, degree: e.target.value})} style={styles.input} />
+                </>
+              )}
+
+              {isPasswordModalOpen && (
+                 <input type="password" placeholder="Nowe bezpieczne hasło" required value={newPassword} onChange={e => setNewPassword(e.target.value)} style={styles.input} autoFocus />
+              )}
+
               <div style={styles.modalActions}>
-                <button type="button" onClick={() => setIsModalOpen(false)} style={styles.cancelBtn}>Anuluj</button>
-                <button type="submit" style={styles.saveBtn}>Zapisz</button>
+                <button type="button" onClick={() => {setIsModalOpen(false); setIsPasswordModalOpen(false);}} style={styles.cancelBtn}>Anuluj</button>
+                <button type="submit" style={styles.submitBtn}>{isModalOpen ? "Utwórz Profil" : "Zaktualizuj"}</button>
               </div>
             </form>
           </div>
         </div>
-      )}
-      {isPasswordModalOpen && (
-          <div style={styles.modalOverlay}>
-              <div style={styles.modalContent}>
-                  <h3>Zmień hasło użytkownika</h3>
-                  <form onSubmit={handleChangePassword} style={styles.form}>
-                      <input 
-                          type="password" 
-                          placeholder="Wpisz nowe hasło" 
-                          required 
-                          value={newPassword} 
-                          onChange={e => setNewPassword(e.target.value)}
-                          style={styles.input}
-                          autoFocus
-                      />
-                      <div style={styles.modalActions}>
-                          <button type="button" onClick={() => setIsPasswordModalOpen(false)} style={styles.cancelBtn}>Anuluj</button>
-                          <button type="submit" style={{...styles.saveBtn, backgroundColor: '#ffc107', color: '#000'}}>Zaktualizuj hasło</button>
-                      </div>
-                  </form>
-              </div>
-          </div>
       )}
     </div>
   );
 };
 
 const styles = {
-  container: { backgroundColor: '#fff', borderRadius: '8px', padding: '20px', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' },
-  header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' },
-  addBtn: { padding: '10px 20px', backgroundColor: '#28a745', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' },
-  table: { width: '100%', borderCollapse: 'collapse' },
-  th: { textAlign: 'left', padding: '12px', borderBottom: '2px solid #eee', color: '#666' },
-  td: { padding: '12px', borderBottom: '1px solid #eee' },
-  degreeBadge: { backgroundColor: '#e9ecef', padding: '4px 8px', borderRadius: '4px', fontSize: '0.85em' },
-  actionBtn: { 
-    padding: '5px 10px', 
-    border: 'none', 
-    borderRadius: '4px', 
-    cursor: 'pointer', 
-    fontSize: '0.8rem',
-    fontWeight: 'bold'
-  },
+  container: { animation: 'fadeIn 0.5s ease' },
+  loading: { padding: '50px', textAlign: 'center', color: 'rgba(255,255,255,0.4)', letterSpacing: '1px' },
+  header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px', padding: '0 10px' },
+  title: { fontSize: '1.6rem', fontWeight: '700', color: '#fff', margin: 0 },
   
-  // Style Modala
-  modalOverlay: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 2000 },
-  modalContent: { backgroundColor: 'white', padding: '30px', borderRadius: '8px', width: '400px', boxShadow: '0 4px 15px rgba(0,0,0,0.2)' },
-  form: { display: 'flex', flexDirection: 'column', gap: '15px' },
-  input: { padding: '10px', borderRadius: '4px', border: '1px solid #ddd', fontSize: '1em' },
-  modalActions: { display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '10px' },
-  saveBtn: { padding: '10px 20px', backgroundColor: '#6f42c1', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' },
-  cancelBtn: { padding: '10px 20px', backgroundColor: '#6c757d', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }
+  glassAddBtn: {
+    padding: '12px 24px',
+    background: 'rgba(111, 66, 193, 0.15)',
+    color: '#a259ff',
+    border: '1px solid rgba(111, 66, 193, 0.3)',
+    borderRadius: '14px',
+    cursor: 'pointer',
+    fontWeight: '600',
+    transition: 'all 0.3s ease',
+    boxShadow: '0 4px 15px rgba(0,0,0,0.2)'
+  },
+
+  listWrapper: {
+    background: 'rgba(255,255,255,0.02)',
+    borderRadius: '24px',
+    border: '1px solid rgba(255,255,255,0.05)',
+    overflow: 'hidden'
+  },
+
+  table: { width: '100%', borderCollapse: 'collapse' },
+  th: { 
+    textAlign: 'left', padding: '15px 20px', 
+    color: 'rgba(255,255,255,0.3)', 
+    fontSize: '0.75rem', 
+    textTransform: 'uppercase', 
+    letterSpacing: '1px',
+    borderBottom: '1px solid rgba(255,255,255,0.05)'
+  },
+  tr: { borderBottom: '1px solid rgba(255,255,255,0.02)', transition: 'background 0.2s ease' },
+  td: { padding: '18px 20px', fontSize: '0.9rem' },
+  
+  degreeBadge: {
+    padding: '4px 10px',
+    background: 'rgba(255,255,255,0.05)',
+    borderRadius: '8px',
+    color: 'rgba(255,255,255,0.7)',
+    fontSize: '0.8rem',
+    border: '1px solid rgba(255,255,255,0.1)'
+  },
+
+  emailText: { color: '#a259ff', fontWeight: '500' },
+
+  actionGroup: { display: 'flex', gap: '10px', justifyContent: 'flex-end' },
+  actionBtnPass: {
+    background: 'rgba(255, 193, 7, 0.05)', border: '1px solid rgba(255, 193, 7, 0.2)',
+    color: '#ffc107', width: '34px', height: '34px', borderRadius: '10px',
+    cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center'
+  },
+  actionBtnDelete: {
+    background: 'rgba(220, 53, 69, 0.1)', border: '1px solid rgba(220, 53, 69, 0.2)',
+    color: '#ff4d4d', width: '34px', height: '34px', borderRadius: '10px',
+    cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold'
+  },
+
+  // MODALE
+  modalOverlay: {
+    position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(10px)',
+    display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 3000
+  },
+  glassModal: {
+    background: '#0d0d0f', border: '1px solid rgba(255,255,255,0.1)',
+    borderRadius: '28px', padding: '40px', width: '450px', boxShadow: '0 40px 80px rgba(0,0,0,0.6)'
+  },
+  modalTitle: { margin: '0 0 30px 0', fontSize: '1.6rem', fontWeight: '700', color: '#fff' },
+  form: { display: 'flex', flexDirection: 'column', gap: '20px' },
+  row: { display: 'flex', gap: '15px' },
+  input: {
+    padding: '14px 18px', background: 'rgba(255,255,255,0.03)',
+    border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px',
+    color: '#fff', fontSize: '1rem', outline: 'none', width: '100%', boxSizing: 'border-box'
+  },
+  previewBox: {
+    padding: '14px', background: 'rgba(111, 66, 193, 0.08)',
+    borderRadius: '14px', border: '1px dashed rgba(111, 66, 193, 0.3)'
+  },
+  miniLabel: { fontSize: '0.65rem', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', display: 'block', marginBottom: '4px' },
+  previewValue: { color: '#a259ff', fontWeight: 'bold', fontSize: '0.95rem' },
+  modalActions: { display: 'flex', justifyContent: 'flex-end', gap: '15px', marginTop: '20px' },
+  submitBtn: {
+    padding: '13px 28px', background: 'linear-gradient(135deg, #6f42c1 0%, #a259ff 100%)',
+    color: '#fff', border: 'none', borderRadius: '14px', fontWeight: '700', cursor: 'pointer'
+  },
+  cancelBtn: { background: 'transparent', color: 'rgba(255,255,255,0.4)', border: 'none', cursor: 'pointer', fontWeight: '600' }
 };
 
 export default TeachersPanel;

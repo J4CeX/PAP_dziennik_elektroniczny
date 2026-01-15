@@ -29,9 +29,7 @@ const Timetable = ({ subjects, onDeleteSubject, onAttendanceClick }) => {
     const endTotalMinutes = endH * 60 + endM;
     const durationMinutes = endTotalMinutes - startTotalMinutes;
     
-    // Obliczamy wysokość proporcjonalnie do HOUR_HEIGHT (np. 45 min = 75px przy 100px/h)
     const height = (durationMinutes / 60) * HOUR_HEIGHT;
-    // Precyzyjne przesunięcie od góry komórki na podstawie minut (np. 15 min = 25px offsetu)
     const topOffset = (startM / 60) * HOUR_HEIGHT;
 
     return {
@@ -42,8 +40,9 @@ const Timetable = ({ subjects, onDeleteSubject, onAttendanceClick }) => {
       width: '100%',
       left: '0',
       zIndex: 10,
-      borderRadius: '0px', // Usunięcie zaokrągleń dla idealnego wpasowania
-      margin: 0
+      borderRadius: '0px', // Ostre rogi zgodnie z życzeniem
+      backgroundColor: '#4a2d8a', // Jednolity, głęboki fiolet (modernistyczny)
+      border: '0.5px solid rgba(255,255,255,0.15)', // Delikatny kontur
     };
   };
 
@@ -59,7 +58,9 @@ const Timetable = ({ subjects, onDeleteSubject, onAttendanceClick }) => {
         <tbody>
           {hours.map(hour => (
             <tr key={hour} style={{ height: `${HOUR_HEIGHT}px` }}>
-              <td style={styles.timeCell}>{hour}</td>
+              <td style={styles.timeCell}>
+                <span style={styles.hourText}>{hour}</span>
+              </td>
               {days.map(day => {
                 const sub = getSubjectForSlot(day, hour);
                 return (
@@ -68,38 +69,32 @@ const Timetable = ({ subjects, onDeleteSubject, onAttendanceClick }) => {
                       <div style={getSubjectStyle(sub)}>
                         {user?.role === 'admin' && (
                           <button 
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onDeleteSubject(sub.id, sub.lesson.name);
-                            }}
+                            onClick={(e) => { e.stopPropagation(); onDeleteSubject(sub.id, sub.lesson.name); }}
                             style={styles.deleteBtn}
-                          >
-                            ×
-                          </button>
+                          >×</button>
                         )}
                         {user?.role === 'teacher' && (
                           <button 
                             onClick={(e) => { e.stopPropagation(); onAttendanceClick(sub); }} 
-                            style={styles.attendanceSmallBtn}
-                            title="Sprawdź obecność"
-                          >
-                            ✅
-                          </button>
+                            style={styles.attendanceBtn}
+                          >✓</button>
                         )}
-                        <div style={styles.subjectName}>{sub.lesson.name}</div>
-                        <div style={styles.subjectInfo}>
-                          {user?.role === 'teacher' ? (
-                            <span style={{ fontWeight: 'bold' }}>
-                              Klasa: {sub.group.groupNumber}{sub.group.groupSign}
+                        
+                        <div style={styles.subjectContent}>
+                          <span style={styles.subjectName}>{sub.lesson.name}</span>
+                          <div style={styles.subjectDetails}>
+                            <span style={styles.roomLabel}>Sala {sub.classroom || '??'}</span>
+                            <span style={styles.timeLabel}>
+                              {sub.startTime.substring(0,5)} - {sub.endTime.substring(0,5)}
                             </span>
-                          ) : (
-                            <span>{sub.teacher.degree} {sub.teacher.surname}</span>
-                          )}
-                        </div>
-
-                        <div style={styles.subjectInfo}>sala {sub.classroom || '??'}</div>
-                        <div style={styles.timeRange}>
-                          {sub.startTime.substring(0,5)} - {sub.endTime.substring(0,5)}
+                          </div>
+                          <div style={styles.personInfo}>
+                            {user?.role === 'teacher' ? (
+                              `Klasa: ${sub.group.groupNumber}${sub.group.groupSign}`
+                            ) : (
+                              `${sub.teacher.degree} ${sub.teacher.surname}`
+                            )}
+                          </div>
                         </div>
                       </div>
                     )}
@@ -115,80 +110,67 @@ const Timetable = ({ subjects, onDeleteSubject, onAttendanceClick }) => {
 };
 
 const styles = {
-  container: { overflowX: 'auto', marginTop: '20px', paddingBottom: '60px' },
+  container: { 
+    background: 'rgba(255, 255, 255, 0.01)', 
+    marginTop: '20px',
+    paddingBottom: '50px'
+  },
   table: { 
     width: '100%', 
     borderCollapse: 'collapse', 
-    backgroundColor: '#fff', 
     tableLayout: 'fixed',
-    border: '1px solid #000' 
+    border: '1px solid rgba(255, 255, 255, 0.05)'
   },
-  headerCell: { border: '1px solid #000', padding: '15px', textAlign: 'center', fontWeight: 'bold' },
-  timeCol: { width: '80px' },
+  headerCell: { 
+    padding: '20px', 
+    color: 'rgba(255,255,255,0.4)', 
+    fontSize: '0.7rem', 
+    textTransform: 'uppercase', 
+    letterSpacing: '2px',
+    textAlign: 'center',
+    border: '1px solid rgba(255, 255, 255, 0.05)',
+    background: 'rgba(255, 255, 255, 0.02)'
+  },
+  timeCol: { width: '70px' },
   timeCell: { 
-    border: '1px solid #000', 
-    padding: '5px', 
-    textAlign: 'center', 
-    fontWeight: 'bold', 
+    textAlign: 'center',
     verticalAlign: 'top', 
-    backgroundColor: '#fafafa' 
+    paddingTop: '10px', 
+    border: '1px solid rgba(255, 255, 255, 0.05)',
+    background: 'rgba(255, 255, 255, 0.02)'
   },
+  hourText: { color: 'rgba(255,255,255,0.3)', fontSize: '0.8rem', fontWeight: '600' },
   cell: { 
-    border: '1px solid #000', 
-    width: '18%', 
-    padding: '0', 
-    verticalAlign: 'top', 
-    position: 'relative' 
+    position: 'relative', 
+    border: '1px solid rgba(255, 255, 255, 0.05)',
+    padding: 0
   },
   subjectCard: { 
-    backgroundColor: '#86a392', 
     display: 'flex', 
     flexDirection: 'column', 
-    justifyContent: 'center', 
-    alignItems: 'center', 
-    textAlign: 'center', 
+    padding: '10px', 
     color: 'white', 
-    overflow: 'hidden',
     boxSizing: 'border-box',
-    border: '0.5px solid rgba(255,255,255,0.4)', // Subtelna separacja kafelków
-    boxShadow: 'none' // Płaski wygląd
+    overflow: 'hidden'
   },
-  subjectName: { fontWeight: 'bold', fontSize: '0.95rem', marginBottom: '2px' },
-  subjectInfo: { fontSize: '0.8rem', lineHeight: '1.2' },
-  timeRange: { fontSize: '0.75rem', marginTop: '5px', fontWeight: 'bold', opacity: 0.9 },
+  subjectContent: { display: 'flex', flexDirection: 'column', gap: '2px', height: '100%' },
+  subjectName: { fontWeight: '700', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '0.5px' },
+  subjectDetails: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto' },
+  roomLabel: { fontSize: '0.7rem', opacity: 0.7 },
+  timeLabel: { fontSize: '0.7rem', fontWeight: 'bold' },
+  personInfo: { fontSize: '0.7rem', opacity: 0.6, marginTop: '2px' },
+  
   deleteBtn: {
-    position: 'absolute',
-    top: '2px',
-    right: '2px',
-    background: 'rgba(255,255,255,0.2)',
-    border: 'none',
-    color: 'white',
-    borderRadius: '50%',
-    width: '18px',
-    height: '18px',
-    cursor: 'pointer',
-    fontSize: '14px',
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 100
+    position: 'absolute', top: '5px', right: '5px',
+    background: 'rgba(255,255,255,0.1)', border: 'none', color: 'white',
+    width: '18px', height: '18px', cursor: 'pointer', fontSize: '10px',
+    display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 11
   },
-  attendanceSmallBtn: {
-    position: 'absolute',
-    top: '2px',
-    right: '2px',
-    background: 'white',
-    border: 'none',
-    borderRadius: '50%',
-    width: '20px',
-    height: '20px',
-    cursor: 'pointer',
-    fontSize: '11px',
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
-    zIndex: 100
+  attendanceBtn: {
+    position: 'absolute', top: '5px', right: '5px',
+    background: '#fff', border: 'none', color: '#000',
+    width: '20px', height: '20px', cursor: 'pointer', fontSize: '11px', 
+    fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 11
   }
 };
 

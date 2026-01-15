@@ -23,7 +23,7 @@ const LessonsPanel = () => {
     dayOfWeek: 'Poniedziałek'
   });
 
-  const { showError, showSuccess, showWarning, askConfirm } = useNotification();
+  const { showError, showSuccess, askConfirm } = useNotification();
   const days = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek'];
 
   useEffect(() => {
@@ -41,37 +41,28 @@ const LessonsPanel = () => {
       setTeachers(resTeachers.data);
       setLessons(resLessons.data);
     } catch (err) {
-      console.error("Błąd ładowania danych początkowych:", err);
+      console.error("Błąd ładowania danych:", err);
     }
   };
 
   const handleDeleteSubject = async (subjectId, lessonName) => {
     try {
-      // 1. Sprawdź, czy to ostatnie wystąpienie przedmiotu
       const checkRes = await subjectService.checkIfLast(subjectId);
       const isLast = checkRes.data.isLast;
 
-      // 2. Przygotuj dynamiczny komunikat
-      const confirmTitle = isLast ? "OSTRZEŻENIE: Ostatnia godzina" : "Potwierdzenie usunięcia";
+      const confirmTitle = isLast ? "⚠️ OSTRZEŻENIE KRYTYCZNE" : "Potwierdzenie usunięcia";
       const confirmMsg = isLast 
-        ? `UWAGA: To ostatnia godzina "${lessonName}" w planie tej klasy. Usunięcie jej spowoduje całkowite i nieodwracalne USUNIĘCIE WSZYSTKICH OCEN i TESTÓW z tego przedmiotu dla tej klasy!`
-        : `Czy chcesz usunąć tę godzinę "${lessonName}" z planu? Oceny i testy zostaną zachowane, ponieważ klasa ma ten przedmiot również w inne dni.`;
+        ? `UWAGA: To ostatnia godzina "${lessonName}" w planie. Usunięcie jej spowoduje całkowite i nieodwracalne USUNIĘCIE WSZYSTKICH OCEN i TESTÓW!`
+        : `Czy chcesz usunąć tę godzinę "${lessonName}" z planu?`;
 
-      // 3. Potwierdzenie i usunięcie
       const confirmed = await askConfirm(confirmTitle, confirmMsg);
       
       if (confirmed) {
         await subjectService.delete(subjectId);
-        
-        const successMsg = isLast 
-          ? "Przedmiot wraz ze wszystkimi danymi został całkowicie usunięty."
-          : "Godzina lekcyjna została usunięta z planu. Oceny pozostały nienaruszone.";
-        
-        showSuccess("Sukces", successMsg);
+        showSuccess("Sukces", isLast ? "Przedmiot i dane zostały usunięte." : "Lekcja usunięta z planu.");
         loadTimetable(selectedGroupId);
       }
     } catch (err) {
-      console.error("Błąd podczas operacji usuwania:", err);
       showError("Błąd", "Wystąpił błąd komunikacji z serwerem.");
     }
   };
@@ -101,9 +92,9 @@ const LessonsPanel = () => {
       setFormData({ ...formData, lessonId: res.data.id });
       setIsAddingNewLesson(false);
       setNewLessonName('');
-      showSuccess("Sukces", "Dodano nową nazwę przedmiotu.");
+      showSuccess("System", "Zdefiniowano nową nazwę przedmiotu.");
     } catch (err) {
-      showError("Błąd", "Nie udało się dodać nowej nazwy przedmiotu.");
+      showError("Błąd", "Nie udało się dodać przedmiotu.");
     }
   };
 
@@ -124,19 +115,17 @@ const LessonsPanel = () => {
 
       const collision = allSubjects.find(s => {
         if (s.dayOfWeek !== newDay) return false;
-
         const sStart = s.startTime.substring(0, 5);
         const sEnd = s.endTime.substring(0, 5);
-
         const isTimeOverlap = newStart < sEnd && newEnd > sStart;
 
         if (isTimeOverlap) {
           if (s.group.id === groupId) {
-            showError("KOLIZJA", `Klasa ma już w tym czasie lekcję: ${s.lesson.name}`);
+            showError("KOLIZJA", `Klasa ma już zajęcia: ${s.lesson.name}`);
             return true;
           }
           if (s.teacher.id === teacherId) {
-            showError("KOLIZJA", `Nauczyciel ${s.teacher.name} ${s.teacher.surname} ma już wtedy zajęcia z klasą ${s.group.groupNumber}${s.group.groupSign}`);
+            showError("KOLIZJA", `Nauczyciel ma już lekcję z klasą ${s.group.groupNumber}${s.group.groupSign}`);
             return true;
           }
         }
@@ -159,120 +148,111 @@ const LessonsPanel = () => {
       };
 
       await subjectService.create(payload);
-      
-      showSuccess("Sukces", "Lekcja dodana!");
+      showSuccess("Zatwierdzono", "Lekcja została dodana do harmonogramu.");
       setIsModalOpen(false);
       loadTimetable(selectedGroupId);
     } catch (err) {
-      console.error("Błąd API:", err.response?.data);
-      showError("Błąd", err.response?.data || "Wystąpił błąd serwera");
+      showError("Błąd serwera", err.response?.data || "Wystąpił błąd");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div style={{ padding: 20 }}>
+    <div style={styles.container}>
       <div style={styles.topActions}>
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <label style={styles.smallLabel}>Wybierz klasę, aby zobaczyć plan:</label>
-          <select value={selectedGroupId} onChange={handleGroupChange} style={styles.select}>
-            <option value="">-- Wybierz grupę --</option>
+        <div style={styles.selectorGroup}>
+          <label style={styles.miniLabel}>Harmonogram dla klasy:</label>
+          <select value={selectedGroupId} onChange={handleGroupChange} style={styles.glassSelect}>
+            <option value="">Wybierz grupę...</option>
             {groups.map(g => (
-              <option key={g.id} value={g.id}>{g.groupNumber}{g.groupSign}</option>
+              <option key={g.id} value={g.id} style={{background: '#111'}}>{g.groupNumber}{g.groupSign}</option>
             ))}
           </select>
         </div>
         
         {selectedGroupId && (
-          <button onClick={() => setIsModalOpen(true)} style={styles.addBtn}>
-            + Dodaj lekcję do planu
+          <button onClick={() => setIsModalOpen(true)} style={styles.glassAddBtn}>
+            <span style={{marginRight: '8px'}}>+</span> Zaplanuj lekcję
           </button>
         )}
       </div>
 
-      <hr style={{ border: '0', borderTop: '1px solid #eee', margin: '20px 0' }} />
-
-      {loading ? (
-        <div style={{ textAlign: 'center', padding: '50px' }}>Ładowanie planu zajęć...</div>
-      ) : (
-        selectedGroupId ? (
-          <Timetable subjects={subjects} onDeleteSubject={handleDeleteSubject} />
+      <div style={styles.contentArea}>
+        {loading ? (
+          <div style={styles.statusText}>Analiza harmonogramu...</div>
         ) : (
-          <div style={styles.emptyInfo}>Wybierz klasę z listy powyżej, aby zarządzać jej lekcjami.</div>
-        )
-      )}
+          selectedGroupId ? (
+            <div style={styles.timetableWrapper}>
+              <Timetable subjects={subjects} onDeleteSubject={handleDeleteSubject} />
+            </div>
+          ) : (
+            <div style={styles.emptyInfo}>
+              <div style={styles.emptyIcon}>󰃭</div>
+              Wybierz klasę, aby zarządzać planem zajęć.
+            </div>
+          )
+        )}
+      </div>
 
+      {/* MODERN MODAL */}
       {isModalOpen && (
         <div style={styles.modalOverlay}>
-          <div style={styles.modalContent}>
-            <h3 style={{ marginTop: 0 }}>Nowe zajęcia dla klasy {groups.find(g => g.id === parseInt(selectedGroupId))?.groupNumber}{groups.find(g => g.id === parseInt(selectedGroupId))?.groupSign}</h3>
+          <div style={styles.glassModal}>
+            <h3 style={styles.modalTitle}>
+              Nowa Lekcja (Klasa {groups.find(g => g.id === parseInt(selectedGroupId))?.groupNumber}{groups.find(g => g.id === parseInt(selectedGroupId))?.groupSign})
+            </h3>
             
             <form onSubmit={handleSubmit} style={styles.form}>
-              <label style={styles.label}>Przedmiot:</label>
+              <label style={styles.fieldLabel}>Przedmiot</label>
               {!isAddingNewLesson ? (
                 <select 
                   required 
                   value={formData.lessonId} 
-                  onChange={e => {
-                    if (e.target.value === "ADD_NEW") setIsAddingNewLesson(true);
-                    else setFormData({...formData, lessonId: e.target.value});
-                  }} 
+                  onChange={e => e.target.value === "ADD_NEW" ? setIsAddingNewLesson(true) : setFormData({...formData, lessonId: e.target.value})} 
                   style={styles.input}
                 >
-                  <option value="">-- Wybierz przedmiot --</option>
-                  {lessons.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
-                  <option value="ADD_NEW" style={{fontWeight: 'bold', color: '#6f42c1'}}>+ Dodaj nowy (np. Biologia)</option>
+                  <option value="">Wybierz przedmiot...</option>
+                  {lessons.map(l => <option key={l.id} value={l.id} style={{background: '#111'}}>{l.name}</option>)}
+                  <option value="ADD_NEW" style={{fontWeight: 'bold', color: '#a259ff', background: '#111'}}>+ Zdefiniuj nowy przedmiot</option>
                 </select>
               ) : (
-                <div style={{display: 'flex', gap: '5px'}}>
-                  <input 
-                    type="text" 
-                    placeholder="Wpisz nazwę przedmiotu" 
-                    value={newLessonName} 
-                    onChange={e => setNewLessonName(e.target.value)} 
-                    style={{...styles.input, flex: 1}} 
-                    autoFocus
-                  />
-                  <button type="button" onClick={handleAddNewLesson} style={styles.confirmBtn}>Dodaj</button>
-                  <button type="button" onClick={() => setIsAddingNewLesson(false)} style={styles.cancelMiniBtn}>X</button>
+                <div style={styles.row}>
+                  <input type="text" placeholder="Nazwa przedmiotu" value={newLessonName} onChange={e => setNewLessonName(e.target.value)} style={{...styles.input, flex: 1}} autoFocus />
+                  <button type="button" onClick={handleAddNewLesson} style={styles.miniConfirmBtn}>OK</button>
+                  <button type="button" onClick={() => setIsAddingNewLesson(false)} style={styles.miniCancelBtn}>✕</button>
                 </div>
               )}
 
-              <label style={styles.label}>Nauczyciel prowadzący:</label>
-              <select 
-                required 
-                value={formData.teacherId} 
-                onChange={e => setFormData({...formData, teacherId: e.target.value})} 
-                style={styles.input}
-              >
-                <option value="">-- Wybierz nauczyciela --</option>
+              <label style={styles.fieldLabel}>Nauczyciel</label>
+              <select required value={formData.teacherId} onChange={e => setFormData({...formData, teacherId: e.target.value})} style={styles.input}>
+                <option value="">Wybierz prowadzącego...</option>
                 {teachers.map(t => (
-                  <option key={t.id} value={t.id}>{t.degree} {t.name} {t.surname}</option>
+                  <option key={t.id} value={t.id} style={{background: '#111'}}>{t.degree} {t.name} {t.surname}</option>
                 ))}
               </select>
 
-              <div style={{display: 'flex', gap: '10px'}}>
+              <div style={styles.row}>
                 <div style={{flex: 1.5}}>
-                  <label style={styles.label}>Dzień tygodnia:</label>
+                  <label style={styles.fieldLabel}>Dzień</label>
                   <select value={formData.dayOfWeek} onChange={e => setFormData({...formData, dayOfWeek: e.target.value})} style={styles.input}>
-                    {days.map(d => <option key={d} value={d}>{d}</option>)}
+                    {days.map(d => <option key={d} value={d} style={{background: '#111'}}>{d}</option>)}
                   </select>
                 </div>
                 <div style={{flex: 1}}>
-                  <label style={styles.label}>Godzina startu:</label>
+                  <label style={styles.fieldLabel}>Start</label>
                   <input type="time" value={formData.startTime} onChange={e => setFormData({...formData, startTime: e.target.value})} style={styles.input} />
                 </div>
                 <div style={{flex: 1}}>
-                  <label style={styles.label}>Koniec:</label>
+                  <label style={styles.fieldLabel}>Koniec</label>
                   <input type="time" value={formData.endTime} onChange={e => setFormData({...formData, endTime: e.target.value})} style={styles.input} />
                 </div>
               </div>
 
               <div style={styles.modalActions}>
                 <button type="button" onClick={() => setIsModalOpen(false)} style={styles.cancelBtn}>Anuluj</button>
-                <button type="submit" disabled={isSubmitting} style={styles.saveBtn}>
-                  {isSubmitting ? "Zapisywanie..." : "Dodaj do planu"}
+                <button type="submit" disabled={isSubmitting} style={styles.submitBtn}>
+                  {isSubmitting ? "Planowanie..." : "Dodaj do planu"}
                 </button>
               </div>
             </form>
@@ -284,21 +264,81 @@ const LessonsPanel = () => {
 };
 
 const styles = {
-  topActions: { display: 'flex', gap: '20px', alignItems: 'flex-end', marginBottom: '10px' },
-  smallLabel: { fontSize: '0.8rem', color: '#666', marginBottom: '5px' },
-  select: { padding: '10px', borderRadius: '6px', border: '1px solid #ddd', minWidth: '220px', fontSize: '1rem' },
-  addBtn: { padding: '10px 20px', backgroundColor: '#6f42c1', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' },
-  emptyInfo: { padding: '40px', textAlign: 'center', color: '#888', border: '2px dashed #eee', borderRadius: '12px' },
-  modalOverlay: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000 },
-  modalContent: { backgroundColor: 'white', padding: '30px', borderRadius: '12px', width: '500px', boxShadow: '0 10px 25px rgba(0,0,0,0.1)' },
-  form: { display: 'flex', flexDirection: 'column', gap: '15px' },
-  input: { padding: '12px', borderRadius: '6px', border: '1px solid #ddd', fontSize: '1rem' },
-  label: { fontSize: '0.85rem', fontWeight: 'bold', color: '#555', marginBottom: '-10px' },
-  confirmBtn: { backgroundColor: '#28a745', color: 'white', border: 'none', borderRadius: '6px', padding: '0 15px', cursor: 'pointer' },
-  cancelMiniBtn: { backgroundColor: '#dc3545', color: 'white', border: 'none', borderRadius: '6px', padding: '0 10px', cursor: 'pointer' },
-  modalActions: { display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '15px' },
-  saveBtn: { padding: '12px 25px', backgroundColor: '#28a745', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' },
-  cancelBtn: { padding: '12px 25px', backgroundColor: '#f8f9fa', color: '#333', border: '1px solid #ddd', borderRadius: '6px', cursor: 'pointer' }
+  container: { animation: 'fadeIn 0.5s ease' },
+  topActions: { display: 'flex', gap: '25px', alignItems: 'flex-end', marginBottom: '35px', padding: '0 10px' },
+  selectorGroup: { display: 'flex', flexDirection: 'column', gap: '8px' },
+  miniLabel: { fontSize: '0.7rem', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '1px' },
+  
+  glassSelect: { 
+    padding: '12px 20px', 
+    background: 'rgba(255, 255, 255, 0.03)', 
+    border: '1px solid rgba(255, 255, 255, 0.08)', 
+    borderRadius: '14px', 
+    color: '#fff', 
+    fontSize: '0.95rem',
+    minWidth: '250px',
+    outline: 'none'
+  },
+
+  glassAddBtn: {
+    padding: '12px 24px',
+    background: 'rgba(111, 66, 193, 0.15)',
+    color: '#a259ff',
+    border: '1px solid rgba(111, 66, 193, 0.3)',
+    borderRadius: '14px',
+    cursor: 'pointer',
+    fontWeight: '600',
+    transition: 'all 0.3s ease'
+  },
+
+  contentArea: { marginTop: '10px' },
+  timetableWrapper: {
+    background: 'rgba(255,255,255,0.02)',
+    borderRadius: '24px',
+    border: '1px solid rgba(255,255,255,0.05)',
+    padding: '20px',
+    overflow: 'hidden'
+  },
+
+  emptyInfo: { 
+    padding: '80px', textAlign: 'center', color: 'rgba(255,255,255,0.2)', 
+    border: '1px dashed rgba(255,255,255,0.05)', borderRadius: '24px',
+    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' 
+  },
+  emptyIcon: { fontSize: '2.5rem', opacity: 0.3 },
+  statusText: { color: 'rgba(255,255,255,0.4)', textAlign: 'center', padding: '50px' },
+
+  // MODAL STYLES
+  modalOverlay: { 
+    position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, 
+    backgroundColor: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(10px)', 
+    display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 3000 
+  },
+  glassModal: { 
+    background: '#0d0d0f', padding: '40px', borderRadius: '30px', 
+    width: '520px', border: '1px solid rgba(255,255,255,0.1)', 
+    boxShadow: '0 40px 80px rgba(0,0,0,0.6)' 
+  },
+  modalTitle: { margin: '0 0 30px 0', fontSize: '1.5rem', fontWeight: '700', color: '#fff', letterSpacing: '-0.5px' },
+  form: { display: 'flex', flexDirection: 'column', gap: '22px' },
+  row: { display: 'flex', gap: '15px', alignItems: 'flex-end' },
+  input: { 
+    padding: '14px 18px', background: 'rgba(255,255,255,0.03)', 
+    border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', 
+    color: '#fff', fontSize: '1rem', outline: 'none', width: '100%', boxSizing: 'border-box'
+  },
+  fieldLabel: { fontSize: '0.7rem', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', marginBottom: '-15px', marginLeft: '5px', letterSpacing: '1px' },
+  
+  miniConfirmBtn: { background: '#28a745', color: '#fff', border: 'none', borderRadius: '10px', padding: '14px 20px', cursor: 'pointer', fontWeight: 'bold' },
+  miniCancelBtn: { background: 'rgba(220, 53, 69, 0.2)', color: '#ff4d4d', border: 'none', borderRadius: '10px', padding: '14px 15px', cursor: 'pointer' },
+  
+  modalActions: { display: 'flex', justifyContent: 'flex-end', gap: '15px', marginTop: '20px' },
+  submitBtn: { 
+    padding: '14px 30px', background: 'linear-gradient(135deg, #6f42c1 0%, #a259ff 100%)', 
+    color: '#fff', border: 'none', borderRadius: '14px', cursor: 'pointer', fontWeight: '700',
+    boxShadow: '0 10px 20px rgba(111, 66, 193, 0.2)'
+  },
+  cancelBtn: { padding: '14px 30px', background: 'transparent', color: 'rgba(255,255,255,0.4)', border: 'none', cursor: 'pointer', fontWeight: '600' }
 };
 
 export default LessonsPanel;

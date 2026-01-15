@@ -5,73 +5,89 @@ const getField = (obj, ...keys) => {
   return '';
 };
 
-const StudentsList = ({ groups, onDelete, onPasswordClick, onDeleteGroup, onMoveClick}) => {
+const StudentsList = ({ groups, onDelete, onPasswordClick, onDeleteGroup, onMoveClick }) => {
   return (
-    <div>
+    <div style={styles.mainWrapper}>
       {groups.map(({ className, tutor, students }) => (
-        <section key={className} style={styles.section}>
+        <section key={className} style={styles.glassSection}>
+          {/* HEADER SEKCJI */}
           <div style={styles.header}>
-            <h3 style={styles.classTitle}>Klasa {className}</h3>
-            <span style={styles.tutorLabel}>Wychowawca: <strong>{tutor}</strong></span>
+            <div style={styles.headerTitleGroup}>
+              <h3 style={styles.classTitle}>Klasa {className}</h3>
+              <span style={styles.tutorLabel}>
+                <span style={styles.tutorIcon}>󰔟</span> {tutor}
+              </span>
+            </div>
             <button 
                 onClick={() => onDeleteGroup(className)}
                 style={styles.deleteGroupBtn}
-                title="Usuń pustą klasę"
               >
-                Usuń Klasę
+                Usuń Moduł Klasy
               </button>
           </div>
 
+          {/* TABELA UCZNIÓW */}
           <div style={{ overflowX: 'auto' }}>
             {students && students.length > 0 ? (
               <table style={styles.table}>
                 <thead>
-                  <tr style={styles.tableHeader}>
+                  <tr style={styles.tableHeaderRow}>
                     <th style={styles.th}>ID</th>
-                    <th style={styles.th}>Imię</th>
-                    <th style={styles.th}>Nazwisko</th>
-                    <th style={styles.th}>Email (Login)</th>
-                    <th style={{...styles.th, textAlign: 'right'}}>Akcje</th> 
+                    <th style={styles.th}>Imię i Nazwisko</th>
+                    <th style={styles.th}>Poświadczenia (Email)</th>
+                    <th style={{...styles.th, textAlign: 'right'}}>Zarządzanie</th> 
                   </tr>
                 </thead>
                 <tbody>
                   {students.map((s) => {
                     const studentId = getField(s, 'id', 'studentId', 'student_id');
                     const userId = s.user?.id; 
+                    const fullName = `${getField(s, 'firstName', 'first_name', 'name')} ${getField(s, 'lastName', 'last_name', 'surname')}`;
 
                     return (
                       <tr key={studentId} style={styles.tr}>
-                        <td style={styles.td}>{studentId}</td>
-                        <td style={styles.td}>{getField(s, 'firstName', 'first_name', 'name')}</td>
-                        <td style={styles.td}>{getField(s, 'lastName', 'last_name', 'surname')}</td>
+                        <td style={{...styles.td, color: 'rgba(255,255,255,0.4)', fontWeight: 'bold'}}>
+                          #{studentId}
+                        </td>
+                        <td style={{...styles.td, color: '#fff', fontWeight: '500'}}>
+                          {fullName}
+                        </td>
                         
-                        <td style={{...styles.td, color: '#007bff', fontWeight: '500'}}>
-                          {s.user?.email || <span style={{color: '#ccc'}}>Brak konta</span>}
+                        <td style={styles.td}>
+                          {s.user?.email ? (
+                            <span style={styles.emailBadge}>{s.user.email}</span>
+                          ) : (
+                            <span style={styles.noAccount}>Brak konta</span>
+                          )}
                         </td>
 
                         <td style={{...styles.td, textAlign: 'right'}}>
-                          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                          <div style={styles.actionGroup}>
                             <button 
                               onClick={() => onMoveClick(studentId)}
-                              style={styles.moveBtn}
-                              title="Przenieś do innej klasy"
+                              style={styles.actionBtnMove}
+                              title="Przenieś ucznia (Migracja)"
                             >
-                              🔄
+                              ⇄
                             </button>
                             <button 
                               onClick={() => onPasswordClick(userId)}
-                              style={styles.passwordBtn}
+                              style={{
+                                ...styles.actionBtnPass,
+                                opacity: userId ? 1 : 0.3,
+                                cursor: userId ? 'pointer' : 'not-allowed'
+                              }}
                               title="Zmień hasło"
                               disabled={!userId} 
                             >
                               🔑
                             </button>
-
                             <button 
                               onClick={() => onDelete(studentId)}
-                              style={styles.deleteBtn}
+                              style={styles.actionBtnDelete}
+                              title="Usuń z systemu"
                             >
-                              Usuń
+                              ✕
                             </button>
                           </div>
                         </td>
@@ -81,7 +97,10 @@ const StudentsList = ({ groups, onDelete, onPasswordClick, onDeleteGroup, onMove
                 </tbody>
               </table>
             ) : (
-              <p style={styles.emptyMessage}>Brak uczniów przypisanych do tej klasy.</p>
+              <div style={styles.emptyContainer}>
+                <span style={styles.emptyIcon}>󰅟</span>
+                <p style={styles.emptyMessage}>Brak zarejestrowanych uczniów w tej jednostce.</p>
+              </div>
             )}
           </div>
         </section>
@@ -91,68 +110,121 @@ const StudentsList = ({ groups, onDelete, onPasswordClick, onDeleteGroup, onMove
 };
 
 const styles = {
-  section: { 
-    marginBottom: 32, 
-    backgroundColor: '#fff', 
-    borderRadius: '8px', 
-    padding: '16px', 
-    boxShadow: '0 2px 4px rgba(0,0,0,0.05)' 
+  mainWrapper: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '25px',
+    animation: 'fadeIn 0.5s ease'
+  },
+  glassSection: { 
+    background: 'rgba(255, 255, 255, 0.02)', 
+    borderRadius: '20px', 
+    padding: '24px', 
+    border: '1px solid rgba(255, 255, 255, 0.05)',
+    transition: 'transform 0.3s ease'
   },
   header: { 
     display: 'flex', 
     justifyContent: 'space-between', 
     alignItems: 'center', 
-    borderBottom: '2px solid #f0f0f0', 
-    paddingBottom: '8px', 
-    marginBottom: '12px' 
+    marginBottom: '20px',
+    paddingBottom: '15px',
+    borderBottom: '1px solid rgba(255, 255, 255, 0.05)'
   },
-  classTitle: { margin: 0, color: '#333' },
-  tutorLabel: { color: '#666', fontSize: '0.9rem' },
-  table: { width: '100%', borderCollapse: 'collapse' },
-  tableHeader: { textAlign: 'left', backgroundColor: '#fafafa' },
-  th: { padding: '12px 8px', color: '#888', fontWeight: '600', fontSize: '0.85rem', textTransform: 'uppercase' },
-  tr: { borderBottom: '1px solid #f0f0f0' },
-  td: { padding: '12px 8px', color: '#444' },
-  emptyMessage: { color: '#999', fontStyle: 'italic', padding: '10px 0' },
-  passwordBtn: {
-    padding: '4px 8px',
-    backgroundColor: '#ffc107',
-    color: '#000',
-    border: 'none',
-    borderRadius: '4px',
-    cursor: 'pointer',
-    fontSize: '0.9rem',
-    opacity: (props) => props.disabled ? 0.5 : 1
-  },
-  deleteBtn: {
-    padding: '4px 8px',
-    backgroundColor: '#ff4d4f',
-    color: 'white',
-    border: 'none',
-    borderRadius: '4px',
-    cursor: 'pointer',
-    fontSize: '0.8rem'
-  },
+  headerTitleGroup: { display: 'flex', flexDirection: 'column', gap: '4px' },
+  classTitle: { margin: 0, color: '#fff', fontSize: '1.4rem', letterSpacing: '-0.5px' },
+  tutorLabel: { color: 'rgba(255,255,255,0.4)', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px' },
+  tutorIcon: { color: '#6f42c1' },
+  
   deleteGroupBtn: {
-    padding: '5px 10px',
-    backgroundColor: '#fff',
-    color: '#dc3545',
-    border: '1px solid #dc3545',
-    borderRadius: '4px',
+    padding: '8px 16px',
+    backgroundColor: 'transparent',
+    color: '#ff4d4f',
+    border: '1px solid rgba(255, 77, 79, 0.2)',
+    borderRadius: '10px',
     cursor: 'pointer',
-    fontSize: '0.8rem',
+    fontSize: '0.75rem',
+    fontWeight: '600',
+    transition: 'all 0.2s',
+    textTransform: 'uppercase',
+    letterSpacing: '0.5px'
+  },
+
+  table: { width: '100%', borderCollapse: 'collapse' },
+  tableHeaderRow: { textAlign: 'left' },
+  th: { 
+    padding: '12px 15px', 
+    color: 'rgba(255,255,255,0.3)', 
+    fontWeight: '700', 
+    fontSize: '0.7rem', 
+    textTransform: 'uppercase', 
+    letterSpacing: '1px' 
+  },
+  tr: { 
+    borderBottom: '1px solid rgba(255,255,255,0.02)',
+    transition: 'background 0.2s ease',
+    cursor: 'default'
+  },
+  td: { padding: '16px 15px', fontSize: '0.9rem' },
+  
+  emailBadge: {
+    background: 'rgba(111, 66, 193, 0.1)',
+    color: '#a259ff',
+    padding: '4px 10px',
+    borderRadius: '8px',
+    fontSize: '0.85rem',
+    border: '1px solid rgba(111, 66, 193, 0.2)'
+  },
+  noAccount: { color: 'rgba(255,255,255,0.2)', fontSize: '0.8rem', fontStyle: 'italic' },
+
+  actionGroup: { display: 'flex', gap: '10px', justifyContent: 'flex-end' },
+  
+  actionBtnMove: {
+    background: 'rgba(0, 255, 242, 0.05)',
+    border: '1px solid rgba(0, 255, 242, 0.2)',
+    color: '#00fff2',
+    width: '34px', height: '34px',
+    borderRadius: '10px',
+    cursor: 'pointer',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    fontSize: '1.2rem', // Rozmiar dla symbolu ⇄
+    transition: 'all 0.2s ease'
+  },
+  
+  actionBtnPass: {
+    background: 'rgba(255, 193, 7, 0.05)',
+    border: '1px solid rgba(255, 193, 7, 0.2)',
+    color: '#ffc107',
+    width: '34px', height: '34px',
+    borderRadius: '10px',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    fontSize: '1rem', // Rozmiar dla klucza 🔑
+    transition: 'all 0.2s ease'
+  },
+  
+  actionBtnDelete: {
+    background: 'rgba(255, 77, 79, 0.1)',
+    border: '1px solid rgba(255, 77, 79, 0.2)',
+    color: '#ff4d4f',
+    width: '34px', height: '34px',
+    borderRadius: '10px',
+    cursor: 'pointer',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    fontSize: '1rem', // Rozmiar dla X
     fontWeight: 'bold',
-    transition: 'all 0.2s'
+    transition: 'all 0.2s ease'
   },
-  moveBtn: {
-    padding: '4px 8px',
-    backgroundColor: '#17a2b8',
-    color: 'white',
-    border: 'none',
-    borderRadius: '4px',
-    cursor: 'pointer',
-    fontSize: '0.9rem'
+
+  emptyContainer: { 
+    textAlign: 'center', 
+    padding: '40px 0', 
+    display: 'flex', 
+    flexDirection: 'column', 
+    alignItems: 'center', 
+    gap: '10px' 
   },
+  emptyIcon: { fontSize: '2rem', color: 'rgba(255,255,255,0.1)' },
+  emptyMessage: { color: 'rgba(255,255,255,0.2)', fontSize: '0.9rem' },
 };
 
 export default StudentsList;
