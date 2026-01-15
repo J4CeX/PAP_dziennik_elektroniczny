@@ -3,16 +3,34 @@ package pap_project.dziennikElektroniczny.controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import java.util.List;
+
+import pap_project.dziennikElektroniczny.entity.Student;
 import pap_project.dziennikElektroniczny.entity.StudentParent;
+import pap_project.dziennikElektroniczny.repository.ParentRepository;
 import pap_project.dziennikElektroniczny.repository.StudentParentRepository;
 
 @RestController
 @RequestMapping("/api/studentParents")
 public class StudentParentController {
     private final StudentParentRepository studentParentRepository;
+    private final ParentRepository parentRepository;
 
-    public StudentParentController(StudentParentRepository studentParentRepository) {
+    public StudentParentController(StudentParentRepository studentParentRepository, ParentRepository parentRepository) {
         this.studentParentRepository = studentParentRepository;
+        this.parentRepository = parentRepository;
+    }
+
+    @GetMapping("/user/{userId}/children")
+    public ResponseEntity<List<Student>> getChildrenByUserId(@PathVariable Long userId) {
+        return parentRepository.findByUserId(userId)
+            .map(parent -> {
+                List<Student> children = studentParentRepository.findByParentId(parent.getId())
+                    .stream()
+                    .map(StudentParent::getStudent)
+                    .collect(java.util.stream.Collectors.toList());
+                return ResponseEntity.ok(children);
+            })
+            .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping

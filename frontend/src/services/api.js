@@ -112,6 +112,7 @@ export const parentService = {
     getByStudentId: (studentId) => api.get(`/parents/student/${studentId}`),
     create: (data) => api.post('/parents', data),
     delete: (id) => api.delete(`/parents/${id}`),
+    getChildrenByUserId: (userId) => api.get(`/parents/user/${userId}/children`),
 };
 
 export default api;

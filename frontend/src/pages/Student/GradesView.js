@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { studentService } from '../../services/api'; 
+import { studentService } from '../../services/api';
 import AllSubjectsGrades from './AllSubjectsGrades';
 import { useAuth } from '../../context/AuthContext';
 
 const GradesView = () => {
   const { user } = useAuth();
   const studentId = user?.id;
-  const [gradesData, setGradesData] = useState(null); 
-  const [isLoading, setIsLoading] = useState(true); 
-  const [error, setError] = useState(null); 
+  const [gradesData, setGradesData] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     if (!studentId) return;
@@ -27,7 +27,7 @@ const GradesView = () => {
       .finally(() => {
         setIsLoading(false);
       });
-  }, [studentId]); 
+  }, [studentId]);
 
   if (isLoading) return <div style={{ padding: '20px' }}><h2>Ładowanie ocen...</h2></div>;
   if (error) return <div style={{ padding: '20px', color: 'red' }}><h2>Błąd: {error}</h2></div>;

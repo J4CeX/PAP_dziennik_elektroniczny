@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import pap_project.dziennikElektroniczny.entity.Parent;
+import pap_project.dziennikElektroniczny.entity.Student;
 import pap_project.dziennikElektroniczny.entity.StudentParent;
 import pap_project.dziennikElektroniczny.entity.User;
 import pap_project.dziennikElektroniczny.repository.ParentRepository;
@@ -16,6 +17,7 @@ import pap_project.dziennikElektroniczny.repository.UserRepository;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/parents")
@@ -115,6 +117,19 @@ public class ParentController {
                     return ResponseEntity.ok(parentRepository.save(existingParent));
                 })
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/user/{userId}/children")
+    public ResponseEntity<List<Student>> getChildrenByUserId(@PathVariable Long userId) {
+        return parentRepository.findByUserId(userId)
+            .map(parent -> {
+                List<Student> children = studentParentRepository.findByParentId(parent.getId())
+                    .stream()
+                    .map(StudentParent::getStudent)
+                    .collect(Collectors.toList());
+                return ResponseEntity.ok(children);
+            })
+            .orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
