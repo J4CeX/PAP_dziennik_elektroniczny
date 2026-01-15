@@ -77,7 +77,6 @@ public class StudentController {
         return ResponseEntity.ok(Map.of("subjects", subjectsList));
     }
 
-    // StudentController.java
 
     @GetMapping("/group/{groupId}/subject/{lessonId}")
     public ResponseEntity<List<Map<String, Object>>> getStudentsWithGradesForLesson(
@@ -94,7 +93,6 @@ public class StudentController {
                     .map(g -> g.getGrade().doubleValue())
                     .collect(Collectors.toList());
 
-            // Pobieramy uwagi
             List<Map<String, Object>> remarksList = remarkRepository.findByStudentId(student.getId())
                 .stream()
                 .map(r -> {
@@ -108,10 +106,10 @@ public class StudentController {
                         "type", r.getType(),
                         "description", r.getDescription(),
                         "date", r.getDate() != null ? r.getDate().toString() : "",
-                        "subjectName", subjectName 
+                        "subjectName", subjectName
                     );
                 }).collect(Collectors.toList());
-            
+
             String userEmail = (student.getUser() != null) ? student.getUser().getEmail() : "Brak konta";
 
             return Map.<String, Object>of(
@@ -119,9 +117,9 @@ public class StudentController {
                 "firstName", student.getName(),
                 "lastName", student.getSurname(),
                 "email", userEmail,
-                "birthDate", student.getBirthDate() != null ? student.getBirthDate().toString() : "Brak danych", 
-                "gender", student.getGender() != null ? student.getGender() : "Brak danych", 
-                "admissionDate", student.getAdmissionDate() != null ? student.getAdmissionDate().toString() : "Brak danych", 
+                "birthDate", student.getBirthDate() != null ? student.getBirthDate().toString() : "Brak danych",
+                "gender", student.getGender() != null ? student.getGender() : "Brak danych",
+                "admissionDate", student.getAdmissionDate() != null ? student.getAdmissionDate().toString() : "Brak danych",
                 "className", student.getGroup() != null ? (student.getGroup().getGroupNumber() + student.getGroup().getGroupSign()) : "Brak", // DODANE
                 "grades", gradesList,
                 "remarks", remarksList
@@ -162,8 +160,8 @@ public class StudentController {
     public ResponseEntity<Student> createStudent(@RequestBody Student student) {
         String convertedName = convertPolishChars(student.getName());
         String convertedSurname = convertPolishChars(student.getSurname());
-        
-        String baseEmail = (convertedName.substring(0, 1) + 
+
+        String baseEmail = (convertedName.substring(0, 1) +
                         (convertedSurname.length() > 7 ? convertedSurname.substring(0, 7) : convertedSurname))
                         .replaceAll("[^a-z]", "");
 

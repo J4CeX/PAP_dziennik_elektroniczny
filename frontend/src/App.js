@@ -1,7 +1,8 @@
 import React, { useEffect} from 'react';
 import StudentDashboard from './pages/Student/StudentDashboard';
-import TeacherDashboard from './pages/Teacher/TeacherDashboard'; 
+import TeacherDashboard from './pages/Teacher/TeacherDashboard';
 import AdministratorView from './pages/Administrator/AdministratorView';
+import ParentDashboard from './pages/Parent/ParentDashboard';
 import LoginPage from './pages/LoginPage';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
@@ -23,7 +24,7 @@ const AppContent = () => {
 
   if (user.role === 'teacher') return <TeacherDashboard />;
   if (user.role === 'admin' || user.role === 'Admin') return <AdministratorView />;
-
+  if (user.role === 'parent') return <ParentDashboard />;
   return <StudentDashboard />;
 };
 
