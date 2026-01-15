@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { teacherService, studentService, remarkService, gradeService, testService, attendanceService } from '../../services/api';
+import { teacherService, studentService, remarkService, gradeService, testService } from '../../services/api';
+import { useNotification } from '../../context/NotificationContext';
 
 import SubjectsSidebar from '../../components/Teacher/SubjectsSidebar';
 import StudentsGradeTable from '../../components/Teacher/StudentsGradeTable';
@@ -8,6 +9,7 @@ import StudentDetailsDrawer from '../../components/Teacher/StudentDetailsDrawer'
 
 const TeacherStudentsView = () => {
     const { user } = useAuth();
+    const { showSuccess, showError, askConfirm } = useNotification();
     
     const [subjects, setSubjects] = useState([]);
     const [expandedSubject, setExpandedSubject] = useState(null);
@@ -24,36 +26,29 @@ const TeacherStudentsView = () => {
     const [isTestModalOpen, setIsTestModalOpen] = useState(false);
     const [testFormData, setTestFormData] = useState({ name: '', testDate: new Date().toISOString().split('T')[0] });
 
-    const handleSubjectToggle = (subjectId) => {
-        if (expandedSubject === subjectId) {
-            setExpandedSubject(null);
-        } else {
-            setExpandedSubject(subjectId);
-        }
-
-        // 2. Czyścimy widok środkowy i boczny przy zmianie folderu
-        setSelectedClass(null);
-        setStudents([]);
-        setUpcomingTests([]);
-        setActiveStudent(null); // Zamyka StudentDetailsDrawer
-        setIsEditMode(false);
-    };
-
     useEffect(() => {
       teacherService.getSubjects(user.id)
         .then(response => setSubjects(response.data))
         .catch(err => console.error("Błąd pobierania przedmiotów:", err));
     }, [user.id]);
 
+    const handleSubjectToggle = (subjectId) => {
+        setExpandedSubject(expandedSubject === subjectId ? null : subjectId);
+        setSelectedClass(null);
+        setStudents([]);
+        setUpcomingTests([]);
+        setActiveStudent(null);
+        setIsEditMode(false);
+    };
+
     const handleClassClick = (cls, subjectName) => {
         setActiveStudent(null); 
-        
         setSelectedClass({ ...cls, subjectName }); 
         setIsEditMode(false);
         
         studentService.getWithGrades(cls.id, cls.lessonId)
             .then(response => setStudents(response.data))
-            .catch(err => console.error("Błąd:", err));
+            .catch(err => showError("Błąd", "Nie udało się pobrać listy uczniów."));
         
         refreshTests(cls.id, cls.lessonId); 
     };
@@ -63,21 +58,18 @@ const TeacherStudentsView = () => {
             .then(res => {
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
-
                 const filteredTests = res.data.filter(test => {
                     const testDate = new Date(test.testDate);
                     return test.lesson.id === lessonId && testDate >= today;
                 });
-                
-                const sortedTests = filteredTests.sort((a, b) => new Date(a.testDate) - new Date(b.testDate));
-                setUpcomingTests(sortedTests);
+                setUpcomingTests(filteredTests.sort((a, b) => new Date(a.testDate) - new Date(b.testDate)));
             })
-            .catch(err => console.error("Błąd pobierania sprawdzianów:", err));
+            .catch(err => console.error(err));
     };
 
     const handleSaveTest = async (e) => {
         e.preventDefault();
-        if (!testFormData.name.trim()) return alert("Podaj nazwę sprawdzianu");
+        if (!testFormData.name.trim()) return showError("Uwaga", "Podaj nazwę sprawdzianu");
 
         const payload = {
             name: testFormData.name,
@@ -88,31 +80,30 @@ const TeacherStudentsView = () => {
 
         try {
             await testService.create(payload);
-            alert("Sprawdzian został zaplanowany!");
+            showSuccess("Zatwierdzono", "Sprawdzian został dodany do terminarza.");
             setIsTestModalOpen(false);
             setTestFormData({ name: '', testDate: new Date().toISOString().split('T')[0] });
-            
-            // AUTOMATYCZNE ODŚWIEŻANIE
             refreshTests(selectedClass.id, selectedClass.lessonId);
         } catch (err) {
-            alert("Błąd dodawania sprawdzianu.");
+            showError("Błąd", "Nie udało się zaplanować sprawdzianu.");
         }
     };
 
     const handleRemoveTest = async (testId) => {
-          if (window.confirm("Czy na pewno chcesz usunąć ten sprawdzian?")) {
+          const confirmed = await askConfirm("Usuwanie", "Czy na pewno chcesz odwołać ten sprawdzian?");
+          if (confirmed) {
               try {
                   await testService.delete(testId);
+                  showSuccess("Usunięto", "Sprawdzian został wykreślony z planu.");
                   refreshTests(selectedClass.id, selectedClass.lessonId);
               } catch (err) {
-                  alert("Błąd podczas usuwania sprawdzianu.");
+                  showError("Błąd", "Błąd podczas usuwania sprawdzianu.");
               }
           }
       };
 
     const handleSaveGrades = async () => {
       const lessonId = selectedClass.lessonId; 
-
       const toSave = Object.entries(newGrades)
           .filter(([_, val]) => val.trim() !== '')
           .map(([sId, val]) => ({
@@ -129,29 +120,23 @@ const TeacherStudentsView = () => {
 
       try {
           await gradeService.saveBatch(toSave);
-          alert("Oceny zostały zapisane!");
+          showSuccess("Sukces", `Wystawiono ${toSave.length} ocen(y).`);
           setIsEditMode(false);
           setNewGrades({});
           const response = await studentService.getWithGrades(selectedClass.id, lessonId);
           setStudents(response.data);
       } catch (err) {
-          alert("Błąd zapisu ocen.");
+          showError("Błąd zapisu", "Nie udało się zapisać ocen w bazie.");
       }
   };
 
     const handleAddRemark = async (selectedType) => { 
         if (!remarkInput.trim()) return;
-
-        const subjectId = selectedClass?.subjectId;
-        const typeMap = {
-            "Pozytywna": "Positive",
-            "Negatywna": "Negative"
-        };
-
+        const typeMap = { "Pozytywna": "Positive", "Negatywna": "Negative" };
         const remarkData = {
             studentId: activeStudent.id,
             teacherId: user.id,
-            subjectId: subjectId,
+            subjectId: selectedClass?.subjectId,
             type: typeMap[selectedType] || selectedType,
             description: remarkInput
         };
@@ -159,18 +144,17 @@ const TeacherStudentsView = () => {
         try {
             await remarkService.create(remarkData);
             setRemarkInput('');
-            
+            showSuccess("System", "Uwaga została zapisana w aktach ucznia.");
             const response = await studentService.getWithGrades(selectedClass.id, selectedClass.lessonId);
             setStudents(response.data);
-            const updatedStudent = response.data.find(s => s.id === activeStudent.id);
-            setActiveStudent(updatedStudent);
+            setActiveStudent(response.data.find(s => s.id === activeStudent.id));
         } catch (err) {
-            console.error("Błąd zapisu uwagi:", err);
+            showError("Błąd", "Nie udało się zapisać uwagi.");
         }
     };
 
   return (
-    <div style={{ display: 'flex', minHeight: '90vh' }}>
+    <div style={styles.container}>
       <SubjectsSidebar 
         subjects={subjects}
         expandedSubject={expandedSubject}
@@ -179,7 +163,7 @@ const TeacherStudentsView = () => {
         selectedClassId={selectedClass?.id}
       />
       
-      <div style={{ flex: 1, padding: '30px', marginRight: activeStudent ? '350px' : '0', transition: 'margin 0.3s' }}>
+      <div style={{ ...styles.mainContent, marginRight: activeStudent ? '400px' : '0' }}>
         <StudentsGradeTable 
           selectedClass={selectedClass}
           students={students}
@@ -197,30 +181,24 @@ const TeacherStudentsView = () => {
         />
       </div>
 
+      {/* MODERN TEST MODAL */}
       {isTestModalOpen && (
-        <div style={modalStyles.overlay}>
-          <div style={modalStyles.content}>
-            <h3>Zaplanuj sprawdzian dla klasy {selectedClass.number}{selectedClass.sign}</h3>
-            <form onSubmit={handleSaveTest} style={modalStyles.form}>
-              <label>Nazwa sprawdzianu:</label>
-              <input 
-                type="text" 
-                required 
-                style={modalStyles.input}
-                value={testFormData.name}
-                onChange={e => setTestFormData({...testFormData, name: e.target.value})}
-              />
-              <label>Data:</label>
-              <input 
-                type="date" 
-                required 
-                style={modalStyles.input}
-                value={testFormData.testDate}
-                onChange={e => setTestFormData({...testFormData, testDate: e.target.value})}
-              />
-              <div style={modalStyles.actions}>
-                <button type="button" onClick={() => setIsTestModalOpen(false)} style={modalStyles.cancelBtn}>Anuluj</button>
-                <button type="submit" style={modalStyles.saveBtn}>Zatwierdź</button>
+        <div style={styles.modalOverlay}>
+          <div style={styles.glassModal}>
+            <h3 style={styles.modalTitle}>Planowanie Sprawdzianu</h3>
+            <p style={styles.modalSub}>Klasa: {selectedClass.number}{selectedClass.sign}</p>
+            <form onSubmit={handleSaveTest} style={styles.form}>
+              <div style={styles.field}>
+                <label style={styles.label}>Nazwa / Temat</label>
+                <input type="text" required style={styles.input} value={testFormData.name} onChange={e => setTestFormData({...testFormData, name: e.target.value})} placeholder="np. Budowa komórki" />
+              </div>
+              <div style={styles.field}>
+                <label style={styles.label}>Data wydarzenia</label>
+                <input type="date" required style={styles.input} value={testFormData.testDate} onChange={e => setTestFormData({...testFormData, testDate: e.target.value})} />
+              </div>
+              <div style={styles.modalActions}>
+                <button type="button" onClick={() => setIsTestModalOpen(false)} style={styles.cancelBtn}>Anuluj</button>
+                <button type="submit" style={styles.saveBtn}>Zatwierdź termin</button>
               </div>
             </form>
           </div>
@@ -238,14 +216,21 @@ const TeacherStudentsView = () => {
   );
 };
 
-const modalStyles = {
-  overlay: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 2000 },
-  content: { backgroundColor: 'white', padding: '25px', borderRadius: '12px', width: '400px' },
-  form: { display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '15px' },
-  input: { padding: '10px', borderRadius: '4px', border: '1px solid #ddd' },
-  actions: { display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px' },
-  saveBtn: { padding: '10px 20px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' },
-  cancelBtn: { padding: '10px 20px', backgroundColor: '#eee', border: 'none', borderRadius: '4px', cursor: 'pointer' }
+const styles = {
+  container: { display: 'flex', minHeight: '100vh', backgroundColor: '#0a0a0c', overflow: 'hidden' },
+  mainContent: { flex: 1, padding: '40px', transition: 'margin 0.4s cubic-bezier(0.4, 0, 0.2, 1)', position: 'relative' },
+  
+  modalOverlay: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(10px)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 3000 },
+  glassModal: { background: '#0d0d0f', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '28px', padding: '40px', width: '420px', boxShadow: '0 40px 80px rgba(0,0,0,0.6)' },
+  modalTitle: { margin: 0, fontSize: '1.5rem', fontWeight: '700', color: '#fff' },
+  modalSub: { color: 'rgba(255,255,255,0.4)', fontSize: '0.85rem', marginBottom: '25px' },
+  form: { display: 'flex', flexDirection: 'column', gap: '20px' },
+  field: { display: 'flex', flexDirection: 'column', gap: '8px' },
+  label: { fontSize: '0.65rem', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '1px' },
+  input: { padding: '14px 18px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', color: '#fff', outline: 'none' },
+  modalActions: { display: 'flex', justifyContent: 'flex-end', gap: '15px', marginTop: '10px' },
+  saveBtn: { padding: '13px 25px', background: 'linear-gradient(135deg, #6f42c1 0%, #a259ff 100%)', color: 'white', border: 'none', borderRadius: '12px', cursor: 'pointer', fontWeight: 'bold' },
+  cancelBtn: { background: 'transparent', color: 'rgba(255,255,255,0.4)', border: 'none', cursor: 'pointer', fontWeight: '600' }
 };
 
 export default TeacherStudentsView;

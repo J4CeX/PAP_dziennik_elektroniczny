@@ -1,136 +1,103 @@
 import React from 'react';
 
 const StudentsGradeTable = ({ 
-  selectedClass, 
-  students, 
-  isEditMode, 
-  setIsEditMode, 
-  newGrades, 
-  setNewGrades, 
-  gradeDetails, 
-  setGradeDetails, 
-  onSaveGrades, 
-  onStudentClick, 
-  onOpenTestModal,
-  upcomingTests,
-  onRemoveTest
+  selectedClass, students, isEditMode, setIsEditMode, 
+  newGrades, setNewGrades, gradeDetails, setGradeDetails, 
+  onSaveGrades, onStudentClick, onOpenTestModal, upcomingTests, onRemoveTest 
 }) => {
-  const isToday = (dateString) => {
-      const today = new Date();
-      const testDate = new Date(dateString);
-      return today.toDateString() === testDate.toDateString();
-    };
+  const isToday = (dateString) => new Date().toDateString() === new Date(dateString).toDateString();
 
   if (!selectedClass) return (
     <div style={styles.emptyState}>
-      <h2>Witaj w panelu zarządzania</h2>
-      <p>Wybierz przedmiot i klasę z menu po lewej stronie.</p>
+      <span style={{fontSize: '2rem', opacity: 0.2}}>󰄛</span>
+      <p>Wybierz jednostkę lekcyjną z panelu bocznego.</p>
     </div>
   );
 
   return (
-    <div>
-      <div style={styles.contentHeader}>
-        <div>
-          <h1 style={{margin: 0}}>{selectedClass.subjectName}</h1>
-          <p style={{color: '#666'}}>Zarządzanie klasą: {selectedClass.number + selectedClass.sign}</p>
+    <div style={styles.container}>
+      <div style={styles.header}>
+        <div style={styles.meta}>
+          <h1 style={styles.title}>{selectedClass.subjectName}</h1>
+          <span style={styles.badge}>Klasa {selectedClass.number}{selectedClass.sign}</span>
         </div>
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-
-          <button onClick={onOpenTestModal} style={styles.testBtn}>
-            📝 Zaplanuj sprawdzian
-          </button>
-          
+        <div style={styles.actions}>
+          <button onClick={onOpenTestModal} style={styles.btnSecondary}>📝 Terminarz</button>
           <button 
             onClick={() => setIsEditMode(!isEditMode)} 
-            style={isEditMode ? styles.cancelBtn : styles.addBtn}
+            style={isEditMode ? styles.btnDanger : styles.btnSuccess}
           >
-            {isEditMode ? 'Anuluj oceny' : '➕ Dodaj oceny'}
+            {isEditMode ? 'Anuluj' : '➕ Dodaj Oceny'}
           </button>
         </div>
       </div>
 
-      <table style={styles.table}>
-        <thead>
-          <tr>
-            <th style={styles.th}>Uczeń</th>
-            <th style={styles.th}>Oceny</th>
-            {isEditMode && <th style={styles.th}>Nowa ocena</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {students.map(s => (
-            <tr key={s.id} style={styles.tr}>
-              <td onClick={() => onStudentClick(s)} style={styles.studentLink}>
-                👤 {s.firstName} {s.lastName}
-              </td>
-              <td style={styles.td}>
-                <div style={styles.gradesContainer}>
-                  {(s.grades || []).map((gradeValue, index) => (
-                    <span key={index} style={styles.gradeBadge}>
-                      {gradeValue}
-                    </span>
-                  ))}
-                </div>
-              </td>
-
-              {isEditMode && (
-                <td style={styles.td}>
-                  <input 
-                    type="text" style={styles.input} 
-                    value={newGrades[s.id] || ''}
-                    onChange={(e) => setNewGrades({...newGrades, [s.id]: e.target.value})}
-                  />
-                </td>
-              )}
+      <div style={styles.tableWrapper}>
+        <table style={styles.table}>
+          <thead>
+            <tr>
+              <th style={styles.th}>Uczeń</th>
+              <th style={styles.th}>Ewidencja Ocen</th>
+              {isEditMode && <th style={{...styles.th, width: '80px'}}>Nowa</th>}
             </tr>
-          ))}
-        </tbody>
-      </table>
-      
-      <div style={styles.testSection}>
-        <h3 style={styles.testHeader}>📅 Zaplanowane sprawdziany dla tej klasy</h3>
-        {upcomingTests && upcomingTests.length > 0 ? (
-          <div style={styles.testGrid}>
-            {upcomingTests.map(test => (
-              <div 
-                key={test.id} 
-                style={{
-                  ...styles.testCard, 
-                  backgroundColor: isToday(test.testDate) ? '#e9dffc' : '#f8f4ff', // Punkt 3: Ciemniejszy fiolet na dziś
-                  borderColor: isToday(test.testDate) ? '#6f42c1' : '#e1d5f5'
-                }}
-              >
-                {/* Punkt 1: Przycisk X */}
-                <button 
-                  onClick={() => onRemoveTest(test.id)} 
-                  style={styles.deleteTestBtn}
-                  title="Usuń sprawdzian"
-                >
-                  ×
-                </button>
-
-                <div style={styles.testDate}>
-                  {isToday(test.testDate) ? "DZISIAJ" : new Date(test.testDate).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' })}
-                </div>
-                <div style={styles.testTitle}>{test.name}</div>
-              </div>
+          </thead>
+          <tbody>
+            {students.map(s => (
+              <tr key={s.id} style={styles.tr}>
+                <td onClick={() => onStudentClick(s)} style={styles.studentCell}>
+                  {s.firstName} {s.lastName}
+                </td>
+                <td style={styles.td}>
+                  <div style={styles.gradesWrapper}>
+                    {(s.grades || []).map((v, i) => (
+                      <span key={i} style={styles.gradeBox}>{v}</span>
+                    ))}
+                  </div>
+                </td>
+                {isEditMode && (
+                  <td style={styles.td}>
+                    <input 
+                      type="text" style={styles.smallInput} 
+                      value={newGrades[s.id] || ''}
+                      onChange={(e) => setNewGrades({...newGrades, [s.id]: e.target.value})}
+                      autoFocus
+                    />
+                  </td>
+                )}
+              </tr>
             ))}
-          </div>
-        ) : (
-          <p style={{ color: '#888', fontStyle: 'italic' }}>Brak zaplanowanych sprawdzianów w najbliższym czasie.</p>
-        )}
+          </tbody>
+        </table>
+      </div>
+
+      <div style={styles.testSection}>
+        <div style={styles.testGrid}>
+          {upcomingTests?.map(test => (
+            <div key={test.id} style={{
+              ...styles.testCard, 
+              borderColor: isToday(test.testDate) ? '#a259ff' : 'rgba(255,255,255,0.05)',
+              background: isToday(test.testDate) ? 'rgba(162, 89, 255, 0.05)' : 'rgba(255,255,255,0.02)'
+            }}>
+              <div style={styles.testMeta}>
+                <span style={{...styles.testDate, color: isToday(test.testDate) ? '#a259ff' : 'rgba(255,255,255,0.3)'}}>
+                  {isToday(test.testDate) ? "DZISIAJ" : test.testDate}
+                </span>
+                <button onClick={() => onRemoveTest(test.id)} style={styles.delBtn}>✕</button>
+              </div>
+              <div style={styles.testTitle}>{test.name}</div>
+            </div>
+          ))}
+        </div>
       </div>
 
       {isEditMode && (
         <div style={styles.formFooter}>
-          <h4 style={{marginTop: 0, marginBottom: '15px'}}>Szczegóły nowej oceny</h4>
           <div style={styles.formRow}>
-            <input type="text" placeholder="Kategoria" value={gradeDetails.category} onChange={e => setGradeDetails({...gradeDetails, category: e.target.value})} />
-            <input type="text" placeholder="Opis" value={gradeDetails.description} onChange={e => setGradeDetails({...gradeDetails, description: e.target.value})} />
-            <input type="number" placeholder="Waga" value={gradeDetails.weight} onChange={e => setGradeDetails({...gradeDetails, weight: e.target.value})} />
+            <input type="text" placeholder="Kategoria" value={gradeDetails.category} onChange={e => setGradeDetails({...gradeDetails, category: e.target.value})} style={styles.input} />
+            <input type="text" placeholder="Opis" value={gradeDetails.description} onChange={e => setGradeDetails({...gradeDetails, description: e.target.value})} style={styles.input} />
+            <input type="number" placeholder="Waga" value={gradeDetails.weight} onChange={e => setGradeDetails({...gradeDetails, weight: e.target.value})} style={styles.smallInput} />
+            <button onClick={onSaveGrades} style={styles.btnSave}>Zatwierdź Oceny</button>
           </div>
-          <button onClick={onSaveGrades} style={styles.saveBtn}>Zapisz oceny dla wszystkich</button>
         </div>
       )}
     </div>
@@ -138,81 +105,42 @@ const StudentsGradeTable = ({
 };
 
 const styles = {
-  contentHeader: { display: 'flex', justifyContent: 'space-between', marginBottom: '20px', alignItems: 'center' },
-  table: { width: '100%', borderCollapse: 'collapse', backgroundColor: 'white', borderRadius: '8px', overflow: 'hidden', boxShadow: '0 2px 5px rgba(0,0,0,0.05)' },
-  th: { padding: '15px', borderBottom: '2px solid #eee', textAlign: 'left', backgroundColor: '#fcfcfc', color: '#444', fontWeight: 'bold' },
-  td: { padding: '12px 15px', borderBottom: '1px solid #eee' },
-  studentLink: { padding: '12px 15px', color: '#007bff', cursor: 'pointer', fontWeight: '500', borderBottom: '1px solid #eee', transition: '0.2s' },
-  gradesContainer: { display: 'flex', gap: '5px', flexWrap: 'wrap' },
-  gradeBadge: { backgroundColor: '#f0f4f8', padding: '3px 10px', borderRadius: '6px', fontSize: '0.9em', border: '1px solid #d1d9e0', fontWeight: 'bold' },
-  input: { width: '45px', padding: '6px', textAlign: 'center', border: '2px solid #007bff', borderRadius: '4px' },
-  addBtn: { backgroundColor: '#28a745', color: 'white', border: 'none', padding: '10px 18px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' },
-  cancelBtn: { backgroundColor: '#6c757d', color: 'white', border: 'none', padding: '10px 18px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' },
-  testBtn: { backgroundColor: '#6f42c1', color: 'white', border: 'none', padding: '10px 18px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' },
-  attendanceBtn: { backgroundColor: '#17a2b8', color: 'white', border: 'none', padding: '10px 18px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' },
-  attendanceBar: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#e1f5fe', padding: '15px 20px', borderRadius: '8px', marginBottom: '20px', border: '1px solid #b3e5fc' },
-  dateInput: { padding: '8px', borderRadius: '5px', border: '1px solid #81d4fa', outline: 'none' },
-  saveAttendanceBtn: { backgroundColor: '#0288d1', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' },
-  checkbox: { width: '20px', height: '20px', cursor: 'pointer' },
-  formFooter: { marginTop: '25px', padding: '20px', backgroundColor: '#f0f7ff', borderRadius: '10px', border: '1px solid #cce5ff' },
-  formRow: { display: 'flex', gap: '12px', marginBottom: '15px' },
-  saveBtn: { width: '100%', padding: '12px', backgroundColor: '#007bff', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '1rem' },
-  emptyState: { textAlign: 'center', marginTop: '100px', color: '#888' },
-  testSection: {
-    marginTop: '30px',
-    padding: '20px',
-    backgroundColor: '#fff',
-    borderRadius: '10px',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.05)'
-  },
-  testHeader:{
-    marginTop: 0,
-    marginBottom: '15px',
-    fontSize: '1.1rem',
-    color: '#333',
-    borderBottom: '2px solid #6f42c1',
-    display: 'inline-block',
-    paddingBottom: '5px'
-  },
-  testGrid:{
-    display: 'flex',
-    gap: '15px',
-    flexWrap: 'wrap'
-  },
-  testCard: {
-    position: 'relative',
-    border: '1px solid #e1d5f5',
-    borderRadius: '8px',
-    padding: '12px 15px',
-    minWidth: '200px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '5px',
-    transition: 'all 0.2s'
-  },
-  deleteTestBtn: {
-    position: 'absolute',
-    top: '5px',
-    right: '8px',
-    border: 'none',
-    background: 'transparent',
-    color: '#6f42c1',
-    fontSize: '18px',
-    cursor: 'pointer',
-    fontWeight: 'bold',
-    padding: '0 5px'
-  },
-  testDate: {
-    fontSize: '0.85rem',
-    fontWeight: 'bold',
-    color: '#6f42c1',
-    textTransform: 'uppercase'
-  },
-  testTitle: {
-    fontSize: '1rem',
-    fontWeight: '500',
-    color: '#333'
-  }
+  container: { animation: 'fadeIn 0.4s ease' },
+  header: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '30px' },
+  meta: { display: 'flex', flexDirection: 'column', gap: '8px' },
+  title: { fontSize: '1.8rem', fontWeight: '800', margin: 0, letterSpacing: '-1px' },
+  badge: { fontSize: '0.7rem', color: '#a259ff', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '1px' },
+  actions: { display: 'flex', gap: '12px' },
+  
+  btnSuccess: { background: 'rgba(0, 255, 242, 0.1)', color: '#00fff2', border: '1px solid rgba(0, 255, 242, 0.2)', padding: '10px 20px', borderRadius: '12px', cursor: 'pointer', fontWeight: '700', fontSize: '0.85rem' },
+  btnDanger: { background: 'rgba(255, 77, 79, 0.1)', color: '#ff4d4f', border: '1px solid rgba(255, 77, 79, 0.2)', padding: '10px 20px', borderRadius: '12px', cursor: 'pointer', fontWeight: '700', fontSize: '0.85rem' },
+  btnSecondary: { background: 'rgba(255, 255, 255, 0.05)', color: 'rgba(255,255,255,0.6)', border: '1px solid rgba(255,255,255,0.1)', padding: '10px 20px', borderRadius: '12px', cursor: 'pointer', fontWeight: '700', fontSize: '0.85rem' },
+
+  tableWrapper: { background: 'rgba(255,255,255,0.02)', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.05)', overflow: 'hidden' },
+  table: { width: '100%', borderCollapse: 'collapse' },
+  th: { padding: '15px 25px', textAlign: 'left', fontSize: '0.65rem', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '1px', borderBottom: '1px solid rgba(255,255,255,0.05)' },
+  td: { padding: '12px 25px', borderBottom: '1px solid rgba(255,255,255,0.02)' },
+  tr: { transition: 'background 0.2s' },
+  studentCell: { color: '#fff', fontWeight: '600', cursor: 'pointer', padding: '12px 25px' },
+  
+  gradesWrapper: { display: 'flex', gap: '6px', flexWrap: 'wrap' },
+  gradeBox: { background: 'rgba(255,255,255,0.05)', color: '#fff', padding: '4px 10px', borderRadius: '8px', fontSize: '0.85rem', fontWeight: '700', border: '1px solid rgba(255,255,255,0.1)' },
+  
+  smallInput: { width: '50px', padding: '10px', background: 'rgba(0,0,0,0.3)', border: '1px solid #a259ff', borderRadius: '8px', color: '#fff', textAlign: 'center', fontWeight: 'bold' },
+  input: { padding: '10px 15px', background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', color: '#fff', fontSize: '0.9rem' },
+  
+  testSection: { marginTop: '25px' },
+  testGrid: { display: 'flex', gap: '12px', flexWrap: 'wrap' },
+  testCard: { padding: '15px 20px', borderRadius: '16px', minWidth: '180px', border: '1px solid', display: 'flex', flexDirection: 'column', gap: '4px' },
+  testMeta: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
+  testDate: { fontSize: '0.65rem', fontWeight: '800', letterSpacing: '0.5px' },
+  testTitle: { fontSize: '0.95rem', fontWeight: '600', color: '#fff' },
+  delBtn: { background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.2)', cursor: 'pointer', fontSize: '12px' },
+
+  formFooter: { marginTop: '25px', padding: '20px', background: 'rgba(162, 89, 255, 0.03)', borderRadius: '20px', border: '1px solid rgba(162, 89, 255, 0.1)' },
+  formRow: { display: 'flex', gap: '15px', alignItems: 'center' },
+  btnSave: { flex: 1, padding: '12px', background: '#a259ff', color: '#fff', border: 'none', borderRadius: '12px', cursor: 'pointer', fontWeight: '800' },
+  emptyState: { textAlign: 'center', marginTop: '120px', color: 'rgba(255,255,255,0.2)', display: 'flex', flexDirection: 'column', gap: '10px' }
 };
 
 export default StudentsGradeTable;
