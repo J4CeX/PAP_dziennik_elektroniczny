@@ -1,61 +1,70 @@
 import React from 'react';
 
-const headerStyle = {
-    padding: '10px 0',
-    borderBottom: '2px solid #007bff',
-    marginBottom: '15px',
-    color: '#007bff',
-    fontSize: '1.2rem',
-    fontWeight: 'bold'
-};
+const EventsGroup = ({ title, events, highlight }) => {
+  if (!events || events.length === 0) return null;
 
-const getEventColor = (type) => {
-    switch (type) {
-        case 'Egzamin': return '#dc3545'; 
-        case 'Sprawdzian': return '#f39c12'; 
-        case 'Kartkówka': return '#28a745'; 
-        default: return '#6c757d'; 
-    }
-};
-
-const EventsGroup = ({ title, events }) => {
-    if (!events || events.length === 0) {
-        return null;
-    }
-
-    return (
-        <div style={{ marginBottom: '40px' }}>
-            <h2 style={headerStyle}>{title} ({events.length})</h2>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px' }}>
-                {events.map((event) => (
-                    <div 
-                        key={event.id} 
-                        style={{ 
-                            border: '1px solid #eee', 
-                            padding: '15px', 
-                            borderRadius: '10px',
-                            width: 'calc(50% - 10px)', 
-                            boxShadow: '0 4px 6px rgba(0,0,0,0.05)',
-                            backgroundColor: '#fff',
-                            borderLeft: `5px solid ${getEventColor(event.type)}` 
-                        }}
-                    >
-                        <h4 style={{ 
-                            margin: '0 0 10px 0', 
-                            color: getEventColor(event.type),
-                            fontSize: '1.1rem'
-                        }}>
-                            {event.type}: {event.subject}
-                        </h4>
-                        <div style={{ fontSize: '0.95rem', color: '#444', lineHeight: '1.6' }}>
-                            <div><strong>Nazwa:</strong> {event.title}</div>
-                            <div><strong>Data:</strong> {event.date}</div>
-                        </div>
-                    </div>
-                ))}
+  return (
+    <div style={styles.groupContainer}>
+      <h3 style={styles.groupTitle}>{title}</h3>
+      <div style={styles.list}>
+        {events.map((event) => (
+          <div key={event.id} style={styles.row}>
+            <div style={styles.left}>
+              <span style={{ 
+                ...styles.typeLabel, 
+                color: highlight ? '#00fff2' : 'rgba(255,255,255,0.3)' 
+              }}>
+                {event.type}
+              </span>
+              <h4 style={styles.subjectName}>{event.subject}</h4>
+              <p style={styles.testTitle}>{event.title}</p>
             </div>
-        </div>
-    );
+            <div style={{ 
+              ...styles.dateBadge, 
+              borderColor: highlight ? 'rgba(0, 255, 242, 0.3)' : 'rgba(255, 255, 255, 0.05)',
+              color: highlight ? '#00fff2' : 'rgba(255, 255, 255, 0.4)'
+            }}>
+              {event.date}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const styles = {
+  groupContainer: { display: 'flex', flexDirection: 'column', gap: '12px' },
+  groupTitle: { 
+    fontSize: '0.75rem', 
+    color: 'rgba(255,255,255,0.2)', 
+    textTransform: 'uppercase', 
+    letterSpacing: '2px',
+    marginLeft: '4px'
+  },
+  list: { display: 'flex', flexDirection: 'column', gap: '8px' },
+  row: {
+    background: 'rgba(255, 255, 255, 0.02)',
+    borderRadius: '16px',
+    border: '1px solid rgba(255, 255, 255, 0.05)',
+    padding: '16px 24px',
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    transition: 'background 0.3s'
+  },
+  left: { display: 'flex', flexDirection: 'column', gap: '2px' },
+  typeLabel: { fontSize: '0.6rem', fontWeight: '800', letterSpacing: '1px' },
+  subjectName: { margin: 0, fontSize: '1rem', color: '#fff', fontWeight: '600' },
+  testTitle: { margin: 0, fontSize: '0.85rem', color: 'rgba(255,255,255,0.4)', fontWeight: '400' },
+  dateBadge: { 
+    padding: '6px 14px', 
+    borderRadius: '10px', 
+    fontSize: '0.85rem', 
+    fontWeight: '700', 
+    border: '1px solid',
+    background: 'rgba(255, 255, 255, 0.01)'
+  }
 };
 
 export default EventsGroup;

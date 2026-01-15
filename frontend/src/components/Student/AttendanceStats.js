@@ -1,42 +1,72 @@
 import React from 'react';
 
 const AttendanceStats = ({ stats }) => {
-  const { totalClasses, presences, absences } = stats;
-  const percentage = totalClasses > 0 ? ((presences / totalClasses) * 100).toFixed(2) : 0;
-
-  const cardStyle = {
-    padding: '20px',
-    borderRadius: '12px',
-    textAlign: 'center',
-    flex: 1,
-    margin: '10px',
-    backgroundColor: '#fff',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
-  };
+  const { totalClasses = 0, presences = 0, absences = 0 } = stats || {};
+  const percentage = totalClasses > 0 ? ((presences / totalClasses) * 100).toFixed(1) : 0;
 
   return (
-    <div style={{ marginBottom: '30px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap' }}>
-        <div style={{ ...cardStyle, borderTop: '5px solid #28a745', backgroundColor: '#fafffa' }}>
-          <h3 style={{ color: '#555' }}>Frekwencja</h3>
-          <p style={{ fontSize: '2.5em', fontWeight: 'bold', color: '#28a745', margin: '10px 0' }}>{percentage}%</p>
-          <small>Łącznie {totalClasses} zajęć</small>
+    <div style={statsStyles.container}>
+      <div style={statsStyles.grid}>
+        
+        <div style={statsStyles.statBox}>
+          <span style={{ ...statsStyles.label, color: '#8899A6' }}>Skuteczność ogólna</span>
+          <span style={statsStyles.value}>{percentage}%</span>
+          <span style={statsStyles.subLabel}>z {totalClasses} zajęć</span>
         </div>
 
-        <div style={{ ...cardStyle, borderTop: '5px solid #dc3545', backgroundColor: '#fffafa' }}>
-          <h3 style={{ color: '#555' }}>Nieobecności</h3>
-          <p style={{ fontSize: '2.5em', fontWeight: 'bold', color: '#dc3545', margin: '10px 0' }}>{absences}</p>
-          <small>Liczba opuszczonych godzin</small>
+        <div style={statsStyles.statBox}>
+          <span style={{ ...statsStyles.label, color: '#FF4B4B' }}>Nieobecności</span>
+          <span style={statsStyles.value}>{absences}</span>
+          <span style={statsStyles.subLabel}>opuszczone godziny</span>
         </div>
 
-        <div style={{ ...cardStyle, borderTop: '5px solid #007bff', backgroundColor: '#f0f7ff' }}>
-          <h3 style={{ color: '#555' }}>Obecności</h3>
-          <p style={{ fontSize: '2.5em', fontWeight: 'bold', color: '#007bff', margin: '10px 0' }}>{presences}</p>
-          <small>Liczba zaliczonych godzin</small>
+        <div style={statsStyles.statBox}>
+          <span style={{ ...statsStyles.label, color: '#8899A6' }}>Obecności</span>
+          <span style={statsStyles.value}>{presences}</span>
+          <span style={statsStyles.subLabel}>zaliczone godziny</span>
         </div>
+
       </div>
     </div>
   );
+};
+
+const statsStyles = {
+  container: { marginBottom: '40px' },
+  grid: { 
+    display: 'flex', 
+    gap: '24px', 
+    flexWrap: 'wrap' 
+  },
+  statBox: {
+    flex: 1,
+    minWidth: '180px',
+    background: 'rgba(255, 255, 255, 0.02)',
+    borderRadius: '16px',
+    padding: '24px',
+    border: '1px solid rgba(255, 255, 255, 0.05)',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '4px'
+  },
+  label: { 
+    fontSize: '0.65rem', 
+    fontWeight: '700', 
+    textTransform: 'uppercase', 
+    letterSpacing: '1.2px',
+    opacity: 0.8
+  },
+  value: { 
+    fontSize: '2.2rem', 
+    fontWeight: '700', 
+    color: '#fff',
+    letterSpacing: '-1px'
+  },
+  subLabel: { 
+    fontSize: '0.75rem', 
+    color: 'rgba(255, 255, 255, 0.2)',
+    fontWeight: '400'
+  }
 };
 
 export default AttendanceStats;

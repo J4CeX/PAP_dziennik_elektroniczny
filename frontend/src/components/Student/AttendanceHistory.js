@@ -2,38 +2,85 @@ import React from 'react';
 
 const AttendanceHistory = ({ history }) => {
   if (!history || history.length === 0) {
-    return <p style={{ color: '#666' }}>Brak zarejestrowanych nieobecności.</p>;
+    return (
+      <div style={historyStyles.emptyBox}>
+        Brak zarejestrowanych nieobecności.
+      </div>
+    );
   }
 
   return (
-    <div style={{ marginTop: '30px' }}>
-      <h2>Szczegółowa lista nieobecności</h2>
-      <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '10px' }}>
-        <thead>
-          <tr style={{ backgroundColor: '#f8f9fa', borderBottom: '2px solid #dee2e6' }}>
-            <th style={styles.th}>Data</th>
-            <th style={styles.th}>Przedmiot</th>
-            <th style={styles.th}>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {history.map((item) => (
-            <tr key={item.id} style={styles.tr}>
-              <td style={styles.td}>{item.date}</td>
-              <td style={styles.td}>{item.subjectName}</td>
-              <td style={{ ...styles.td, color: '#dc3545', fontWeight: 'bold' }}>Nieobecny</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div style={historyStyles.container}>
+      <h2 style={historyStyles.sectionTitle}>Rejestr nieobecności</h2>
+      <div style={historyStyles.list}>
+        {history.map((item) => (
+          <div key={item.id} style={historyStyles.row}>
+            <div style={historyStyles.meta}>
+              <span style={historyStyles.date}>{item.date}</span>
+              <h3 style={historyStyles.subject}>{item.subjectName}</h3>
+            </div>
+            <div style={historyStyles.status}>
+              <span style={historyStyles.statusLabel}>NIEOBECNY</span>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
 
-const styles = {
-    th: { padding: '12px', textAlign: 'left' },
-    td: { padding: '12px', borderBottom: '1px solid #eee' },
-    tr: { transition: 'background-color 0.2s' }
+const historyStyles = {
+  container: { marginTop: '40px' },
+  sectionTitle: { 
+    fontSize: '0.9rem', 
+    color: 'rgba(255, 255, 255, 0.3)', 
+    textTransform: 'uppercase', 
+    letterSpacing: '2px', 
+    marginBottom: '20px' 
+  },
+  list: { 
+    display: 'flex', 
+    flexDirection: 'column', 
+    gap: '12px' 
+  },
+  row: {
+    background: 'rgba(255, 255, 255, 0.02)',
+    borderRadius: '16px',
+    border: '1px solid rgba(255, 255, 255, 0.05)',
+    padding: '20px 24px',
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    transition: 'background 0.3s'
+  },
+  meta: { display: 'flex', flexDirection: 'column', gap: '4px' },
+  date: { 
+    fontSize: '0.8rem', 
+    color: 'rgba(255, 255, 255, 0.2)',
+    fontWeight: '500' 
+  },
+  subject: { 
+    margin: 0, 
+    fontSize: '1rem', 
+    color: '#fff', 
+    fontWeight: '600' 
+  },
+  statusLabel: {
+    fontSize: '0.65rem',
+    fontWeight: '700',
+    color: '#FF4B4B',
+    letterSpacing: '1px',
+    opacity: 0.9
+  },
+  emptyBox: {
+    padding: '40px',
+    textAlign: 'center',
+    background: 'rgba(255, 255, 255, 0.01)',
+    borderRadius: '16px',
+    color: 'rgba(255, 255, 255, 0.2)',
+    fontSize: '0.9rem',
+    border: '1px solid rgba(255, 255, 255, 0.03)'
+  }
 };
 
 export default AttendanceHistory;
