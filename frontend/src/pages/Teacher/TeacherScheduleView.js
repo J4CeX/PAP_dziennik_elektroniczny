@@ -1,7 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { subjectService, teacherService, attendanceService } from '../../services/api';
 import Timetable from '../../components/Administrator/Timetable';
+
+const getMonday = (d) => {
+  const date = new Date(d);
+  const day = date.getDay();
+  const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+  return new Date(date.setDate(diff));
+};
 
 const TeacherScheduleView = () => {
   const { user } = useAuth();
@@ -13,6 +20,22 @@ const TeacherScheduleView = () => {
   const [students, setStudents] = useState([]);
   const [attendanceData, setAttendanceData] = useState({});
   const [attendanceDate, setAttendanceDate] = useState(new Date().toISOString().split('T')[0]);
+
+  const [currentMonday, setCurrentMonday] = useState(getMonday(new Date()));
+
+  const changeWeek = (direction) => {
+    const next = new Date(currentMonday);
+    next.setDate(next.getDate() + (direction * 7));
+    setCurrentMonday(next);
+  };
+
+  const weekDates = useMemo(() => {
+    return Array.from({ length: 5 }, (_, i) => {
+      const d = new Date(currentMonday);
+      d.setDate(d.getDate() + i);
+      return d;
+    });
+  }, [currentMonday]);
 
   useEffect(() => {
     if (user?.id && user?.role === 'teacher') {
@@ -30,21 +53,14 @@ const TeacherScheduleView = () => {
 
   const handleOpenAttendance = async (sub) => {
     setSelectedSubject(sub);
-    const dayMap = {
-        'Niedziela': 0, 'Poniedziałek': 1, 'Wtorek': 2, 'Środa': 3, 
-        'Czwartek': 4, 'Piątek': 5, 'Sobota': 6
-    };
-    const targetDay = dayMap[sub.dayOfWeek];
-
-    const now = new Date();
-    const currentDay = now.getDay();
-    const diff = (currentDay >= targetDay) ? (currentDay - targetDay) : (7 - (targetDay - currentDay));
     
-    const initialDate = new Date(now);
-    initialDate.setDate(now.getDate() - diff);
+    const dayMap = { 'Poniedziałek': 0, 'Wtorek': 1, 'Środa': 2, 'Czwartek': 3, 'Piątek': 4 };
+    const dateIdx = dayMap[sub.dayOfWeek];
+    const autoDate = weekDates[dateIdx].toISOString().split('T')[0];
     
-    setAttendanceDate(initialDate.toISOString().split('T')[0]);
+    setAttendanceDate(autoDate);
     setIsModalOpen(true);
+
     try {
       const res = await teacherService.getClassStudents(sub.group.id);
       setStudents(res.data);
@@ -76,31 +92,28 @@ const TeacherScheduleView = () => {
   return (
     <div style={{ padding: '20px' }}>
       <h2>Mój Plan Zajęć</h2>
-      <Timetable subjects={subjects} onAttendanceClick={handleOpenAttendance} />
+
+      <div style={localStyles.navBar}>
+        <button onClick={() => changeWeek(-1)} style={localStyles.navBtn}>&larr; Poprzedni</button>
+        <div style={localStyles.weekInfo}>
+          Tydzień: <strong>{weekDates[0].toLocaleDateString()} - {weekDates[4].toLocaleDateString()}</strong>
+        </div>
+        <button onClick={() => changeWeek(1)} style={localStyles.navBtn}>Następny &rarr;</button>
+      </div>
+
+      <Timetable 
+        subjects={subjects} 
+        onAttendanceClick={handleOpenAttendance} 
+        weekDates={weekDates}  
+      />
 
       {isModalOpen && (
         <div style={styles.overlay}>
           <div style={styles.modal}>
             <h3>Obecność: {selectedSubject?.lesson.name}</h3>
-            <p>Klasa: {selectedSubject?.group.groupNumber}{selectedSubject?.group.groupSign} | Data: 
-              <input 
-                type="date" 
-                value={attendanceDate} 
-                onChange={(e) => {
-                  const selected = new Date(e.target.value);
-                  const dayMap = {
-                      'Niedziela': 0, 'Poniedziałek': 1, 'Wtorek': 2, 'Środa': 3, 
-                      'Czwartek': 4, 'Piątek': 5, 'Sobota': 6
-                  };
-                  
-                  if (selected.getDay() !== dayMap[selectedSubject.dayOfWeek]) {
-                      alert(`Ten przedmiot odbywa się tylko w: ${selectedSubject.dayOfWeek}!`);
-                      return;
-                  }
-                  setAttendanceDate(e.target.value);
-                }} 
-                style={{marginLeft: '10px'}} 
-              />
+            <p>
+              Klasa: <strong>{selectedSubject?.group.groupNumber}{selectedSubject?.group.groupSign}</strong> | 
+              Data: <strong>{new Date(attendanceDate).toLocaleDateString('pl-PL')}</strong>
             </p>
             
             <div style={styles.studentList}>
@@ -125,6 +138,12 @@ const TeacherScheduleView = () => {
       )}
     </div>
   );
+};
+
+const localStyles = {
+  navBar: { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '20px', marginBottom: '20px', padding: '10px', background: '#f8f9fa', borderRadius: '8px' },
+  navBtn: { padding: '8px 15px', cursor: 'pointer', backgroundColor: '#007bff', color: '#fff', border: 'none', borderRadius: '4px' },
+  weekInfo: { fontSize: '1.1rem' }
 };
 
 const styles = {
