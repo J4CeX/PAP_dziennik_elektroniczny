@@ -26,4 +26,5 @@ public class Grade {
 
     private Double grade;
     private Long weight;
+    private String description;
 }

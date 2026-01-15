@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import Sidebar from '../../components/Student/Sidebar';
 
-import GradesView from './GradesView';
+import StudentGradesView from './StudentGradesView';
 import CalendarView from './CalendarView';
 import NotesView from './NotesView';
 import AttendanceView from './AttendanceView';
@@ -10,7 +10,7 @@ import ScheduleView from './ScheduleView';
 import StudentInfoView from './StudentInfoView';
 
 const TABS = [
-  { id: 'grades', label: 'Oceny', component: GradesView },
+  { id: 'grades', label: 'Oceny', component: StudentGradesView },
   { id: 'schedule', label: 'Plan Lekcji', component: ScheduleView },
   { id: 'attendance', label: 'Obecność', component: AttendanceView },
   { id: 'notes', label: 'Uwagi', component: NotesView },

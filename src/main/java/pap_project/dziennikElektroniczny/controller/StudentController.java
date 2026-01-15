@@ -46,28 +46,33 @@ public class StudentController {
                 .collect(Collectors.groupingBy(g -> g.getLesson().getId()));
 
         List<Map<String, Object>> subjectsList = groupedByLessonId.entrySet().stream().map(entry -> {
-            List<Grade> lessonGrades = entry.getValue();
-            String lessonName = lessonGrades.get(0).getLesson().getName();
+        List<Grade> lessonGrades = entry.getValue();
+        String lessonName = lessonGrades.get(0).getLesson().getName();
 
-            double average = lessonGrades.stream()
-                    .mapToDouble(g -> g.getGrade().doubleValue())
-                    .average()
-                    .orElse(0.0);
-            
-            List<Map<String, Object>> gradesDetails = lessonGrades.stream().map(g -> Map.<String, Object>of(
-                    "id", g.getId(),
-                    "grade", g.getGrade(),
-                    "weight", g.getWeight(),
-                    "teacher", g.getTeacher().getName() + " " + g.getTeacher().getSurname()
-            )).collect(Collectors.toList());
+        double sumWithWeights = lessonGrades.stream()
+                .mapToDouble(g -> g.getGrade() * g.getWeight())
+                .sum();
+        double weightsSum = lessonGrades.stream()
+                .mapToLong(Grade::getWeight)
+                .sum();
+        
+        double weightedAverage = weightsSum > 0 ? sumWithWeights / weightsSum : 0.0;
 
-            return Map.<String, Object>of(
-                "lessonId", entry.getKey(),
-                "lessonName", lessonName,
-                "grades", gradesDetails,
-                "average", Math.round(average * 100.0) / 100.0
-            );
-        }).collect(Collectors.toList());
+        List<Map<String, Object>> gradesDetails = lessonGrades.stream().map(g -> Map.<String, Object>of(
+                "id", g.getId(),
+                "grade", g.getGrade(),
+                "weight", g.getWeight(),
+                "description", g.getDescription() != null ? g.getDescription() : "Brak opisu", // DODANE
+                "teacher", g.getTeacher().getName() + " " + g.getTeacher().getSurname()
+        )).collect(Collectors.toList());
+
+        return Map.<String, Object>of(
+            "lessonId", entry.getKey(),
+            "lessonName", lessonName,
+            "grades", gradesDetails,
+            "weightedAverage", Math.round(weightedAverage * 100.0) / 100.0 // ZMIENIONA NAZWA
+        );
+    }).collect(Collectors.toList());
 
         return ResponseEntity.ok(Map.of("subjects", subjectsList));
     }

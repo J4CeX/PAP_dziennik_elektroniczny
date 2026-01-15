@@ -2,6 +2,7 @@ package pap_project.dziennikElektroniczny.controller;
 
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import pap_project.dziennikElektroniczny.entity.Grade;
 import pap_project.dziennikElektroniczny.repository.*;
 import java.util.List;
@@ -22,16 +23,18 @@ public class GradeController {
         this.teacherRepository = teacherRepository;
         this.lessonRepository = lessonRepository;
     }
+
     @PostMapping("/batch")
+    @Transactional
     public ResponseEntity<?> saveGrades(@RequestBody List<Map<String, Object>> gradesData) {
         try {
             for (Map<String, Object> data : gradesData) {
                 Grade grade = new Grade();
 
-                // Pobieranie ID z kluczy wysyłanych przez frontend
+                // Pobieranie ID relacji
                 Long sId = Long.valueOf(data.get("studentId").toString());
                 Long tId = Long.valueOf(data.get("teacherId").toString());
-                Long lessonId = Long.valueOf(data.get("lessonId").toString()); // Zmienione z subjectId
+                Long lessonId = Long.valueOf(data.get("lessonId").toString());
 
                 grade.setStudent(studentRepository.findById(sId)
                     .orElseThrow(() -> new RuntimeException("Nie znaleziono studenta: " + sId)));
@@ -40,15 +43,28 @@ public class GradeController {
                 grade.setLesson(lessonRepository.findById(lessonId)
                     .orElseThrow(() -> new RuntimeException("Nie znaleziono lekcji: " + lessonId)));
 
-                // Frontend wysyła klucz 'value', encja ma 'grade'
+                // Ustawianie wartości i wagi
                 grade.setGrade(Double.valueOf(data.get("value").toString()));
                 grade.setWeight(Long.valueOf(data.get("weight").toString()));
+
+                // --- KLUCZOWA POPRAWKA: Zapisywanie opisu ---
+                // Pobieramy description z mapy przesłanej przez frontend
+                Object descObj = data.get("description");
+                if (descObj != null && !descObj.toString().trim().isEmpty()) {
+                    grade.setDescription(descObj.toString());
+                } else {
+                    // Opcjonalny fallback: jeśli opis jest pusty, użyj kategorii
+                    Object catObj = data.get("category");
+                    if (catObj != null) {
+                        grade.setDescription(catObj.toString());
+                    }
+                }
 
                 gradeRepository.save(grade);
             }
             return ResponseEntity.ok().build();
         } catch (Exception e) {
-            e.printStackTrace(); // Zobaczysz dokładny błąd w konsoli serwera
+            e.printStackTrace();
             return ResponseEntity.status(500).body("Błąd serwera: " + e.getMessage());
         }
     }
@@ -71,24 +87,33 @@ public class GradeController {
     }
 
     @PutMapping("/{id}")
+    @Transactional
     public ResponseEntity<Grade> updateGrade(@PathVariable Long id, @RequestBody Grade gradeDetails) {
         return gradeRepository.findById(id)
         .map(existingGrade -> {
-            existingGrade.setStudent(gradeDetails.getStudent());
-            existingGrade.setTeacher(gradeDetails.getTeacher());
-            existingGrade.setLesson(gradeDetails.getLesson());
+            // Aktualizacja podstawowych danych
+            existingGrade.setGrade(gradeDetails.getGrade());
+            existingGrade.setWeight(gradeDetails.getWeight());
+            existingGrade.setDescription(gradeDetails.getDescription()); // Dodano obsługę opisu
+            
+            // Aktualizacja relacji
+            if (gradeDetails.getStudent() != null) existingGrade.setStudent(gradeDetails.getStudent());
+            if (gradeDetails.getTeacher() != null) existingGrade.setTeacher(gradeDetails.getTeacher());
+            if (gradeDetails.getLesson() != null) existingGrade.setLesson(gradeDetails.getLesson());
+            
             return ResponseEntity.ok(gradeRepository.save(existingGrade));
         })
         .orElse(ResponseEntity.notFound().build());
     }
 
-        @DeleteMapping("/{id}")
-        public ResponseEntity<Void> deleteGrade(@PathVariable Long id) {
-            return gradeRepository.findById(id)
-            .map(grade -> {
-                gradeRepository.delete(grade);
-                return ResponseEntity.ok().<Void>build();
-            })
-            .orElse(ResponseEntity.notFound().build());
-        }
+    @DeleteMapping("/{id}")
+    @Transactional
+    public ResponseEntity<Void> deleteGrade(@PathVariable Long id) {
+        return gradeRepository.findById(id)
+        .map(grade -> {
+            gradeRepository.delete(grade);
+            return ResponseEntity.ok().<Void>build();
+        })
+        .orElse(ResponseEntity.notFound().build());
     }
+}
