@@ -1,17 +1,17 @@
-import axios from 'axios'; 
+import axios from 'axios';
 
 const API_BASE_URL = 'http://localhost:8080/api';
 
-const api = axios.create({ 
-  baseURL: API_BASE_URL, 
-  headers: { 
-    'Content-Type': 'application/json' 
-  } 
-}); 
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    'Content-Type': 'application/json'
+  }
+});
 
 export const setupInterceptors = (showError) => {
   api.interceptors.response.use(
-    (response) => response, 
+    (response) => response,
     (error) => {
       let title = "Błąd";
       let message = "Wystąpił nieoczekiwany problem.";
@@ -33,16 +33,16 @@ export const setupInterceptors = (showError) => {
   );
 };
 
-export const studentService = { 
-  getAll: () => api.get('/students'), 
-  getById: (id) => api.get(`/students/${id}`), 
-  create: (data) => api.post('/students', data), 
-  update: (id, data) => api.put(`/students/${id}`, data), 
+export const studentService = {
+  getAll: () => api.get('/students'),
+  getById: (id) => api.get(`/students/${id}`),
+  create: (data) => api.post('/students', data),
+  update: (id, data) => api.put(`/students/${id}`, data),
   delete: (id) => api.delete(`/students/${id}`),
-  getWithGrades: (groupId, subjectId) => 
+  getWithGrades: (groupId, subjectId) =>
     api.get(`/students/group/${groupId}/subject/${subjectId}`),
   getGrades: (studentId) => api.get(`/students/${studentId}/grades`),
-}; 
+};
 
 export const remarkService = {
     getStudentRemarks: (studentId) => api.get(`/remarks/student/${studentId}`),
@@ -65,7 +65,7 @@ export const gradeService = {
 export const groupService = {
   getAll: () => api.get('/groups'),
   create: (data) => api.post('/groups', data),
-  delete: (id) => api.delete(`/groups/${id}`) 
+  delete: (id) => api.delete(`/groups/${id}`)
 };
 
 export const lessonService = {
@@ -85,7 +85,7 @@ export const subjectService = {
 export const testService = {
     create: (data) => api.post('/tests', data),
     getAll: () => api.get('/tests'),
-    getByGroupId: (groupId) => api.get(`/tests/group/${groupId}`), 
+    getByGroupId: (groupId) => api.get(`/tests/group/${groupId}`),
     delete: (id) => api.delete(`/tests/${id}`),
 };
 
@@ -104,6 +104,11 @@ export const adminService = {
   getAll: () => api.get('/admins'),
   getById: (id) => api.get(`/admins/${id}`),
   getByUserId: (userId) => api.get(`/admins/user/${userId}`),
+};
+
+export const parentService = {
+    getByStudentId: (studentId) => api.get(`/parents/student/${studentId}`),
+    create: (data) => api.post('/parents', data),
 };
 
 export default api;

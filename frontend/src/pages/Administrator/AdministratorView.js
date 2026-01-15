@@ -5,12 +5,14 @@ import StudentsPanel from './StudentsPanel';
 import TeachersPanel from './TeachersPanel';
 import LessonsPanel from './LessonsPanel';
 import AdminProfileView from './AdminProfileView';
+import ParentsPanel from './ParentsPanel';
 
 const ADMIN_TABS = [
   { id: 'overview', label: 'Mój Profil', component: AdminProfileView },
   { id: 'students', label: 'Uczniowie', component: StudentsPanel },
   { id: 'teachers', label: 'Nauczyciele', component: TeachersPanel },
   { id: 'lessons', label: 'Lekcje', component: LessonsPanel },
+  { id: 'parents', label: 'Rodzice', component: ParentsPanel },
 ];
 
 const AdministratorView = () => {
