@@ -4,18 +4,21 @@ import AttendanceStats from '../../components/Student/AttendanceStats';
 import AttendanceHistory from '../../components/Student/AttendanceHistory';
 import { attendanceService } from '../../services/api';
 
-const AttendanceView = () => {
+const AttendanceView = ({ overrideStudentId }) => {
   const { user } = useAuth();
   const [attendanceData, setAttendanceData] = useState(null); 
   const [isLoading, setIsLoading] = useState(true); 
   const [error, setError] = useState(null); 
 
   useEffect(() => {
-    if (user?.id) {
+    const effectiveStudentId = overrideStudentId || user?.id;
+
+    if (effectiveStudentId) {
       setIsLoading(true);
-      attendanceService.getByStudentId(user.id)
+      attendanceService.getByStudentId(effectiveStudentId)
         .then(res => {
           setAttendanceData(res.data);
+          setError(null);
         })
         .catch(err => {
           console.error(err);
@@ -23,22 +26,22 @@ const AttendanceView = () => {
         })
         .finally(() => setIsLoading(false));
     }
-  }, [user?.id]);
+  }, [user?.id, overrideStudentId]); 
 
-  if (isLoading) return <div style={styles.statusText}>Inicjalizacja modułu frekwencji...</div>;
+  if (isLoading) return <div style={styles.statusText}>Weryfikacja rejestrów obecności...</div>;
   
   if (error) return <div style={styles.errorText}>{error}</div>;
 
   const hasStats = attendanceData && attendanceData.stats;
-  const hasHistory = attendanceData && Array.isArray(attendanceData.history);
 
   if (!hasStats) {
     return (
       <div style={styles.container}>
-        <h1 style={styles.title}>Raport Frekwencji</h1>
+        <header style={styles.header}>
+          <h1 style={styles.title}>Raport Frekwencji</h1>
+        </header>
         <div style={styles.glassInfo}>
-          <span style={{fontSize: '2rem'}}>empty_data</span>
-          <p>Brak zarejestrowanych danych o obecności w systemie.</p>
+          Brak zarejestrowanych danych o obecności dla tego profilu.
         </div>
       </div>
     );
@@ -48,14 +51,13 @@ const AttendanceView = () => {
     <div style={styles.container}>
       <header style={styles.header}>
         <h1 style={styles.title}>Raport Frekwencji</h1>
-        <p style={styles.subtitle}>Analiza aktywności i obecności na zajęciach</p>
+        <p style={styles.subtitle}>Szczegółowa analiza aktywności i obecności na zajęciach</p>
       </header>
 
       <div style={styles.content}>
         <AttendanceStats stats={attendanceData.stats} />
         
         <div style={styles.historyWrapper}>
-          <h2 style={styles.sectionTitle}>Szczegółowa lista zdarzeń</h2>
           <AttendanceHistory history={attendanceData.history || []} />
         </div>
       </div>
@@ -66,51 +68,47 @@ const AttendanceView = () => {
 const styles = {
   container: { 
     animation: 'fadeIn 0.5s ease',
-    padding: '20px' 
+    maxWidth: '1200px'
   },
-  header: { marginBottom: '40px' },
+  header: { marginBottom: '35px' },
   title: { 
-    fontSize: '2.5rem', 
+    fontSize: '2.2rem', 
     fontWeight: '800', 
     margin: 0, 
     color: '#fff', 
-    letterSpacing: '-1px' 
+    letterSpacing: '-1.5px' 
   },
   subtitle: { 
     fontSize: '0.9rem', 
     color: 'rgba(255,255,255,0.4)', 
-    marginTop: '5px' 
+    marginTop: '6px' 
   },
   statusText: { 
     padding: '100px', 
     textAlign: 'center', 
-    color: 'rgba(255,255,255,0.4)', 
-    letterSpacing: '2px' 
+    color: 'rgba(255,255,255,0.3)', 
+    letterSpacing: '2px',
+    fontSize: '0.9rem'
   },
   errorText: { 
-    padding: '40px', 
+    padding: '30px', 
     textAlign: 'center', 
     color: '#ff4d4f', 
-    background: 'rgba(255,77,79,0.1)', 
-    borderRadius: '16px' 
+    background: 'rgba(255,77,79,0.05)', 
+    borderRadius: '16px',
+    border: '1px solid rgba(255,77,79,0.1)'
   },
   glassInfo: { 
-    background: 'rgba(255,255,255,0.02)', 
-    border: '1px dashed rgba(255,255,255,0.1)', 
-    padding: '60px', 
-    borderRadius: '24px', 
+    padding: '50px', 
+    borderRadius: '20px', 
     textAlign: 'center', 
-    color: 'rgba(255,255,255,0.3)',
-    marginTop: '40px'
+    color: 'rgba(255,255,255,0.2)',
+    background: 'rgba(255,255,255,0.01)',
+    border: '1px dashed rgba(255,255,255,0.1)',
+    fontSize: '0.95rem'
   },
-  content: { display: 'flex', flexDirection: 'column', gap: '30px' },
-  historyWrapper: { marginTop: '20px' },
-  sectionTitle: { 
-    fontSize: '1.2rem', 
-    fontWeight: '700', 
-    marginBottom: '20px', 
-    color: 'rgba(255,255,255,0.8)' 
-  }
+  content: { display: 'flex', flexDirection: 'column', gap: '20px' },
+  historyWrapper: { marginTop: '10px' }
 };
 
 export default AttendanceView;

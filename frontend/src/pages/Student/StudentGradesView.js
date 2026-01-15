@@ -2,22 +2,23 @@ import React, { useEffect, useState } from 'react';
 import { studentService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 
-const StudentGradesView = () => {
+const StudentGradesView = ({overrideStudentId}) => {
   const { user } = useAuth();
   const [subjects, setSubjects] = useState([]);
   const [overallAverage, setOverallAverage] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (user?.id) {
-      studentService.getGrades(user.id).then(res => {
+    const effectiveStudentId = overrideStudentId || user?.id;
+    if (effectiveStudentId) {
+      studentService.getGrades(effectiveStudentId).then(res => {
         const data = res.data.subjects || [];
         setSubjects(data);
         calculateOverallAverage(data);
         setLoading(false);
       });
     }
-  }, [user?.id]);
+  }, [user?.id, overrideStudentId]);
 
   const calculateOverallAverage = (data) => {
     if (data.length === 0) return;
@@ -38,7 +39,6 @@ const StudentGradesView = () => {
 
   return (
     <div style={styles.container}>
-      {/* CZYSTSZE STATYSTKI BEZ KÓŁEK */}
       <div style={styles.statsHeader}>
         <div style={styles.statCard}>
           <span style={styles.statLabel}>Ogólna Średnia Ważona</span>

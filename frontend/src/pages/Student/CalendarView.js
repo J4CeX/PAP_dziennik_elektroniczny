@@ -3,7 +3,7 @@ import { testService } from '../../services/api';
 import EventsGroup from '../../components/Student/EventsGroup';
 import { useAuth } from '../../context/AuthContext';
 
-const CalendarView = () => {
+const CalendarView = ({ overrideGroupId }) => {
   const { user } = useAuth(); 
   const [eventsData, setEventsData] = useState([]); 
   const [isLoading, setIsLoading] = useState(true); 
@@ -28,9 +28,11 @@ const CalendarView = () => {
   };
 
   useEffect(() => {
-    if (user?.groupId) {
+    const effectiveGroupId = overrideGroupId || user?.groupId;
+
+    if (effectiveGroupId) {
       setIsLoading(true);
-      testService.getByGroupId(user.groupId)
+      testService.getByGroupId(effectiveGroupId)
         .then(res => {
           const formatted = res.data.map(test => ({
             id: test.id,
@@ -40,17 +42,19 @@ const CalendarView = () => {
             type: "Sprawdzian" 
           }));
           setEventsData(formatted);
+          setError(null);
         })
         .catch(() => setError("Błąd synchronizacji terminów."))
         .finally(() => setIsLoading(false));
     } else {
       setIsLoading(false);
     }
-  }, [user]); 
+  }, [user?.groupId, overrideGroupId]); 
 
   const grouped = groupEventsByTime(eventsData);
 
-  if (isLoading) return <div style={styles.loader}>Wczytywanie harmonogramu...</div>;
+  if (isLoading) return <div style={styles.loader}>Skanowanie terminarza...</div>;
+  if (error) return <div style={styles.error}>{error}</div>;
 
   return (
     <div style={styles.container}>
@@ -72,7 +76,7 @@ const CalendarView = () => {
         <EventsGroup title="Zarchiwizowane" events={grouped.past} />
         
         {eventsData.length === 0 && (
-          <div style={styles.emptyInfo}>Brak zaplanowanych wydarzeń.</div>
+          <div style={styles.emptyInfo}>Brak zaplanowanych wydarzeń w kalendarzu.</div>
         )}
       </div>
     </div>
@@ -80,8 +84,9 @@ const CalendarView = () => {
 };
 
 const styles = {
-  container: { animation: 'fadeIn 0.5s ease' },
-  loader: { padding: '100px', textAlign: 'center', color: 'rgba(255,255,255,0.2)', letterSpacing: '2px' },
+  container: { animation: 'fadeIn 0.5s ease', maxWidth: '1200px' },
+  loader: { padding: '100px', textAlign: 'center', color: 'rgba(255,255,255,0.2)', letterSpacing: '2px', fontSize: '0.9rem' },
+  error: { color: '#ff4d4f', padding: '20px', textAlign: 'center', background: 'rgba(255,77,79,0.05)', borderRadius: '12px' },
   statsHeader: { display: 'flex', gap: '20px', marginBottom: '40px' },
   statBox: { 
     flex: 1,
@@ -96,7 +101,15 @@ const styles = {
   statLabel: { fontSize: '0.65rem', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '1.2px', fontWeight: '700' },
   statValue: { fontSize: '2.2rem', fontWeight: '700', color: '#fff' },
   eventsList: { display: 'flex', flexDirection: 'column', gap: '32px' },
-  emptyInfo: { padding: '40px', textAlign: 'center', color: 'rgba(255,255,255,0.2)', background: 'rgba(255,255,255,0.01)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.03)' }
+  emptyInfo: { 
+    padding: '40px', 
+    textAlign: 'center', 
+    color: 'rgba(255,255,255,0.2)', 
+    background: 'rgba(255,255,255,0.01)', 
+    borderRadius: '16px', 
+    border: '1px solid rgba(255,255,255,0.03)',
+    fontSize: '0.9rem'
+  }
 };
 
 export default CalendarView;

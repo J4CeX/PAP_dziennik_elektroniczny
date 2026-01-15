@@ -3,15 +3,15 @@ import { useAuth } from "../../context/AuthContext";
 import { parentService } from "../../services/api";
 import Sidebar from "../../components/Parent/Sidebar";
 
-import GradesView from "../Student/StudentGradesView";
+import StudentGradesView from "../Student/StudentGradesView";
 import ScheduleView from "../Student/ScheduleView";
 import AttendanceView from "../Student/AttendanceView";
 import NotesView from "../Student/NotesView";
 import CalendarView from "../Student/CalendarView";
 
 const TABS = [
-  { id: 'grades', label: 'Wyniki Nauczania', component: GradesView },
-  { id: 'schedule', label: 'Harmonogram', component: ScheduleView },
+  { id: 'grades', label: 'Oceny', component: StudentGradesView },
+  { id: 'schedule', label: 'Plan Lekcji', component: ScheduleView },
   { id: 'attendance', label: 'Frekwencja', component: AttendanceView },
   { id: 'notes', label: 'Uwagi', component: NotesView },
   { id: 'calendar', label: 'Terminarz', component: CalendarView },
@@ -66,7 +66,11 @@ const ParentDashboard = () => {
                                 <h2 style={styles.cardName}>{student.name} {student.surname}</h2>
                                 <div style={styles.cardMeta}>
                                     <span style={styles.metaLabel}>KLASA</span>
-                                    <span style={styles.metaValue}>{student.group?.name || 'Niezdefiniowana'}</span>
+                                    <span style={styles.metaValue}>
+                                        {student.group 
+                                            ? `${student.group.groupNumber}${student.group.groupSign}`
+                                            : 'Brak przypisania'}
+                                    </span>
                                 </div>
                                 <div style={styles.viewAction}>Otwórz dziennik</div>
                             </div>
