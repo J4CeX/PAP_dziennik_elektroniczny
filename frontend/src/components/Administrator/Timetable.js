@@ -1,7 +1,7 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
 
-const Timetable = ({ subjects, onDeleteSubject, onAttendanceClick }) => {
+const Timetable = ({ subjects, onDeleteSubject, onAttendanceClick, weekDates }) => {
   const { user } = useAuth(); 
   const days = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek'];
   const hours = ['8:00', '9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00'];
@@ -52,7 +52,27 @@ const Timetable = ({ subjects, onDeleteSubject, onAttendanceClick }) => {
         <thead>
           <tr>
             <th style={styles.timeCol}></th>
-            {days.map(day => <th key={day} style={styles.headerCell}>{day}</th>)}
+            {days.map((day, index) => {
+              const dateObj = weekDates && weekDates[index];
+              let formattedDate = null;
+              
+              if (dateObj instanceof Date && !isNaN(dateObj)) {
+                formattedDate = dateObj.toLocaleDateString('pl-PL');
+              } else if (typeof dateObj === 'string') {
+                formattedDate = new Date(dateObj).toLocaleDateString('pl-PL');
+              }
+
+              return (
+                <th key={day} style={styles.headerCell}>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <span>{day}</span>
+                    {formattedDate && (
+                      <span style={styles.dateSubtitle}>{formattedDate}</span>
+                    )}
+                  </div>
+                </th>
+              );
+            })}
           </tr>
         </thead>
         <tbody>
@@ -110,10 +130,46 @@ const Timetable = ({ subjects, onDeleteSubject, onAttendanceClick }) => {
 };
 
 const styles = {
-  container: { 
-    background: 'rgba(255, 255, 255, 0.01)', 
-    marginTop: '20px',
-    paddingBottom: '50px'
+  container: { overflowX: 'auto', marginTop: '20px', paddingBottom: '60px' },
+  table: { width: '100%', borderCollapse: 'collapse', backgroundColor: '#fff', tableLayout: 'fixed' },
+  headerCell: { 
+    border: '2px solid #000', 
+    padding: '12px 5px',
+    textAlign: 'center', 
+    fontWeight: 'bold',
+    backgroundColor: '#f8f9fa' 
+  },
+  dateSubtitle: { 
+    fontSize: '0.75rem',
+    fontWeight: 'normal', 
+    marginTop: '4px', 
+    color: '#666'
+  },
+  timeCol: { width: '80px' },
+  timeCell: { border: '2px solid #000', padding: '5px', textAlign: 'center', fontWeight: 'bold', verticalAlign: 'top', backgroundColor: '#fafafa' },
+  cell: { border: '1px solid #000', width: '18%', padding: '5px', verticalAlign: 'top', position: 'relative' },
+  subjectCard: { backgroundColor: '#86a392', borderRadius: '10px', padding: '8px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', boxShadow: '0 2px 6px rgba(0,0,0,0.15)', color: 'white', overflow: 'hidden' },
+  subjectName: { fontWeight: 'bold', fontSize: '0.95rem', marginBottom: '2px' },
+  subjectInfo: { fontSize: '0.8rem', lineHeight: '1.2' },
+  timeRange: { fontSize: '0.75rem', marginTop: '5px', fontWeight: 'bold', opacity: 0.9 },
+  deleteBtn: {
+    position: 'absolute',
+    top: '2px',
+    right: '5px',
+    background: 'rgba(255,255,255,0.2)',
+    border: 'none',
+    color: 'white',
+    borderRadius: '50%',
+    width: '20px',
+    height: '20px',
+    cursor: 'pointer',
+    fontSize: '16px',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    fontWeight: 'bold',
+    zIndex: 100,
+    transition: 'background 0.2s'
   },
   table: { 
     width: '100%', 
