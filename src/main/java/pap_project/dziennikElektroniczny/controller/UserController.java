@@ -4,11 +4,13 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import pap_project.dziennikElektroniczny.entity.User;
+import pap_project.dziennikElektroniczny.entity.Admin;
 import pap_project.dziennikElektroniczny.entity.Student;
 import pap_project.dziennikElektroniczny.entity.Teacher;
 import pap_project.dziennikElektroniczny.repository.UserRepository;
 import pap_project.dziennikElektroniczny.repository.StudentRepository;
 import pap_project.dziennikElektroniczny.repository.TeacherRepository;
+import pap_project.dziennikElektroniczny.repository.AdminRepository;
 
 import java.util.HashMap;
 import java.util.List;
@@ -22,15 +24,17 @@ public class UserController {
     private final StudentRepository studentRepository;
     private final TeacherRepository teacherRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AdminRepository adminRepository;
 
     public UserController(UserRepository userRepository, 
                           StudentRepository studentRepository, 
                           TeacherRepository teacherRepository, 
-                          PasswordEncoder passwordEncoder) {
+                          PasswordEncoder passwordEncoder, AdminRepository adminRepository) {
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
         this.teacherRepository = teacherRepository;
         this.passwordEncoder = passwordEncoder;
+        this.adminRepository = adminRepository;
     }
 
     @GetMapping
@@ -90,19 +94,25 @@ public class UserController {
                     
                     Map<String, Object> response = new HashMap<>();
                     response.put("email", user.getEmail());
-                    response.put("role", user.getRole());
-                    response.put("userId", user.getId());
+                    response.put("role", user.getRole().toLowerCase());
+                    
+                    // USTAWIAMY JEDNOZNACZNE NAZWY:
+                    response.put("userId", user.getId()); // To zawsze będzie techniczne ID z tabeli users
 
-                    if ("Student".equalsIgnoreCase(user.getRole())) {
+                    if ("Admin".equalsIgnoreCase(user.getRole())) {
+                        adminRepository.findByUserId(user.getId()).ifPresent(a -> {
+                            response.put("id", a.getId()); // To będzie adminId dla profilu
+                        });
+                    } else if ("Student".equalsIgnoreCase(user.getRole())) {
                         studentRepository.findByUserId(user.getId()).ifPresent(s -> {
-                            response.put("personId", s.getId());
+                            response.put("id", s.getId()); 
                             if (s.getGroup() != null) {
                                 response.put("groupId", s.getGroup().getId());
                             }
                         });
                     } else if ("Teacher".equalsIgnoreCase(user.getRole())) {
                         teacherRepository.findByUserId(user.getId()).ifPresent(t -> {
-                            response.put("personId", t.getId());
+                            response.put("id", t.getId());
                         });
                     }
 

@@ -12,16 +12,18 @@ export const AuthProvider = ({ children }) => {
 
   const login = (userData) => {
     const userState = {
-      id: userData.personId, 
+      // Próbujemy pobrać id, jeśli go nie ma to personId
+      id: userData.id || userData.personId, 
       role: userData.role.toLowerCase(), 
       email: userData.email,
       groupId: userData.groupId || null,
-      internalUserId: userData.userId 
+      // Próbujemy pobrać userId, jeśli go nie ma to internalUserId
+      userId: userData.userId || userData.internalUserId 
     };
 
     setUser(userState);
     localStorage.setItem('dziennik_user', JSON.stringify(userState));
-    console.log("Zalogowano pomyślnie:", userState);
+    console.log("Zalogowano pomyślnie (User State):", userState);
   };
 
   const logout = () => {

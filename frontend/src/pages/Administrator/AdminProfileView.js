@@ -15,25 +15,27 @@ const AdminProfileView = () => {
 
   useEffect(() => {
     const fetchProfile = async () => {
-        if (!user?.id) return;
+      // Sprawdzamy, czy mamy ID administratora (adminId)
+      if (!user?.id) {
+        console.warn("Czekam na identyfikator administratora...");
+        return;
+      }
 
-        try {
+      try {
         setIsLoading(true);
-        // Używamy nowej, szybkiej metody pobierania po userId
-        const response = await adminService.getByUserId(user.id);
+        // Pobieramy dane po adminId
+        const response = await adminService.getById(user.id);
         setProfile(response.data);
-        } catch (err) {
+      } catch (err) {
         console.error("Błąd pobierania profilu administratora:", err);
-        // Jeśli chcesz, by przy braku profilu przestało kręcić:
-        // setProfile(null); 
-        } finally {
-        // To kluczowe - wyłącza kręciołek bez względu na wynik
+        showError("Błąd", "Nie udało się załadować profilu.");
+      } finally {
         setIsLoading(false);
-        }
+      }
     };
 
     fetchProfile();
-    }, [user.id]);
+  }, [user?.id]); // Reagujemy na zmianę id
 
   const handleChangePassword = async (e) => {
     e.preventDefault();
@@ -44,7 +46,8 @@ const AdminProfileView = () => {
 
     setIsSubmitting(true);
     try {
-      await userService.update(user.id, { password: newPassword });
+      // Do zmiany hasła używamy userId (techniczne ID konta)
+      await userService.update(user.userId, { password: newPassword });
       showSuccess("Sukces", "Twoje hasło administratora zostało zmienione!");
       setIsPasswordModalOpen(false);
       setNewPassword('');
@@ -55,14 +58,16 @@ const AdminProfileView = () => {
     }
   };
 
-  if (isLoading) return <div>Ładowanie profilu.......</div>;
-  if (!profile) return <div>Nie znaleziono danych administratora.</div>;
+  if (isLoading) return <div style={{ padding: '20px', textAlign: 'center' }}>Ładowanie danych administratora...</div>;
+  if (!profile) return <div style={{ padding: '20px', textAlign: 'center' }}>Nie znaleziono profilu.</div>;
 
   return (
     <div style={styles.container}>
       <div style={styles.card}>
         <div style={styles.avatarSection}>
-          <div style={styles.avatar}>AD</div>
+          <div style={styles.avatar}>
+            {profile.name[0]}{profile.surname[0]}
+          </div>
           <h2 style={styles.name}>{profile.name} {profile.surname}</h2>
           <span style={styles.badge}>Główny Administrator</span>
         </div>
@@ -74,20 +79,23 @@ const AdminProfileView = () => {
           </div>
           <div style={styles.infoItem}>
             <label style={styles.label}>Email (Login)</label>
-            <p style={{...styles.value, color: '#6f42c1'}}>{profile.user?.email}</p>
+            <p style={{...styles.value, color: '#6f42c1'}}>{user.email}</p>
           </div>
           <div style={styles.infoItem}>
             <label style={styles.label}>Rola systemowa</label>
-            <p style={styles.value}>Superuser / Admin</p>
+            <p style={styles.value}>Superuser</p>
           </div>
           <div style={styles.infoItem}>
-            <label style={styles.label}>Status konta</label>
-            <p style={{...styles.value, color: '#28a745'}}>Aktywne</p>
+            <label style={styles.label}>ID Użytkownika (System)</label>
+            <p style={styles.value}>{user.userId}</p>
           </div>
         </div>
 
         <div style={{ marginTop: '40px', width: '100%', textAlign: 'center' }}>
-          <button onClick={() => setIsPasswordModalOpen(true)} style={styles.passwordBtn}>
+          <button 
+            onClick={() => setIsPasswordModalOpen(true)} 
+            style={styles.passwordBtn}
+          >
             🔑 Zmień hasło administratora
           </button>
         </div>
@@ -119,7 +127,7 @@ const AdminProfileView = () => {
   );
 };
 
-// Style skopiowane z Twojego wzoru nauczyciela (dla spójności)
+// Style bez zmian (skopiowane z poprzedniego widoku)
 const styles = {
   container: { padding: '20px', maxWidth: '700px', margin: '0 auto' },
   card: { backgroundColor: 'white', borderRadius: '12px', boxShadow: '0 4px 20px rgba(0,0,0,0.08)', padding: '40px', display: 'flex', flexDirection: 'column', alignItems: 'center' },
