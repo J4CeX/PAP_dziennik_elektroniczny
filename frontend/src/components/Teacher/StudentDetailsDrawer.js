@@ -5,14 +5,12 @@ const StudentDetailsDrawer = ({ student, onClose, remarkInput, onRemarkChange, o
 
   if (!student) return null;
 
-  const getRemarkBgColor = (type) => {
-    if (type === 'Positive') return '#d4edda'; 
-    if (type === 'Negative') return '#f8d7da'; 
-    return '#fff9e6'; 
-  };
-
-  const getRemarkBorderColor = (type) => {
-    return type === 'Positive' ? '#28a745' : '#dc3545';
+  const getTypeTheme = (type) => {
+    const isPos = type === 'Positive' || type === 'Pozytywna';
+    return {
+      color: isPos ? '#00fff2' : '#ff4d4f',
+      label: isPos ? 'WPIS POZYTYWNY' : 'WPIS NEGATYWNY'
+    };
   };
 
   const handleAddClick = () => {
@@ -22,65 +20,79 @@ const StudentDetailsDrawer = ({ student, onClose, remarkInput, onRemarkChange, o
   return (
     <div style={styles.drawer}>
       <div style={styles.drawerHeader}>
-        <h3 style={{margin: 0}}>Szczegóły Ucznia</h3>
-        <button onClick={onClose} style={styles.closeBtn}>&times;</button>
+        <h3 style={styles.headerTitle}>Karta Profilowa</h3>
+        <button onClick={onClose} style={styles.closeBtn}>✕</button>
       </div>
+
       <div style={styles.drawerBody}>
-        <div style={styles.card}>
-          <p style={styles.studentName}>
-            👤 {student.firstName} {student.lastName}
-          </p>
-          <hr style={styles.separator} />
-          <div style={styles.infoGrid}>
-            <p><strong>ID:</strong> {student.id}</p>
-            <p><strong>Email:</strong> <span style={{color: '#007bff'}}>{student.email}</span></p> 
-            <p><strong>Klasa:</strong> {student.className}</p>
-            <p><strong>Płeć:</strong> {student.gender === 'Male' ? 'Mężczyzna' : 'Kobieta'}</p>
-            <p><strong>Data urodzenia:</strong> {student.birthDate}</p>
-            <p><strong>Data rozpoczęcia:</strong> {student.admissionDate}</p>
+        {/* WIZYTÓWKA UCZNIA */}
+        <div style={styles.profileCard}>
+          <div style={styles.avatarSection}>
+             <div style={styles.avatar}>{student.firstName?.[0]}{student.lastName?.[0]}</div>
+             <h2 style={styles.studentName}>{student.firstName} {student.lastName}</h2>
+             <span style={styles.classBadge}>Klasa {student.className}</span>
+          </div>
+          
+          <div style={styles.infoList}>
+            <div style={styles.infoItem}><span style={styles.label}>IDENTYFIKATOR</span><span style={styles.val}>#{student.id}</span></div>
+            <div style={styles.infoItem}><span style={styles.label}>ADRES E-MAIL</span><span style={styles.val}>{student.email}</span></div>
+            <div style={styles.infoItem}><span style={styles.label}>PŁEĆ</span><span style={styles.val}>{student.gender === 'Male' ? 'Mężczyzna' : 'Kobieta'}</span></div>
+            <div style={styles.infoItem}><span style={styles.label}>URODZONY</span><span style={styles.val}>{student.birthDate}</span></div>
           </div>
         </div>
         
-        <h4 style={styles.sectionTitle}>Uwagi</h4>
+        <h4 style={styles.sectionTitle}>REJESTR UWAG</h4>
         <div style={styles.remarksList}>
           {(student.remarks || []).length > 0 ? (
-            student.remarks.map(r => (
-              <div key={r.id} style={{
-                ...styles.remarkItem, 
-                backgroundColor: getRemarkBgColor(r.type),
-                borderLeft: `4px solid ${getRemarkBorderColor(r.type)}`
-              }}>
-                <small style={{color: '#555', fontWeight: 'bold'}}>{r.date}</small>
-                <div>{r.description}</div> 
-              </div>
-            ))
+            student.remarks.map(r => {
+              const theme = getTypeTheme(r.type);
+              return (
+                <div key={r.id} style={{ ...styles.remarkItem, borderLeft: `3px solid ${theme.color}` }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                    <span style={{ ...styles.remarkType, color: theme.color }}>{theme.label}</span>
+                    <span style={styles.remarkDate}>{r.date}</span>
+                  </div>
+                  <div style={styles.remarkDesc}>{r.description}</div> 
+                </div>
+              );
+            })
           ) : (
-            <p style={{fontSize: '0.9em', color: '#999'}}>Brak uwag dla tego ucznia.</p>
+            <div style={styles.emptyRemarks}>Brak wpisów w historii zachowania.</div>
           )}
         </div>
 
-        <div style={styles.toggleContainer}>
-          <button 
-            onClick={() => setRemarkType('Pozytywna')}
-            style={{...styles.toggleBtn, backgroundColor: remarkType === 'Pozytywna' ? '#28a745' : '#eee', color: remarkType === 'Positive' ? 'white' : 'black'}}
-          >
-            Pozytywna
-          </button>
-          <button 
-            onClick={() => setRemarkType('Negatywna')}
-            style={{...styles.toggleBtn, backgroundColor: remarkType === 'Negatywna' ? '#dc3545' : '#eee', color: remarkType === 'Negative' ? 'white' : 'black'}}
-          >
-            Negatywna
-          </button>
-        </div>
+        <div style={styles.addRemarkSection}>
+          <div style={styles.toggleContainer}>
+            <button 
+              onClick={() => setRemarkType('Pozytywna')}
+              style={{...styles.toggleBtn, 
+                background: remarkType === 'Pozytywna' ? 'rgba(0, 255, 242, 0.1)' : 'transparent', 
+                color: remarkType === 'Pozytywna' ? '#00fff2' : 'rgba(255,255,255,0.3)',
+                borderColor: remarkType === 'Pozytywna' ? '#00fff2' : 'rgba(255,255,255,0.1)'
+              }}
+            >
+              Pozytywna
+            </button>
+            <button 
+              onClick={() => setRemarkType('Negatywna')}
+              style={{...styles.toggleBtn, 
+                background: remarkType === 'Negatywna' ? 'rgba(255, 77, 79, 0.1)' : 'transparent', 
+                color: remarkType === 'Negatywna' ? '#ff4d4f' : 'rgba(255,255,255,0.3)',
+                borderColor: remarkType === 'Negatywna' ? '#ff4d4f' : 'rgba(255,255,255,0.1)'
+              }}
+            >
+              Negatywna
+            </button>
+          </div>
 
-        <textarea 
-          style={styles.textarea} 
-          value={remarkInput} 
-          onChange={(e) => onRemarkChange(e.target.value)} 
-          placeholder="Wpisz treść uwagi..."
-        />
-        <button onClick={handleAddClick} style={styles.actionBtn}>Dodaj uwagę</button>
+          <textarea 
+            style={styles.textarea} 
+            value={remarkInput} 
+            onChange={(e) => onRemarkChange(e.target.value)} 
+            placeholder="Wpisz treść nowej uwagi..."
+          />
+          <button onClick={handleAddClick} style={styles.actionBtn}>Zatwierdź wpis</button>
+        </div>
       </div>
     </div>
   );
@@ -88,65 +100,58 @@ const StudentDetailsDrawer = ({ student, onClose, remarkInput, onRemarkChange, o
 
 const styles = {
   drawer: { 
-    position: 'fixed', 
-    right: 0, 
-    top: '60px', 
-    width: '350px', 
-    height: 'calc(100vh - 60px)', 
-    backgroundColor: 'white', 
-    boxShadow: '-5px 0 15px rgba(0,0,0,0.1)', 
-    zIndex: 1000,
-    display: 'flex',
-    flexDirection: 'column' 
+    position: 'fixed', right: 0, top: 0, bottom: 0,
+    width: '400px', 
+    backgroundColor: '#0d0d0f', 
+    borderLeft: '1px solid rgba(255,255,255,0.05)',
+    boxShadow: '-20px 0 40px rgba(0,0,0,0.4)', 
+    zIndex: 2000,
+    display: 'flex', flexDirection: 'column',
+    animation: 'slideIn 0.3s ease-out'
   },
   drawerHeader: { 
-    padding: '20px', 
-    display: 'flex', 
-    justifyContent: 'space-between', 
-    borderBottom: '1px solid #eee', 
-    backgroundColor: '#f8f9fa',
-    flexShrink: 0 
+    padding: '30px', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+    borderBottom: '1px solid rgba(255,255,255,0.05)'
   },
-  drawerBody: { 
-    padding: '20px',
-    flex: 1,               
-    overflowY: 'auto',
-    display: 'flex',
-    flexDirection: 'column'
+  headerTitle: { margin: 0, fontSize: '1rem', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '2px', fontWeight: '800' },
+  closeBtn: { background: 'transparent', border: 'none', color: '#fff', fontSize: '1.2rem', cursor: 'pointer', opacity: 0.5 },
+  
+  drawerBody: { padding: '30px', flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '30px' },
+  
+  profileCard: { textAlign: 'center' },
+  avatarSection: { marginBottom: '25px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' },
+  avatar: { 
+    width: '70px', height: '70px', borderRadius: '20px', 
+    background: 'linear-gradient(135deg, #6f42c1 0%, #a259ff 100%)',
+    display: 'flex', justifyContent: 'center', alignItems: 'center', fontSize: '1.8rem', fontWeight: '800', color: '#fff'
   },
-  remarksList: { 
-    marginBottom: '15px' 
+  studentName: { margin: 0, fontSize: '1.4rem', color: '#fff', fontWeight: '700' },
+  classBadge: { fontSize: '0.75rem', color: '#a259ff', background: 'rgba(162, 89, 255, 0.1)', padding: '4px 12px', borderRadius: '8px', fontWeight: '700' },
+  
+  infoList: { display: 'flex', flexDirection: 'column', gap: '15px', background: 'rgba(255,255,255,0.02)', padding: '20px', borderRadius: '20px' },
+  infoItem: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
+  label: { fontSize: '0.65rem', color: 'rgba(255,255,255,0.3)', fontWeight: '700' },
+  val: { fontSize: '0.85rem', color: '#eee' },
+
+  sectionTitle: { fontSize: '0.75rem', color: 'rgba(255,255,255,0.3)', letterSpacing: '2px', margin: 0, borderBottom: '1px solid rgba(255,255,255,0.05)', paddingBottom: '10px' },
+  remarksList: { display: 'flex', flexDirection: 'column', gap: '12px' },
+  remarkItem: { background: 'rgba(255,255,255,0.02)', padding: '12px 15px', borderRadius: '12px' },
+  remarkType: { fontSize: '0.65rem', fontWeight: '800' },
+  remarkDate: { fontSize: '0.7rem', color: 'rgba(255,255,255,0.2)' },
+  remarkDesc: { fontSize: '0.9rem', color: 'rgba(255,255,255,0.6)', lineHeight: '1.5' },
+  emptyRemarks: { textAlign: 'center', padding: '20px', color: 'rgba(255,255,255,0.15)', fontSize: '0.85rem' },
+
+  addRemarkSection: { display: 'flex', flexDirection: 'column', gap: '15px', marginTop: 'auto', paddingTop: '20px' },
+  toggleContainer: { display: 'flex', gap: '10px' },
+  toggleBtn: { flex: 1, padding: '10px', border: '1px solid', borderRadius: '12px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: '700', transition: '0.3s' },
+  textarea: { 
+    width: '100%', height: '100px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.1)', 
+    borderRadius: '16px', color: '#fff', padding: '15px', outline: 'none', resize: 'none', fontSize: '0.9rem' 
   },
-  card: { padding: '15px', backgroundColor: '#fff', border: '1px solid #eee', borderRadius: '8px', marginBottom: '20px' },
-  remarkItem: { padding: '8px', marginBottom: '8px', fontSize: '0.9em', borderRadius: '4px' },
-  textarea: { width: '100%', height: '80px', padding: '10px', boxSizing: 'border-box', borderRadius: '4px', border: '1px solid #ddd', flexShrink: 0 },
-  actionBtn: { width: '100%', marginTop: '10px', padding: '10px', backgroundColor: '#6f42c1', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', flexShrink: 0 },
-  toggleContainer: { display: 'flex', gap: '5px', marginBottom: '10px', flexShrink: 0 },
-  toggleBtn: { flex: 1, padding: '8px', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.85em' },
-  studentName: { 
-    fontSize: '1.2rem', 
-    fontWeight: 'bold', 
-    margin: '0 0 10px 0', 
-    color: '#333' 
-  },
-  separator: { 
-    border: '0', 
-    borderTop: '1px solid #eee', 
-    margin: '10px 0' 
-  },
-  infoGrid: { 
-    display: 'flex', 
-    flexDirection: 'column', 
-    gap: '8px', 
-    fontSize: '0.95rem', 
-    color: '#555' 
-  },
-  sectionTitle: { 
-    borderBottom: '2px solid #6f42c1', 
-    paddingBottom: '5px', 
-    display: 'inline-block', 
-    marginBottom: '15px' 
-  },
+  actionBtn: { 
+    width: '100%', padding: '14px', background: '#a259ff', color: 'white', border: 'none', 
+    borderRadius: '16px', cursor: 'pointer', fontWeight: '800', transition: '0.3s' 
+  }
 };
 
 export default StudentDetailsDrawer;

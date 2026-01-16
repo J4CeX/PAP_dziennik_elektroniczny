@@ -55,24 +55,15 @@ const TeacherScheduleView = () => {
 
   const handleOpenAttendance = async (sub) => {
       setSelectedSubject(sub);
-      
       const dayMap = {
-          'Poniedziałek': 0, 
-          'Wtorek': 1, 
-          'Środa': 2, 
-          'Czwartek': 3, 
-          'Piątek': 4, 
-          'Sobota': 5,
-          'Niedziela': 6
+          'Poniedziałek': 0, 'Wtorek': 1, 'Środa': 2, 'Czwartek': 3, 
+          'Piątek': 4, 'Sobota': 5, 'Niedziela': 6
       };
-
       const dateIdx = dayMap[sub.dayOfWeek];
-      
       if (weekDates[dateIdx]) {
         const autoDate = weekDates[dateIdx].toISOString().split('T')[0];
         setAttendanceDate(autoDate);
       }
-      
       setIsModalOpen(true);
 
     try {
@@ -106,30 +97,47 @@ const TeacherScheduleView = () => {
   if (loading) return <div style={styles.loader}>Inicjalizacja planu zajęć...</div>;
 
   return (
-    <div style={{ padding: '20px' }}>
-      <h2>Mój Plan Zajęć</h2>
-
-      <div style={localStyles.navBar}>
-        <button onClick={() => changeWeek(-1)} style={localStyles.navBtn}>&larr; Poprzedni</button>
-        <div style={localStyles.weekInfo}>
-          Tydzień: <strong>{weekDates[0].toLocaleDateString()} - {weekDates[4].toLocaleDateString()}</strong>
+    <div style={styles.container}>
+      <header style={styles.header}>
+        <h2 style={styles.title}>Mój Plan Zajęć</h2>
+        
+        {/* NOWY STYL NAVBARA */}
+        <div style={localStyles.navBar}>
+          <button onClick={() => changeWeek(-1)} style={localStyles.navBtn}>
+            <span style={{ fontSize: '1.2rem' }}>⇠</span>
+          </button>
+          <div style={localStyles.weekInfo}>
+            <span style={localStyles.label}>Wybrany tydzień</span>
+            <div style={localStyles.dateRange}>
+              {weekDates[0].toLocaleDateString()} — {weekDates[4].toLocaleDateString()}
+            </div>
+          </div>
+          <button onClick={() => changeWeek(1)} style={localStyles.navBtn}>
+            <span style={{ fontSize: '1.2rem' }}>⇢</span>
+          </button>
         </div>
-        <button onClick={() => changeWeek(1)} style={localStyles.navBtn}>Następny &rarr;</button>
-      </div>
+      </header>
 
-      <Timetable 
-        subjects={subjects} 
-        onAttendanceClick={handleOpenAttendance} 
-        weekDates={weekDates}  
-      />
+      <div style={styles.timetableWrapper}>
+        <Timetable 
+          subjects={subjects} 
+          onAttendanceClick={handleOpenAttendance} 
+          weekDates={weekDates}  
+        />
+      </div>
 
       {isModalOpen && (
         <div style={styles.overlay}>
-          <div style={styles.modal}>
-            <h3>Obecność: {selectedSubject?.lesson.name}</h3>
-            <p>
-              Klasa: <strong>{selectedSubject?.group.groupNumber}{selectedSubject?.group.groupSign}</strong> | 
-              Data: <strong>{new Date(attendanceDate).toLocaleDateString('pl-PL')}</strong>
+          <div style={styles.glassModal}>
+            <header style={styles.modalHeader}>
+                <h3 style={styles.modalTitle}>{selectedSubject?.lesson.name}</h3>
+                <div style={styles.groupBadge}>
+                    Klasa {selectedSubject?.group.groupNumber}{selectedSubject?.group.groupSign}
+                </div>
+            </header>
+            
+            <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.9rem', marginBottom: '20px' }}>
+              Data zajęć: <strong style={{ color: '#fff' }}>{new Date(attendanceDate).toLocaleDateString('pl-PL')}</strong>
             </p>
             
             <div style={styles.studentList}>
@@ -163,26 +171,65 @@ const TeacherScheduleView = () => {
 };
 
 const localStyles = {
-  navBar: { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '20px', marginBottom: '20px', padding: '10px', background: '#f8f9fa', borderRadius: '8px' },
-  navBtn: { padding: '8px 15px', cursor: 'pointer', backgroundColor: '#007bff', color: '#fff', border: 'none', borderRadius: '4px' },
-  weekInfo: { fontSize: '1.1rem' }
+  navBar: { 
+    display: 'flex', 
+    alignItems: 'center', 
+    gap: '25px', 
+    background: 'rgba(255, 255, 255, 0.03)', 
+    padding: '10px 25px', 
+    borderRadius: '16px',
+    border: '1px solid rgba(255, 255, 255, 0.08)',
+    backdropFilter: 'blur(10px)'
+  },
+  navBtn: { 
+    padding: '8px', 
+    cursor: 'pointer', 
+    backgroundColor: 'transparent', 
+    color: '#a259ff', 
+    border: 'none', 
+    borderRadius: '8px',
+    transition: 'all 0.3s ease',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  weekInfo: { 
+    textAlign: 'center',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px'
+  },
+  label: {
+    fontSize: '0.65rem',
+    color: 'rgba(255, 255, 255, 0.3)',
+    textTransform: 'uppercase',
+    letterSpacing: '1px',
+    fontWeight: '700'
+  },
+  dateRange: {
+    fontSize: '0.95rem',
+    color: '#fff',
+    fontWeight: '600'
+  }
 };
 
 const styles = {
-  container: { padding: '30px', animation: 'fadeIn 0.5s ease' },
-  header: { marginBottom: '30px' },
-  title: { fontSize: '2rem', fontWeight: '800', margin: 0, color: '#fff' },
-  subtitle: { color: 'rgba(255,255,255,0.4)', fontSize: '0.9rem', marginTop: '5px' },
+  container: { padding: '40px', animation: 'fadeIn 0.5s ease' },
+  header: { 
+    display: 'flex', 
+    justifyContent: 'space-between', 
+    alignItems: 'center', 
+    marginBottom: '40px' 
+  },
+  title: { fontSize: '2.2rem', fontWeight: '900', margin: 0, color: '#fff', letterSpacing: '-1.5px' },
   loader: { padding: '100px', textAlign: 'center', color: 'rgba(255,255,255,0.3)', letterSpacing: '2px' },
-  
   timetableWrapper: {
-    background: 'rgba(255,255,255,0.02)',
+    background: 'rgba(255, 255, 255, 0.01)',
     borderRadius: '24px',
-    border: '1px solid rgba(255,255,255,0.05)',
-    padding: '20px',
+    border: '1px solid rgba(255, 255, 255, 0.05)',
+    padding: '25px',
     backdropFilter: 'blur(10px)'
   },
-
   overlay: { 
     position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, 
     backgroundColor: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(10px)', 
@@ -193,14 +240,9 @@ const styles = {
     width: '450px', border: '1px solid rgba(255,255,255,0.1)', 
     boxShadow: '0 40px 80px rgba(0,0,0,0.6)', display: 'flex', flexDirection: 'column', maxHeight: '85vh'
   },
-  modalHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px' },
+  modalHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' },
   modalTitle: { margin: 0, color: '#fff', fontSize: '1.4rem' },
   groupBadge: { background: 'rgba(162, 89, 255, 0.1)', color: '#a259ff', padding: '4px 12px', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 'bold' },
-  
-  dateSelector: { marginBottom: '20px', background: 'rgba(255,255,255,0.03)', padding: '15px', borderRadius: '16px' },
-  miniLabel: { fontSize: '0.65rem', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '1px', display: 'block', marginBottom: '8px' },
-  dateInput: { background: 'transparent', border: 'none', color: '#fff', fontSize: '1rem', outline: 'none', cursor: 'pointer', width: '100%' },
-
   studentList: { overflowY: 'auto', margin: '10px 0', paddingRight: '10px' },
   studentRow: { 
     display: 'flex', justifyContent: 'space-between', alignItems: 'center', 
@@ -212,7 +254,6 @@ const styles = {
   studentName: { color: '#fff', fontWeight: '600', fontSize: '0.95rem' },
   studentId: { color: 'rgba(255,255,255,0.3)', fontSize: '0.75rem' },
   statusToggle: { padding: '6px 14px', borderRadius: '10px', fontSize: '0.75rem', fontWeight: '700', border: '1px solid', transition: 'all 0.3s' },
-
   actions: { display: 'flex', justifyContent: 'flex-end', gap: '15px', marginTop: '25px' },
   saveBtn: { 
     padding: '12px 25px', background: 'linear-gradient(135deg, #6f42c1 0%, #a259ff 100%)', 
