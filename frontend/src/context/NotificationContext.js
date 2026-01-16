@@ -29,7 +29,6 @@ export const NotificationProvider = ({ children }) => {
     setNotification({ isOpen: true, title, message, type: 'warning' });
   };
 
-  // NOWA FUNKCJONALNOŚĆ: Okienko sukcesu
   const showSuccess = (title, message) => {
     setNotification({ isOpen: true, title, message, type: 'success' });
   };
@@ -56,16 +55,15 @@ export const NotificationProvider = ({ children }) => {
     }
   }, [notification.isOpen]);
 
-  // Pomocnicza funkcja do dynamicznego wyboru koloru tła i ikony
   const getNotificationStyles = () => {
     switch (notification.type) {
       case 'success':
-        return { backgroundColor: '#2e7d32', icon: '✓' };
+        return { backgroundColor: 'rgba(0, 255, 242, 0.9)', color: '#000', icon: '✓' };
       case 'warning':
-        return { backgroundColor: '#ffa000', icon: '⚠️' };
+        return { backgroundColor: 'rgba(255, 160, 0, 0.9)', color: '#fff', icon: '⚠️' };
       case 'error':
       default:
-        return { backgroundColor: '#d32f2f', icon: '⚠️' };
+        return { backgroundColor: 'rgba(211, 47, 47, 0.9)', color: '#fff', icon: '✕' };
     }
   };
 
@@ -75,44 +73,47 @@ export const NotificationProvider = ({ children }) => {
     <NotificationContext.Provider value={{ showError, showWarning, showSuccess, askConfirm }}>
       {children}
 
+      {/* TOAST NOTIFICATION */}
       <div style={{
         ...styles.container,
         backgroundColor: currentStyles.backgroundColor,
-        animation: notification.isOpen 
-          ? 'slideUp 0.4s ease-out forwards' 
-          : 'slideDown 0.4s ease-in forwards',
-        visibility: notification.title ? 'visible' : 'hidden' 
+        color: currentStyles.color,
+        transform: notification.isOpen ? 'translate(-50%, 0)' : 'translate(-50%, 150%)',
+        opacity: notification.isOpen ? 1 : 0,
+        visibility: notification.isOpen ? 'visible' : 'hidden' 
       }}>
         <div style={styles.content}>
           <span style={styles.icon}>{currentStyles.icon}</span>
           <div style={styles.textContainer}>
-            <span style={styles.title}>{notification.title}:</span>
+            <span style={styles.title}>{notification.title}</span>
             <span style={styles.message}>{notification.message}</span>
           </div>
         </div>
-        <button onClick={closeNotification} style={styles.closeBtn}>✕</button>
+        <button onClick={closeNotification} style={{...styles.closeBtn, color: currentStyles.color}}>✕</button>
       </div>
 
+      {/* MODERN CONFIRM MODAL */}
       {confirm.isOpen && (
         <div style={styles.overlay}>
-          <div style={styles.confirmModal}>
+          <div style={styles.glassConfirmModal}>
             <div style={styles.confirmHeader}>
-              <div style={styles.warningCircle}>?</div>
+              <div style={styles.questionIcon}>?</div>
               <h3 style={styles.confirmTitle}>{confirm.title}</h3>
+              <p style={styles.confirmMessage}>{confirm.message}</p>
             </div>
-            <p style={styles.confirmMessage}>{confirm.message}</p>
+            
             <div style={styles.confirmActions}>
               <button 
                 onClick={() => handleConfirmResponse(false)} 
-                style={styles.cancelBtn}
+                style={styles.modernCancelBtn}
               >
                 Anuluj
               </button>
               <button 
                 onClick={() => handleConfirmResponse(true)} 
-                style={styles.confirmBtn}
+                style={styles.modernConfirmBtn}
               >
-                Tak
+                Zatwierdź
               </button>
             </div>
           </div>
@@ -125,57 +126,60 @@ export const NotificationProvider = ({ children }) => {
 const styles = {
   container: {
     position: 'fixed',
-    bottom: '20px',
+    bottom: '30px',
     left: '50%',
-    minWidth: '300px',
-    maxWidth: '600px',
-    padding: '12px 20px',
-    borderRadius: '8px',
-    color: 'white',
+    minWidth: '350px',
+    padding: '16px 24px',
+    borderRadius: '16px',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
+    boxShadow: '0 20px 40px rgba(0,0,0,0.4)',
     zIndex: 10000,
+    transition: 'all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+    backdropFilter: 'blur(10px)',
   },
-  content: { display: 'flex', alignItems: 'center', gap: '12px', marginRight: '20px' },
-  icon: { fontSize: '20px' },
-  textContainer: { display: 'flex', flexDirection: 'row', gap: '5px', fontSize: '0.95rem' },
-  title: { fontWeight: 'bold', whiteSpace: 'nowrap' },
-  message: { fontWeight: '400' },
-  closeBtn: {
-    background: 'none', border: 'none', color: 'white', fontSize: '18px',
-    cursor: 'pointer', opacity: 0.8, padding: '5px', display: 'flex'
-  },
+  content: { display: 'flex', alignItems: 'center', gap: '15px' },
+  icon: { fontSize: '1.2rem', fontWeight: 'bold' },
+  textContainer: { display: 'flex', flexDirection: 'column', gap: '2px' },
+  title: { fontWeight: '800', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '1px' },
+  message: { fontSize: '0.9rem', opacity: 0.9 },
+  closeBtn: { background: 'none', border: 'none', fontSize: '1.1rem', cursor: 'pointer', opacity: 0.5 },
 
   overlay: {
     position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-    backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex',
-    justifyContent: 'center', alignItems: 'center', zIndex: 11000
+    backgroundColor: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(8px)',
+    display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 11000,
+    animation: 'fadeIn 0.3s ease'
   },
-  confirmModal: {
-    backgroundColor: 'white', padding: '30px', borderRadius: '16px',
-    width: '350px', textAlign: 'center', boxShadow: '0 10px 25px rgba(0,0,0,0.2)',
-    animation: 'modalShow 0.3s ease-out'
+  glassConfirmModal: {
+    background: '#0d0d0f',
+    border: '1px solid rgba(255,255,255,0.1)',
+    padding: '40px',
+    borderRadius: '30px',
+    width: '380px',
+    textAlign: 'center',
+    boxShadow: '0 40px 80px rgba(0,0,0,0.6)',
   },
-  confirmHeader: {
-    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px', marginBottom: '15px'
+  confirmHeader: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px' },
+  questionIcon: {
+    width: '60px', height: '60px', borderRadius: '20px', 
+    background: 'rgba(162, 89, 255, 0.1)', color: '#a259ff',
+    fontSize: '1.8rem', fontWeight: '800', display: 'flex', 
+    justifyContent: 'center', alignItems: 'center', marginBottom: '10px'
   },
-  warningCircle: {
-    width: '50px', height: '50px', borderRadius: '50%', border: '3px solid #ffa000',
-    color: '#ffa000', fontSize: '30px', fontWeight: 'bold',
-    display: 'flex', justifyContent: 'center', alignItems: 'center'
+  confirmTitle: { margin: 0, color: '#fff', fontSize: '1.5rem', fontWeight: '800', letterSpacing: '-0.5px' },
+  confirmMessage: { color: 'rgba(255,255,255,0.4)', marginBottom: '30px', lineHeight: '1.6', fontSize: '0.95rem' },
+  
+  confirmActions: { display: 'flex', gap: '12px' },
+  modernConfirmBtn: {
+    flex: 1, padding: '14px', background: 'linear-gradient(135deg, #6f42c1 0%, #a259ff 100%)',
+    color: 'white', border: 'none', borderRadius: '14px', cursor: 'pointer', fontWeight: '800', fontSize: '0.9rem'
   },
-  confirmTitle: { margin: 0, color: '#333', fontSize: '1.3rem' },
-  confirmMessage: { color: '#666', marginBottom: '25px', lineHeight: '1.5' },
-  confirmActions: { display: 'flex', gap: '10px', justifyContent: 'center' },
-  confirmBtn: {
-    padding: '10px 20px', backgroundColor: '#ffa000', color: 'white',
-    border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold'
-  },
-  cancelBtn: {
-    padding: '10px 20px', backgroundColor: '#f5f5f5', color: '#333',
-    border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold'
+  modernCancelBtn: {
+    flex: 1, padding: '14px', background: 'rgba(255,255,255,0.03)',
+    color: 'rgba(255,255,255,0.5)', border: '1px solid rgba(255,255,255,0.1)',
+    borderRadius: '14px', cursor: 'pointer', fontWeight: '600', fontSize: '0.9rem'
   }
 };
 

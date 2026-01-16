@@ -103,7 +103,7 @@ const Timetable = ({ subjects, onDeleteSubject, onAttendanceClick, weekDates }) 
                         <div style={styles.subjectContent}>
                           <span style={styles.subjectName}>{sub.lesson.name}</span>
                           <div style={styles.subjectDetails}>
-                            <span style={styles.roomLabel}>Sala {sub.classroom || '??'}</span>
+                            <span style={styles.roomLabel}>Sala {sub.room || '??'}</span>
                             <span style={styles.timeLabel}>
                               {sub.startTime.substring(0,5)} - {sub.endTime.substring(0,5)}
                             </span>

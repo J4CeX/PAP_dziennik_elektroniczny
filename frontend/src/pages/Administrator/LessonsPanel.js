@@ -21,7 +21,8 @@ const LessonsPanel = () => {
     teacherId: '',
     startTime: '08:00',
     endTime: '08:45',
-    dayOfWeek: 'Poniedziałek'
+    dayOfWeek: 'Poniedziałek',
+    room: ''
   });
 
   const currentMonday = useMemo(() => {
@@ -165,7 +166,7 @@ const LessonsPanel = () => {
         startTime: newStart,
         endTime: newEnd,
         dayOfWeek: newDay,
-        room: "Sala XXX" 
+        room: formData.room || "Sala ?"
       };
 
       await subjectService.create(payload);
@@ -257,6 +258,15 @@ const LessonsPanel = () => {
                   <option key={t.id} value={t.id} style={{background: '#111'}}>{t.degree} {t.name} {t.surname}</option>
                 ))}
               </select>
+
+              <label style={styles.fieldLabel}>Sala</label>
+                <input 
+                  type="text" 
+                  placeholder="Numer sali (np. 104)" 
+                  value={formData.room} 
+                  onChange={e => setFormData({...formData, room: e.target.value})} 
+                  style={styles.input} 
+                />
 
               <div style={styles.row}>
                 <div style={{flex: 1.5}}>
