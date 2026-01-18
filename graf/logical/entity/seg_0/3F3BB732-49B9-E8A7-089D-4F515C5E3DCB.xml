@@ -1,0 +1,119 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Entity class="oracle.dbtools.crest.model.design.logical.Entity" directorySegmentName="seg_0" id="3F3BB732-49B9-E8A7-089D-4F515C5E3DCB" name="Parents">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-11 21:04:06 UTC</createdTime>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<adequatelyNormalized>NO</adequatelyNormalized>
+<expectedVolumes>0</expectedVolumes>
+<fwdEngineeringStrategyName>Single Table</fwdEngineeringStrategyName>
+<growthPercent>0</growthPercent>
+<growthType>Year</growthType>
+<maxVolumes>9999999</maxVolumes>
+<minVolumes>0</minVolumes>
+<normalForm>Third</normalForm>
+<attributes itemClass="oracle.dbtools.crest.model.design.logical.Attribute">
+<Attribute name="parent_id" id="6A552E1B-440E-7842-86F8-1D7F75FCC883">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-11 21:13:57 UTC</createdTime>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="user_id" id="840EBECC-3418-644B-DC61-9EE1FB396267">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-13 20:53:57 UTC</createdTime>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="name" id="D74EBA6B-B876-14E1-B246-600CC1B11C90">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-11 21:14:07 UTC</createdTime>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT040</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="surname" id="25D77618-BF10-E22C-F4FA-309336FB9817">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-11 21:14:16 UTC</createdTime>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT040</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="gender " id="CE16DA91-DE7E-BDDE-C3BA-F1EC3D66F2BE">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-11 21:14:22 UTC</createdTime>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT040</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="birth_date" id="96AE6AFD-D0C6-32AD-E0B7-E543153AFD9B">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-11 21:14:29 UTC</createdTime>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT007</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="user_id1" id="4D29ADB7-6166-E764-8E03-9B057FBB9370">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-13 20:54:37 UTC</createdTime>
+<generatorID>EBCBC1DE-A22C-3B3F-70B3-57E3FFFD2F85</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<referedAttribute>A2DACCBA-D799-BA21-BB9A-1E90C7FB6CAA</referedAttribute>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+</attributes>
+<identifiers itemClass="oracle.dbtools.crest.model.design.logical.CandidateKey">
+<identifier id="6CE95392-B00C-0281-28AF-EE27D8CCA88F" name="Parents PK">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-11 21:14:06 UTC</createdTime>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<pk>true</pk>
+<usedAttributes>
+<attributeRef>6A552E1B-440E-7842-86F8-1D7F75FCC883</attributeRef>
+</usedAttributes>
+</identifier>
+</identifiers>
+</Entity>

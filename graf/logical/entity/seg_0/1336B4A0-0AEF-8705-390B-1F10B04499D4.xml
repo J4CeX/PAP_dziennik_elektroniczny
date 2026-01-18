@@ -1,0 +1,156 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Entity class="oracle.dbtools.crest.model.design.logical.Entity" directorySegmentName="seg_0" id="1336B4A0-0AEF-8705-390B-1F10B04499D4" name="Students">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-11 21:03:54 UTC</createdTime>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<adequatelyNormalized>NO</adequatelyNormalized>
+<expectedVolumes>0</expectedVolumes>
+<fwdEngineeringStrategyName>Single Table</fwdEngineeringStrategyName>
+<growthPercent>0</growthPercent>
+<growthType>Year</growthType>
+<maxVolumes>9999999</maxVolumes>
+<minVolumes>0</minVolumes>
+<normalForm>Third</normalForm>
+<attributes itemClass="oracle.dbtools.crest.model.design.logical.Attribute">
+<Attribute name="student_id" id="28BB2D1B-77F2-FC45-B022-EDCD310D7312">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-11 21:12:09 UTC</createdTime>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="user_id" id="0DA4C5F9-6AE9-E060-AD7C-D5D1C30D785A">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-13 18:16:50 UTC</createdTime>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="name" id="FE14DEFA-2F1A-E396-7E87-32D612892279">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-11 21:12:39 UTC</createdTime>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT040</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="surname" id="A1F3E1E5-5729-B629-68FB-3131ABCCA5B4">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-11 21:12:48 UTC</createdTime>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT040</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="gender" id="EDC55DC0-E16E-36BD-A363-578C4C08DD3D">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-11 21:12:56 UTC</createdTime>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT040</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="group_id" id="AF25CF02-4A4F-D888-486A-A6CD714462E8">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-11 21:13:04 UTC</createdTime>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="birth_date" id="6E7441EC-A34C-71F6-14FC-68236967002F">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-11 21:13:17 UTC</createdTime>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT007</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="admission_date" id="5938A1D2-A8F7-F235-05BC-7DFB67C7FA07">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-11 21:13:30 UTC</createdTime>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT007</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="group_id1" id="C2D4AF11-3DBE-B3CB-332D-2939B421BB06">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-11 21:25:05 UTC</createdTime>
+<generatorID>ED518456-CC10-6362-6CCE-D23987814D2A</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<referedAttribute>FAC9C3E1-FD1E-C499-E278-BFEDCDFD6405</referedAttribute>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="user_id1" id="0240975C-B892-C826-2656-F9D926AD2F60">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-13 20:15:43 UTC</createdTime>
+<generatorID>3C2332AF-5111-D7B0-A01E-84A23868FDD4</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<referedAttribute>A2DACCBA-D799-BA21-BB9A-1E90C7FB6CAA</referedAttribute>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+</attributes>
+<identifiers itemClass="oracle.dbtools.crest.model.design.logical.CandidateKey">
+<identifier id="02015948-DB5E-AFDB-4FBC-282B2CAEFE2B" name="Students PK">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-11 21:12:29 UTC</createdTime>
+<ownerDesignName>graf</ownerDesignName>
+<engineerTo>
+<item key="CD67526A-991B-60D7-F77B-91650441CB96" value="true"/>
+</engineerTo>
+<pk>true</pk>
+<usedAttributes>
+<attributeRef>28BB2D1B-77F2-FC45-B022-EDCD310D7312</attributeRef>
+</usedAttributes>
+</identifier>
+</identifiers>
+</Entity>

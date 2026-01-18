@@ -1,0 +1,140 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="A8E3DD0B-C6FB-313B-F470-8F9614F7B6AF" name="Subject">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>6B2D2C59-A2AE-5929-4F52-E0CB0F0499C5</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="subject_id" id="E568451F-A3AE-2981-1CBB-9CA0F20ADC17">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>6AADD751-9752-3BF9-5B7C-FA3BBF7846BB</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="lesson_id" id="5E0BDF0D-C6A8-827F-4CCC-1FA58E2E3EDD">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>9760B38F-D2D2-B4F4-5F8C-3BCEE5F2E593</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="teacher_id" id="182CB9F5-9C0F-2E61-C371-9811BCB9D96E">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>76C966FF-F2AB-6182-CA89-5B06F1AD1542</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="group_id" id="FD47E1C0-D888-F7E7-F855-7555289A742A">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>CC48CD53-9810-71B5-91C8-ED24C89E3468</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="start_time" id="B100FD40-3C4C-3B34-9D81-D63758B746C8">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>D9B58829-72B2-8334-5B55-1C071F573E2E</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT014</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="end_time" id="8A622C7A-EB6E-9384-A723-DD50254769CF">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>3A567463-70D1-3287-CE38-0FA259EEB8AF</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT014</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="day_of_week" id="7FEB6238-4B0B-FEA7-D257-3C5CB5EC3344">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>D5C84710-FA6B-DDCC-93BE-86BD258F5351</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT040</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="room" id="A465A66A-B5AE-A689-9E16-604667EE9A46">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>4C9DB8AC-ABA2-1C66-3E67-C2F7D23881CC</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT040</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="Groups_group_id" id="0393E539-6E21-37F7-5D6E-1851C44517D9">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>052AAB9C-1C4A-24D3-11CD-4461FD4630E2</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<previousColumn>false</previousColumn>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="F31BF6AD-2125-33D1-1F16-CCA6AC9385FD" referredColumn="8AB30C3D-1F46-03CE-F776-20F2BB255672"/>
+</associations>
+</Column>
+</columns>
+<indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
+<ind_PK_UK id="9F546B3F-34B0-7C3E-9811-6EC0146D1238" name="Subject_PK">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>F0D15702-AE8D-FF1D-F5F1-E45FCDB85956</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<pk>true</pk>
+<indexState>Primary Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="E568451F-A3AE-2981-1CBB-9CA0F20ADC17"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="E090128D-7BD1-0108-9890-72E1EAD7AC8E" name="Subject_Groups_FK">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>DCFC7F96-56A6-6A3E-6114-E352B0561A38</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="0393E539-6E21-37F7-5D6E-1851C44517D9"/>
+</indexColumnUsage>
+</ind_PK_UK>
+</indexes>
+</Table>

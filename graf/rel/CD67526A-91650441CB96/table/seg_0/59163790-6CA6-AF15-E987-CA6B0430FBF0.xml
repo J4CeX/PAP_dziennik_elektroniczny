@@ -1,0 +1,111 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="59163790-6CA6-AF15-E987-CA6B0430FBF0" name="Students_parents">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>65BF9AA6-3F08-6958-DB1C-0BB401C4E3D5</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="sp_id" id="B5A4BBFD-C1DE-C6E7-454A-6CBCCD0C8908">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>F711E385-F581-1DAD-B52C-5F09EE3F17A0</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="parent_id" id="9DFCEA67-6B24-8846-D4D5-E6627E8B7CD0">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>22805918-0081-B74E-C618-80E432E52E09</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="student_id" id="45BD1AE7-9DAA-F398-7D45-290B194F2DE8">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>113E594A-8B96-4723-F01F-A43377745184</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="Students_student_id" id="D44D1BBB-DBA7-886F-0FB8-BAEC5980D6AB">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>F90EBEEB-4E26-CE5C-6932-26F162ACF17F</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<previousColumn>false</previousColumn>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="95B8CA9A-D991-31E0-B001-D790FCCC047E" referredColumn="83719CFE-18F3-B55D-61C3-5F6AB05C428C"/>
+</associations>
+</Column>
+<Column name="Parents_parent_id" id="A31A72FA-110A-165C-F097-C35C85504FEC">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>E823E408-0C68-27D5-A09C-0E7963451229</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<previousColumn>false</previousColumn>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="11ED3C6C-92EF-E4AA-A28D-7F556D5568B9" referredColumn="F4D004F9-6DC4-9372-DC8D-7211D288EE81"/>
+</associations>
+</Column>
+</columns>
+<indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
+<ind_PK_UK id="5BCED105-77B9-EEE8-3F55-CB0D544FD544" name="Students_parents_PK">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>DA4179AE-C470-445C-5882-487460E80382</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<pk>true</pk>
+<indexState>Primary Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="B5A4BBFD-C1DE-C6E7-454A-6CBCCD0C8908"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="CA1E93E5-9843-83AB-9577-33BBAD60E5AA" name="Students_parents_Students_FK">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>9FDB703F-C65D-D0D8-BFD2-74043A67FB25</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="D44D1BBB-DBA7-886F-0FB8-BAEC5980D6AB"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="BF9C5B6D-0980-410B-D01D-12A1163E842C" name="Students_parents_Parents_FK">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>7BB875DE-141A-9DD0-4374-EAE32F12B109</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="A31A72FA-110A-165C-F097-C35C85504FEC"/>
+</indexColumnUsage>
+</ind_PK_UK>
+</indexes>
+</Table>

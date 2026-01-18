@@ -1,0 +1,40 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<oracle.dbtools.crest.model.design.relational.RelationalDesign>
+   <object objectType="Table" objectID="0B5FC4CB-8760-DD34-9508-568CB8B75F35" name="" seqName="seg_0"/>
+   <object objectType="Table" objectID="14D37AE9-963B-7C05-C6AD-0066482F6C61" name="" seqName="seg_0"/>
+   <object objectType="Table" objectID="3072E8FE-48E8-D3CA-2509-5C8785659CDF" name="" seqName="seg_0"/>
+   <object objectType="Table" objectID="4C2E97BB-8E65-C90E-2A1C-1AF20595619E" name="" seqName="seg_0"/>
+   <object objectType="Table" objectID="59163790-6CA6-AF15-E987-CA6B0430FBF0" name="" seqName="seg_0"/>
+   <object objectType="Table" objectID="5A30E906-54B6-288F-5383-BBCFD011AF82" name="" seqName="seg_0"/>
+   <object objectType="Table" objectID="6B63B18B-FC78-2E47-24D0-A673C923B6A2" name="" seqName="seg_0"/>
+   <object objectType="Table" objectID="8579DC61-DC61-4EFD-E6E7-BA4AEF5DACE0" name="" seqName="seg_0"/>
+   <object objectType="Table" objectID="883B4A3A-694D-EF05-F749-9D4F512680A5" name="" seqName="seg_0"/>
+   <object objectType="Table" objectID="9B6D5227-2657-9397-A75B-EB79E3D126D4" name="" seqName="seg_0"/>
+   <object objectType="Table" objectID="A8E3DD0B-C6FB-313B-F470-8F9614F7B6AF" name="" seqName="seg_0"/>
+   <object objectType="Table" objectID="B936DF08-E2B4-F647-4952-0343B59FAFF1" name="" seqName="seg_0"/>
+   <object objectType="Table" objectID="E92FDAEB-E6B7-EE4D-0F1F-7522FF76A61F" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="01AEBB5F-B905-1B29-0BB5-B9502971F827" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="09266A05-ABA7-6A7E-3C00-5127DB41222F" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="0D183300-403D-4BC4-197A-A77F40AFBC50" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="11ED3C6C-92EF-E4AA-A28D-7F556D5568B9" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="1360AD1F-78FA-8BA5-F490-C20D22CC1EE2" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="28F31A86-2B8A-D282-5658-3AF72A4EC166" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="32357A18-A203-B752-2F74-E2E05B2457E3" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="57309558-1B7B-C310-5E58-6259DE9B2506" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="589DB4C0-933C-A27B-D250-A8BC5BD75627" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="5B4D22E2-53B1-0459-FE55-E3971D25212D" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="5E47C668-79F8-C52B-B4E1-B71352F04AC2" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="95B8CA9A-D991-31E0-B001-D790FCCC047E" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="977D75B4-CB7A-36BA-B81C-1D6207AB9391" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="9CF48B8B-D5FD-C925-363A-653B37C91792" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="A14E9E14-DE44-2523-11E7-9FB14D7960D1" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="AF373743-3882-49B3-8B77-BE95CFD6CFC5" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="B1150E5D-9CEB-2CB7-83D9-7561306067CE" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="B8F0B7FB-C4E8-2312-9FCE-86039D08F080" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="C46F2687-B1FF-ECB4-8F72-7B7CF38159CB" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="D2311EFC-565F-56A4-CC1C-F004A0B5CB6C" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="D2CBF566-142A-89D9-39C2-9A26CD05959A" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="DB545F29-6EA5-901B-BE06-DF581ED33F9C" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="E3C9C10F-ED10-5206-D61B-4613BD9F19C4" name="" seqName="seg_0"/>
+   <object objectType="FKIndexAssociation" objectID="F31BF6AD-2125-33D1-1F16-CCA6AC9385FD" name="" seqName="seg_0"/>
+</oracle.dbtools.crest.model.design.relational.RelationalDesign>

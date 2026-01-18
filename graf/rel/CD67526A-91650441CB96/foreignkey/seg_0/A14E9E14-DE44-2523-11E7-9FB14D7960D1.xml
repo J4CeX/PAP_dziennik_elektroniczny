@@ -1,0 +1,17 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<FKIndexAssociation class="oracle.dbtools.crest.model.design.relational.FKIndexAssociation" directorySegmentName="seg_0" id="A14E9E14-DE44-2523-11E7-9FB14D7960D1" containerWithKeyObject="14D37AE9-963B-7C05-C6AD-0066482F6C61" localFKIndex="A6A46938-B9E6-FA16-EA84-AFE347D6AB70" name="Groups_Teachers_FK">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:01 UTC</createdTime>
+<generatorID>080284AF-73F9-4480-1F1D-910E052C29EC</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<referredTableLongName>Teachers</referredTableLongName>
+<deleteRule>NO ACTION</deleteRule>
+<referredTableID>6B63B18B-FC78-2E47-24D0-A673C923B6A2</referredTableID>
+<keyObject>83115555-5A0C-CA65-B225-C9FFFBDC9D7F</keyObject>
+<referredKeyID>83115555-5A0C-CA65-B225-C9FFFBDC9D7F</referredKeyID>
+<mandatory>true</mandatory>
+<refColNames>teacher_id</refColNames>
+<transferable>true</transferable>
+<rely>false</rely>
+<columnDependencyConstraintGenerateInDDL>true</columnDependencyConstraintGenerateInDDL>
+</FKIndexAssociation>

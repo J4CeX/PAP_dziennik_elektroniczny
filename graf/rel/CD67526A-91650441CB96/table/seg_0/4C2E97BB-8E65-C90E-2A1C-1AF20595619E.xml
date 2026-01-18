@@ -1,0 +1,107 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="4C2E97BB-8E65-C90E-2A1C-1AF20595619E" name="Admins">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>5FDECBB2-13DE-068C-6689-E907F4D5EDF0</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="admin_id" id="C05411B4-44CA-3517-5718-8385920F6289">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>0394FB89-B64E-6B5A-DF77-B81E442B0221</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="user_id" id="564CC8D3-3333-E8AA-A8C6-F4554F4E2E2C">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>3F69CCC3-C0D0-246E-22D7-BA9B50353511</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="name" id="914431C1-17B9-C1AF-D391-7B4E99F2E971">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>2A7BD996-5793-939A-1483-18F4903553DD</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT040</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="surname" id="8CCB1301-B4B9-C5CE-8560-FC1B1BDD44B3">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>0223071B-340A-BAB7-2B46-5E548ADBC7C0</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT040</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="Users_user_id" id="8070D43A-994C-B83B-E0BD-3A9E615DFF76">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>85669230-3362-F847-C027-B6C2790B35B7</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<previousColumn>false</previousColumn>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="C46F2687-B1FF-ECB4-8F72-7B7CF38159CB" referredColumn="9A75D71C-9E7A-A15C-5C29-D71202996E9C"/>
+</associations>
+</Column>
+</columns>
+<indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
+<ind_PK_UK id="E1B8FF9F-C8E9-552C-BFB8-447F7E4AEFFE" name="Admins_PK">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:00 UTC</createdTime>
+<generatorID>1EC39A29-F2EA-6E8E-3B1A-59DACFEB3A95</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<pk>true</pk>
+<indexState>Primary Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="C05411B4-44CA-3517-5718-8385920F6289"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="0C39CF26-A37D-1F50-5FA8-DD9786CEC8F0" name="Admins__IDX">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:01 UTC</createdTime>
+<ownerDesignName>graf</ownerDesignName>
+<indexState>Unique Plain Index</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<relationGeneratorID>AF092FF3-45DB-7F34-6599-0B39792F8E1D</relationGeneratorID>
+<indexColumnUsage>
+<colUsage columnID="8070D43A-994C-B83B-E0BD-3A9E615DFF76"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="A2AB5596-ECD4-D2C3-B919-EA2EFA4610D3" name="Admins_Users_FK">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-18 21:55:01 UTC</createdTime>
+<generatorID>AF092FF3-45DB-7F34-6599-0B39792F8E1D</generatorID>
+<ownerDesignName>graf</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="8070D43A-994C-B83B-E0BD-3A9E615DFF76"/>
+</indexColumnUsage>
+</ind_PK_UK>
+</indexes>
+</Table>
