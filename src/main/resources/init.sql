@@ -99,7 +99,7 @@ CREATE TABLE IF NOT EXISTS grades (
     weight INTEGER NOT NULL,
     description TEXT,
     CONSTRAINT fk_grades_student FOREIGN KEY ( student_id ) REFERENCES students ( student_id ) ON DELETE CASCADE,
-    CONSTRAINT fk_grades_teacher FOREIGN KEY ( teacher_id ) REFERENCES teachers ( teacher_id ),
+    CONSTRAINT fk_grades_teacher FOREIGN KEY ( teacher_id ) REFERENCES teachers ( teacher_id ) ON DELETE CASCADE,
     CONSTRAINT fk_grades_lesson FOREIGN KEY ( lesson_id ) REFERENCES lessons ( lesson_id ) ON DELETE CASCADE,
     CONSTRAINT chk_grade CHECK (grade >= 1 AND grade <= 6),
     CONSTRAINT chk_weight CHECK (weight >= 1)
@@ -152,110 +152,102 @@ WHERE email = 'admin@pap.com'
 AND NOT EXISTS (SELECT 1 FROM admins a JOIN users u ON a.user_id = u.user_id WHERE u.email = 'admin@pap.com');
 
 
-CREATE OR REPLACE FUNCTION oblicz_srednia_wazona (uczen_id NUMBER, przedmiot_id NUMBER)
-RETURN NUMBER
-AS
-	suma NUMBER :=0;
-	srednia NUMBER:=0;
-	suma_wag NUMBER:=0;
+CREATE OR REPLACE FUNCTION oblicz_srednia_wazona(p_student_id INTEGER, p_lesson_id INTEGER)
+RETURNS NUMERIC AS $$
+DECLARE
+    v_suma NUMERIC := 0;
+    v_suma_wag NUMERIC := 0;
 BEGIN
-	FOR r_uczen IN (SELECT grade, weight FROM grades WHERE student_id = uczen_id AND lesson_id = przedmiot_id)
-	LOOP
-		suma := suma + r_uczen.grade * r_uczen.weight;
-		suma_wag := suma_wag + r_uczen.weight;
-	END LOOP;
+    SELECT SUM(grade * weight), SUM(weight)
+    INTO v_suma, v_suma_wag
+    FROM grades
+    WHERE student_id = p_student_id AND lesson_id = p_lesson_id;
 
-	IF suma_wag != 0 THEN
-		srednia := suma / suma_wag;
-	END IF;
-
-	return srednia;
-
-END;
-/
-
-CREATE OR REPLACE FUNCTION czy_czerwony_pasek (uczen_id NUMBER)
-RETURN VARCHAR2
-AS
-	suma NUMBER:=0;
-	counter NUMBER:=0;
-	srednia NUMBER:=0;
-BEGIN
-	FOR r_przedmioty IN (SELECT lesson_id FROM lessons)
-	LOOP
-		suma := suma + oblicz_srednia_wazona(uczen_id, r_przedmioty.lesson_id);
-		counter := counter+1;
-	END LOOP;
-
-	IF counter = 0 THEN 
-        RETURN 'nie'; 
+    IF v_suma_wag > 0 THEN
+        RETURN ROUND(v_suma / v_suma_wag, 2);
+    ELSE
+        RETURN 0;
     END IF;
-
-	srednia := suma/counter;
-
-	IF srednia >= 4.75 THEN
-		return 'tak';
-	ELSE
-		return 'nie';
-	END IF;
-
 END;
-/
+$$ LANGUAGE plpgsql;
 
-CREATE OR REPLACE PROCEDURE promocja_do_klasy (id_grupy NUMBER) 
-AS
+CREATE OR REPLACE FUNCTION czy_czerwony_pasek(p_student_id INTEGER)
+RETURNS TEXT AS $$
+DECLARE
+    v_suma NUMERIC := 0;
+    v_count INTEGER := 0;
+    r_przedmiot RECORD;
 BEGIN
-    UPDATE groups 
-    SET graduation_date = ADD_MONTHS(graduation_date, 12)
+    FOR r_przedmiot IN SELECT DISTINCT lesson_id FROM grades WHERE student_id = p_student_id
+    LOOP
+        v_suma := v_suma + oblicz_srednia_wazona(p_student_id, r_przedmiot.lesson_id::INTEGER);
+        v_count := v_count + 1;
+    END LOOP;
+
+    IF v_count > 0 AND (v_suma / v_count) >= 4.75 THEN
+        RETURN 'tak';
+    ELSE
+        RETURN 'nie';
+    END IF;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE PROCEDURE promocja_do_klasy(p_group_id INTEGER)
+AS $$
+BEGIN
+    UPDATE groups
+    SET graduation_date = graduation_date + INTERVAL '12 months'
     WHERE group_id = p_group_id;
-    COMMIT;
 END;
-/
+$$ LANGUAGE plpgsql;
 
-CREATE OR REPLACE PROCEDURE usprawiedliw_okres (
-    p_student_id NUMBER, 
-    p_data_od DATE, 
-    p_data_do DATE
-) AS
+CREATE OR REPLACE PROCEDURE usprawiedliw_okres(p_student_id INTEGER, p_data_od DATE, p_data_do DATE)
+AS $$
 BEGIN
-    UPDATE presence 
+    UPDATE presence
     SET type = 'Excused_Absence'
-    WHERE student_id = p_student_id 
+    WHERE student_id = p_student_id
       AND type = 'Absence'
       AND date BETWEEN p_data_od AND p_data_do;
 
-    COMMIT;
-    DBMS_OUTPUT.PUT_LINE('Usprawiedliwiono nieobecnosci dla ucznia ' || p_student_id);
+    RAISE NOTICE 'Usprawiedliwiono nieobecnosci dla ucznia %', p_student_id;
 END;
-/
-	
-CREATE OR REPLACE TRIGGER chk_zakres_oceny
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION fn_chk_zakres_oceny()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.grade < 1 OR NEW.grade > 6 THEN
+        RAISE EXCEPTION 'Ocena musi byc pomiedzy 1 a 6';
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_chk_zakres_oceny
 BEFORE INSERT OR UPDATE ON grades
-FOR EACH ROW
-BEGIN
-    IF :NEW.grade < 1 OR :NEW.grade > 6 THEN
-        RAISE_APPLICATION_ERROR(-20002, 'Ocena musi byc pomiedzy 1 a 6');
-    END IF;
-END;
-/
+FOR EACH ROW EXECUTE FUNCTION fn_chk_zakres_oceny();
 
-CREATE OR REPLACE TRIGGER trg_sprawdz_kolizje_lekcji
-BEFORE INSERT OR UPDATE ON subjects
-FOR EACH ROW
+CREATE OR REPLACE FUNCTION fn_sprawdz_kolizje_lekcji()
+RETURNS TRIGGER AS $$
 DECLARE
-    counter NUMBER := 0;
+    v_counter INTEGER;
 BEGIN
-    SELECT COUNT(*) INTO counter
+    SELECT COUNT(*) INTO v_counter
     FROM subjects
-    WHERE teacher_id = :NEW.teacher_id
-      AND day_of_week = :NEW.day_of_week
+    WHERE teacher_id = NEW.teacher_id
+      AND day_of_week = NEW.day_of_week
       AND (
-          (:NEW.start_time >= start_time AND :NEW.start_time < end_time) OR
-          (:NEW.end_time > start_time AND :NEW.end_time <= end_time)
+          (NEW.start_time >= start_time AND NEW.start_time < end_time) OR
+          (NEW.end_time > start_time AND NEW.end_time <= end_time)
       );
-
-    IF counter > 0 THEN
-        RAISE_APPLICATION_ERROR(-20010, 'Nauczyciel ma juz zaplanowana inna lekcje w tym czasie.');
+    IF v_counter > 0 THEN
+        RAISE EXCEPTION 'Nauczyciel ma juz zaplanowana inna lekcje w tym czasie.';
     END IF;
+    RETURN NEW;
 END;
-/
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_sprawdz_kolizje_lekcji
+BEFORE INSERT OR UPDATE ON subjects
+FOR EACH ROW EXECUTE FUNCTION fn_sprawdz_kolizje_lekcji();
