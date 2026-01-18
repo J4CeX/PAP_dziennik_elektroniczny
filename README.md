@@ -14,7 +14,7 @@ Przed uruchomieniem projektu należy upewnić się, że są zainstalowane odpowi
  - Maven 3.9.4
  - SpringBoot 4.0.0
  - React 19.2.3+
- - Docker 
+ - Docker
  - Docker Compose
  - Node.JS v.20
 
@@ -81,7 +81,7 @@ cd ./frontend
 npm start
 ```
 
-Frontend będzie dostępny pod 
+Frontend będzie dostępny pod
 http://localhost:3000/
 
 ## Baza danych:
@@ -105,7 +105,7 @@ Projekt posiada plik docker-compose.yaml, który zarządza frontendem, backendem
 docker-compose up -d
 ```
 
-Aplikacja będzie dostępna pod adresem 
+Aplikacja będzie dostępna pod adresem
 http://localhost:3000/
 
 By zatrzymać kontenery należy użyć komendę
@@ -118,3 +118,24 @@ docker-compose down
 Port Backend: http://localhost:8080
 Port Frontend: http://localhost:3000
 Port PostgreSQL: 5432
+
+# Baza danych - skrypty
+1. Wprowadzenie gotowych danych do bazy
+```
+docker exec -i db psql -U sstanlej -d dziennikElektronicznyDB < src\main\resources\insert.sql
+```
+
+2. Uruchomienie testów jednostkowych
+```
+docker exec -i db psql -U sstanlej -d dziennikElektronicznyDB < src\test\resources\tests.sql
+```
+
+3. Czyszczenie bazy danych
+```
+docker-compose down -v
+```
+
+4. Uruchomienie bazy danych
+```
+docker-compose up -d --build
+```
