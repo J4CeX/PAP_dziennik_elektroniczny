@@ -1,0 +1,8 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<OSDM_Design class="oracle.dbtools.crest.model.design.Design" name="graf" id="C91886F5-62BA-E95F-F81A-40EAD4FE9568" version="3.5">
+<createdBy>jacek</createdBy>
+<createdTime>2026-01-11 20:56:17 UTC</createdTime>
+<ownerDesignName>graf</ownerDesignName>
+<capitalNames>false</capitalNames>
+<designId>C91886F5-62BA-E95F-F81A-40EAD4FE9568</designId>
+</OSDM_Design>
